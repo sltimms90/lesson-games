@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-9vbAwC727IiX/r4Z293F2w3gzuna5GK3NuJlvEKnvHg='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-tZRp0PIv0j1wKqsgqRYNzn8G/znSc3EANKYRm6Jf7L8='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -862,6 +862,41 @@ li > .pl-fold{margin:0;display:inline-block;vertical-align:top}
 .rs .pl-j{cursor:pointer}
 .rs .pl-j b,.rs-bar b.pl-j{text-decoration:underline dotted var(--muted);text-decoration-thickness:2px;text-underline-offset:4px}
 @media (max-width:560px){.pl.wrap{padding-left:12px;padding-right:12px}.pl-doc{font-size:18px}}
+/* Readable answer keys (2 Dec, kxRender): labels / parts always in a solid tag (white on a solid fill, not a tint: classroom
+   glare), answers never; the answer is the biggest, boldest thing. Layout switches on width (600px), not device. */
+.pl-key > summary{min-height:44px}
+.kx{margin:4px 0 6px}
+.kx-sec + .kx-sec{margin-top:14px}
+.kx-rule{font-size:16px;line-height:1.4;margin:2px 0 8px}
+.kx-tag{display:inline-block;align-self:start;justify-self:start;background:#234FA8;color:#fff;font-weight:700;font-size:16px;line-height:1.3;border-radius:8px;padding:4px 9px;max-width:100%;overflow-wrap:anywhere}
+.kx-misses .kx-tag{background:#A3271F}.kx-list .kx-tag{background:#2C6B3F}
+.kx-tag.kx-none{visibility:hidden}
+.kx-card{display:grid;grid-template-columns:minmax(4.5em,7.5em) minmax(0,1fr);gap:6px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;margin:8px 0}
+.kx-list .kx-card{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:8px 2px;margin:0}
+.kx-body{min-width:0}
+.kx-q{font-size:17px;line-height:1.35;color:var(--muted)}
+.kx-a{font-size:22px;font-weight:800;line-height:1.3;color:var(--ink);margin:2px 0}
+.kx-acc{font-size:17px;line-height:1.35}
+.kx-clue{font-size:15px;line-height:1.4;color:var(--ink);opacity:.82;margin-top:3px}
+.kx-pg{display:inline-block;font-size:13px;font-weight:700;line-height:1.3;border:1.5px solid currentColor;border-radius:6px;padding:0 5px;margin-left:2px;white-space:nowrap}
+.kx-note{font-size:15px;line-height:1.4;font-style:italic;margin-top:3px}
+.kx-knote{font-size:16px;font-style:italic;margin:10px 0 2px}
+.kx-bad{font-size:16px;line-height:1.4;margin:6px 0;padding:4px 8px;border:1px dashed var(--line);border-radius:8px}
+.kx-warn{font-size:13px;color:var(--amber)}
+.kx-gt{display:grid;grid-template-columns:7.5em repeat(10,minmax(0,1fr));gap:4px;margin:8px 0}
+.kx-gt > .kx-tag{grid-column:1;display:flex;align-items:center;background:#3A3F8F;font-size:15px;justify-self:stretch}
+.kx-gt > .kx-n5{display:none}
+.kx-cell{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);padding:2px 2px 4px}
+.kx-n{font-size:13px;font-weight:700;line-height:1.3;color:var(--muted)}
+.kx-ga{font-size:22px;font-weight:800;line-height:1.2;color:var(--ink);max-width:100%;overflow-wrap:anywhere}
+.kx-ct{font-size:11px;font-weight:700;line-height:1.2;color:var(--muted);max-width:100%;overflow-wrap:anywhere}
+@media (max-width:600px){
+  .kx-card{grid-template-columns:minmax(0,1fr);gap:4px}
+  .kx-a{font-size:18px}.kx-q{font-size:16px}.kx-acc{font-size:16px}
+  .kx-gt{grid-template-columns:5.2em repeat(5,minmax(0,1fr))}
+  .kx-gt > .kx-n5{display:flex}
+  .kx-ga{font-size:18px}
+}
 @media (max-width:440px){.bar{gap:6px;padding:8px 8px}.bar .lp{font-size:15px;padding:4px 7px}.bar .clock{font-size:15px}}
 .livepill{position:fixed;left:12px;bottom:12px;z-index:50;font:600 14px/1 system-ui,sans-serif;padding:8px 12px;border-radius:999px;background:var(--surface);border:2px solid var(--line);color:var(--muted,#667)}
 .livepill.on{border-color:#1E8A5A;color:#1E8A5A}
@@ -1181,7 +1216,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "4ba1a3caef";   /* build id, stamped by dev/build.py */
+var APP_B = "4525619f2a";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -8038,6 +8073,104 @@ function plRepaint(pid){
   if(!own) window.scrollTo(0, y);
 }
 
+/* Readable answer keys (2 Dec). Under a bold "Key — …" label the plan has a fenced block, which mammoth turns into one
+   paragraph with <br> between the lines:
+     SHAPE: grid | cards | list | misses   (optional " · RULE: …", shown under the key title)
+     label | Q: … | A: … | ACCEPT: … | CLUE: … | NOTE: … | P.14      (cards / list / misses; only A: is required)
+     Part C | 1 D | 2 B | 17 A (MAIN) | 1 → c                         (grid: part, then "<n> <answer> (tag)" cells)
+     NOTE: …                                                            (a note on the whole key, after the items)
+   Lines before any SHAPE line are cards. A paragraph with no SHAPE line stays exactly as it was (every plan before 2 Dec);
+   a line that won't parse shows as plain text with a small ⚠. Built with createElement / textContent only: nothing from
+   the file becomes markup or an attribute. The Plan tab is teacher-only, so none of this reaches a student. */
+var KX_SHAPE = /^\s*SHAPE\s*:/i, KX_KINDS = { grid:1, cards:1, list:1, misses:1 };
+var KX_FIELD = /^(Q|A|ACCEPT|CLUE|NOTE)\s*:\s*(.*)$/i, KX_PAGE = /^p\.\s*\d[\w.,–\- ]*$/i;
+function kxLines(p){
+  var ls = [""];
+  (function w(n){ Array.prototype.forEach.call(n.childNodes, function(c){
+    if(c.nodeType === 3) ls[ls.length - 1] += c.nodeValue;
+    else if(c.nodeType === 1){ if(c.tagName === "BR") ls.push(""); else w(c); }
+  }); })(p);
+  return ls;
+}
+function kxIs(e){ return !!e && e.tagName === "P" && kxLines(e).some(function(l){ return KX_SHAPE.test(l); }); }
+function kxCard(fs){
+  var lab = fs[0], rest = fs.slice(1);
+  if(KX_FIELD.test(lab) || KX_PAGE.test(lab)){ rest = fs; lab = ""; } else if(!rest.length) return null;
+  var o = { label:lab, q:[], a:[], accept:[], clue:[], note:[], pg:[] }, ok = true;
+  rest.forEach(function(f){
+    var m = KX_FIELD.exec(f);
+    if(m && m[2].trim()) o[m[1].toLowerCase()].push(m[2].trim());
+    else if(KX_PAGE.test(f)) o.pg.push(f.replace(/^p\.\s*/i, "P."));
+    else ok = false;
+  });
+  return ok && o.a.length ? o : null;
+}
+function kxGrid(fs){
+  var part = fs[0], cells = [];
+  if(!part || KX_FIELD.test(part) || fs.length < 2) return null;
+  for(var i = 1; i < fs.length; i++){
+    var m = /^(\S+)\s+(.+)$/.exec(fs[i]); if(!m) return null;
+    var ans = m[2], tag = "", t = /^(.*?)\s*\(([^()]+)\)$/.exec(ans), arrow = false;
+    if(t && t[1]){ ans = t[1]; tag = t[2].trim(); }
+    if(/^→\s*\S/.test(ans)){ arrow = true; ans = ans.replace(/^→\s*/, ""); }
+    cells.push({ n:m[1], a:ans.trim(), tag:tag, arrow:arrow });
+  }
+  return { part:part, cells:cells };
+}
+function kxParse(ls){
+  var secs = [], notes = [], cur = null;
+  function sec(kind, rule){ cur = { kind:kind, rule:rule || "", items:[] }; secs.push(cur); }
+  ls.forEach(function(raw){
+    var l = raw.replace(/\s+/g, " ").trim(), m; if(!l) return;
+    if((m = /^SHAPE\s*:\s*([^·|]*?)\s*(?:[·|]\s*RULE\s*:\s*(.*))?$/i.exec(l)) && KX_KINDS[m[1].toLowerCase()]){ sec(m[1].toLowerCase(), (m[2] || "").trim()); return; }
+    if(!m && (m = /^NOTE\s*:\s*(.+)$/i.exec(l))){ notes.push(m[1].trim()); return; }
+    if(!cur) sec("cards");
+    var fs = l.split(/\s*\|\s*/), it = KX_SHAPE.test(l) ? null : cur.kind === "grid" ? kxGrid(fs) : kxCard(fs);
+    cur.items.push(it || { bad:l });
+  });
+  return { secs:secs, notes:notes };
+}
+function kxEl(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+function kxRender(k){
+  var box = kxEl("div", "kx");
+  k.secs.forEach(function(s){
+    var sec = kxEl("div", "kx-sec kx-" + s.kind);
+    if(s.rule){ var r = kxEl("p", "kx-rule"); r.appendChild(kxEl("b", null, "Rule: ")); r.appendChild(document.createTextNode(s.rule)); sec.appendChild(r); }
+    s.items.forEach(function(it){
+      if(it.bad != null){
+        var b = kxEl("div", "kx-bad"), w = kxEl("span", "kx-warn", "⚠"); w.title = "This line doesn’t match the key format: shown as written";
+        b.appendChild(w); b.appendChild(document.createTextNode(" " + it.bad)); sec.appendChild(b); return;
+      }
+      if(s.kind === "grid"){
+        /* one table per part: the part tag, then cells; a tag every 5 cells (kx-n5: narrow only) and every 10 (both) starts a row */
+        var g = kxEl("div", "kx-gt");
+        it.cells.forEach(function(c, i){
+          if(i % 5 === 0){ var t = kxEl("span", "kx-tag kx-pt" + (i % 10 === 5 ? " kx-n5" : ""), it.part); if(i) t.setAttribute("aria-hidden", "true"); g.appendChild(t); }
+          var ce = kxEl("div", "kx-cell");
+          ce.appendChild(kxEl("span", "kx-n", c.n + (c.arrow ? " →" : "")));
+          ce.appendChild(kxEl("span", "kx-ga", c.a));
+          if(c.tag) ce.appendChild(kxEl("span", "kx-ct", c.tag));
+          g.appendChild(ce);
+        });
+        sec.appendChild(g); return;
+      }
+      var card = kxEl("div", "kx-card"), body = kxEl("div", "kx-body");
+      card.appendChild(it.label ? kxEl("span", "kx-tag", it.label) : kxEl("span", "kx-tag kx-none"));
+      it.q.forEach(function(x){ body.appendChild(kxEl("div", "kx-q", x)); });
+      it.a.forEach(function(x){ body.appendChild(kxEl("div", "kx-a", x)); });
+      it.accept.forEach(function(x){ var a = kxEl("div", "kx-acc"); a.appendChild(kxEl("b", null, "Accept: ")); a.appendChild(document.createTextNode(x)); body.appendChild(a); });
+      var cl = it.clue.length || it.pg.length ? kxEl("div", "kx-clue", it.clue.join(" · ")) : null;
+      it.pg.forEach(function(x){ if(cl.textContent) cl.appendChild(document.createTextNode(" ")); cl.appendChild(kxEl("span", "kx-pg", x)); });
+      if(cl) body.appendChild(cl);
+      it.note.forEach(function(x){ body.appendChild(kxEl("div", "kx-note", x)); });
+      card.appendChild(body); sec.appendChild(card);
+    });
+    box.appendChild(sec);
+  });
+  k.notes.forEach(function(x){ box.appendChild(kxEl("p", "kx-knote", x)); });
+  return box;
+}
+
 /* The file's HTML → plain tags only, then anchors and folds. */
 function plBuild(html){
   var src = new DOMParser().parseFromString(String(html || ""), "text/html"), boldC = {}, itC = {};
@@ -8102,9 +8235,11 @@ function plBuild(html){
     if(!(KEYHEAD.test(t) && t.length <= 250) && !(t.length <= 60 && KEYL.test(t))) return;
     var d = fold("pl-key", "🔑 " + trunc(t, 80)), w = d.lastChild, n = p.nextElementSibling;
     if(t.length > 80) d.firstChild.title = t;
-    while(n && !/^(H1|H2|H3|H4|HR)$/.test(n.tagName) && !(isLabel(n) && !KEYPART.test(txt(n))) && !KEYHEAD.test(txt(n)) && n.textContent.indexOf("⚠") === -1){ var nx = n.nextElementSibling; w.appendChild(n); n = nx; }
+    while(n && !/^(H1|H2|H3|H4|HR)$/.test(n.tagName) && !(isLabel(n) && !KEYPART.test(txt(n))) && !KEYHEAD.test(txt(n)) && (n.textContent.indexOf("⚠") === -1 || kxIs(n))){ var nx = n.nextElementSibling; w.appendChild(n); n = nx; }
     p.parentNode.replaceChild(d, p);
   });
+  /* a key's SHAPE block → cards / rows / grids (see kxParse); keys without one are left as they are */
+  Array.prototype.forEach.call(root.querySelectorAll("details.pl-key > .pl-in > p"), function(p){ if(kxIs(p)) p.parentNode.replaceChild(kxRender(kxParse(kxLines(p))), p); });
   /* The trap's answers: Right / Also right / Expect, one per line. */
   Array.prototype.forEach.call(root.querySelectorAll("li,p"), function(e){
     var m = /^(also right|right|expect(?:ed)?)\s*:/i.exec(txt(e)); if(!m || e.closest(".pl-fold")) return;

@@ -84,6 +84,10 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # remembered per student, a saved type winning; results name the mode), the one + Game picker
                                         # (sections, Words from, More games setting, start screen), card ⋯ menus, the score pad
                                         # (Typhoon tally, TD coins, Undo, read-only board), home's Kept games, Look / Advanced moves; fit
+    python3 keys.py                     # 2 Dec: readable answer keys in the Plan tab. A "Key — …" label with a SHAPE block under it
+                                        # (cards / list / misses / grid, several sections, RULE, NOTE, Chinese) → cards, rows and grids;
+                                        # a line that won't parse → ⚠ plain text; a key without SHAPE, and an older plan, render exactly
+                                        # as at 7a51701; folded, 44px toggles, HW Key; widths 1180 / 820 / 390 (shots/keys_*.png); no leak
 
 Build id: `build.py` also stamps `APP_B` (a hash of the script). Presence and every live message carry it. A class-link page
 that receives a game it can't take (`liveMsgOk` fails) from a different build reloads itself (once per build, once a minute,
@@ -100,6 +104,13 @@ words (`quickStart`); a kind without one opens the editor.
 Score pad: `SPAD` / `spadHtml` / `spadHandle`. Typing stays on the screen; + − = and ↺ 0 become the game's own act (`tp-padop`,
 `tp-add`, `td-coins` with a signed amount), so Undo and the live screens take them like any tap. Tower Defence grants may be
 negative (take away) up to ±`TD_GRANT_MAX` (9999), coins never go below 0; `tdClean` drops anything else.
+
+Answer keys (2 Dec): `kxParse` / `kxRender`, called from `plBuild` on each `details.pl-key > .pl-in > p` that has a `SHAPE:`
+line (mammoth makes the plan's fenced block one paragraph with `<br>` lines). The format: `SHAPE: grid|cards|list|misses`
+(optional ` · RULE: …`); item lines split on ` | `, field 1 the label (grid: the part), then `Q:` `A:` `ACCEPT:` `CLUE:`
+`NOTE:` `P.<n>` (only `A:` required; grid cells `<n> <answer> (tag)`, `1 → c`); a bare `NOTE:` line is a whole-key note.
+Text only (createElement / textContent). Layout switches at 600px wide: grids 10 cells a row (5 narrow, the part tag repeated:
+`kx-n5` tags show only narrow), card tags left (above when narrow).
 
 Test sandbox: `students.data.test === true` (`isTestName` / `isTestPack` / `realPacks`). `SBX_SEED` holds one game of every
 kind; `sbxReset` deletes only lessons, results, sheets (`STORE.deleteSheet`), Phase B rows and kept games of flagged students.
