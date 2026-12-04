@@ -114,7 +114,7 @@ with sync_playwright() as p:
     a = sim(t); t.wait_for_timeout(1500); z = sim(t)
     check(st(t)["pz"] == "me" and a == z and a["en"], "❚❚: enemy positions unchanged 1.5 s later")
     pt = t.inner_text(".td-pause")
-    check("Paused" in pt and "Wave 1" in pt and "❤ 20" in pt and "🪙" in pt and t.locator(".td-pause [data-a=td-resume]").count() == 1, "pause screen: wave, lives, coins, big ▶ Resume")
+    check("Paused" in pt and "Wave 1" in pt and "❤ 20" in pt and t.locator(".td-pause .gcoin").count() == 1 and t.locator(".td-pause [data-a=td-resume]").count() == 1, "pause screen: wave, lives, coins, big ▶ Resume")
     check(t.locator("header [data-a=pause]").count() == 0, "no ❚❚ while paused")
     clock1 = t.inner_text("#clock"); t.wait_for_timeout(1100)
     check(t.inner_text("#clock") == clock1, "the game clock stops while paused")
@@ -396,7 +396,7 @@ with sync_playwright() as p:
     t.screenshot(path=os.path.join(HERE, "shots", "td-status-phone.png"))
     ns = len(st(s)["towers"]); build(s, ns - 1, "basic"); build(s, ns - 2, "basic"); t.wait_for_timeout(700)   # by the castle: the wave lasts a while
     tiles = t.inner_text(".td-tiles")
-    check(st(t)["towers"][ns - 1] == {"k":"basic", "lv":1, "spent":20} and "🏰 2" in tiles and "🪙 80" in tiles, "student builds: the teacher's status shows the towers and coins (%s)" % tiles.replace("\n", " "))
+    check(st(t)["towers"][ns - 1] == {"k":"basic", "lv":1, "spent":20} and "🏰 2" in tiles and "80" in tiles and t.locator(".td-tile .gcoin").count() == 1, "student builds: the teacher's status shows the towers and coins (%s)" % tiles.replace("\n", " "))
     ev(s, """() => { window.__sent = 0; const ch = __T.LIVE.chan, o = ch.send.bind(ch); ch.send = m => { if (m.payload && m.payload.t === 'st') window.__sent++; return o(m); }; }""")
     s.click("[data-a=td-start]"); t.wait_for_timeout(700)
     check("Playing wave 1" in t.inner_text(".td-stline") and st(t)["phase"] == "wave", "wave start: the status says so at once")

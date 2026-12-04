@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-PbSVu7X+F8GlCcG17KRNAzDENlQMgiVDyPpikvWzlGI='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-YUHV6Np/ctei57c3XAgolyS0nybg57ZYvzZjji8RKNM='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -928,6 +928,7 @@ li > .pl-fold{margin:0;display:inline-block;vertical-align:top}
 .spad-q .btn{min-width:44px;padding-left:8px;padding-right:8px}
 .spad-neg[aria-pressed=true]{background:var(--no);border-color:var(--no);color:#fff}
 .td-coinrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.gcoin{display:inline-block;width:.95em;height:.95em;border-radius:50%;vertical-align:-.12em;background:radial-gradient(circle at 35% 30%,#FFF3A8 0 14%,#F7C531 34%,#D99A0B 78%);border:.08em solid #A8740A;box-shadow:inset 0 0 0 .1em rgba(255,236,150,.75);box-sizing:border-box}
 .td-coinsc{font:800 22px/1 "Baloo 2",sans-serif;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink);cursor:pointer;min-height:44px}
 .spad-ov{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:12px}
 .spad-back{position:absolute;inset:0;border:0;background:rgba(10,14,30,.5);cursor:default}
@@ -1216,7 +1217,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "aac80de527";   /* build id, stamped by dev/build.py */
+var APP_B = "dc75ccc4ef";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -5374,6 +5375,8 @@ var TD_UNLOCK = {
   hard:   { freeze:4, sniper:7, lightning:9, mine:11, laser:14 }
 };
 function tdUnlockAt(s, k){ var u = TD_UNLOCK[tdHas(TD_UNLOCK, s && s.diff) ? s.diff : "normal"]; return u[k] || 0; }
+/* The coin: a drawn gold coin, not the 🪙 emoji (silver on the iPad, the students read it as a moon, 4 Dec) */
+var TD_COIN = '<i class="gcoin" aria-hidden="true"></i>';
 var TD_KINDS = ["basic", "splash", "freeze", "sniper", "lightning", "mine", "laser"];
 var TD_COL = { basic:"#2F6FD6", splash:"#E07A1F", freeze:"#1FA8D6", sniper:"#7B4BC4", lightning:"#D9A900", mine:"#B8860B", laser:"#E0306A" };
 /* ---------- Bonus cards ----------
@@ -5680,7 +5683,7 @@ function tdStatusLine(run, s){
 /* Teacher's controls: + Coins, Stop after each wave, Stop at wave N. In ⚙ Settings and on the status screen. */
 function tdTeacherCtl(run){
   var s = run.st, lim = s.limit;
-  return '<div class="td-ctl"><span class="legend">Coins for good work</span><div class="td-coinrow"><button class="sc td-coinsc" data-a="spad-open" data-k="0" aria-label="' + esc(tdName(run)) + '’s coins: ' + (s.coins || 0) + '. Tap for the number pad">🪙 ' + (s.coins || 0) + '</button>' + spadQuickHtml("td-coins", 0, tdName(run) + "’s coins") + '</div>' +
+  return '<div class="td-ctl"><span class="legend">Coins for good work</span><div class="td-coinrow"><button class="sc td-coinsc" data-a="spad-open" data-k="0" aria-label="' + esc(tdName(run)) + '’s coins: ' + (s.coins || 0) + '. Tap for the number pad">' + TD_COIN + ' ' + (s.coins || 0) + '</button>' + spadQuickHtml("td-coins", 0, tdName(run) + "’s coins") + '</div>' +
     '<button class="setopt" data-a="td-auto" aria-pressed="' + !!s.auto + '"><b>' + (s.auto ? "✓ " : "") + 'Stop after each wave</b><small>A break after every wave: back to work, then ▶ Resume.</small></button>' +
     '<button class="setopt" data-a="td-cards" aria-pressed="' + tdCardsOn(s) + '"><b>' + (tdCardsOn(s) ? "✓ " : "") + 'Bonus cards</b><small>Every 3 waves: take a chance on a good or a bad card, or skip.' + (s.cards == null ? " (Automatic for " + TD_DIFF[s.diff].name + ")" : "") + '</small></button>' +
     '<span class="legend">Stop at wave … this time</span><div class="row td-lim"><button class="btn ghost sm" data-a="td-limit" data-v="-1" aria-label="One wave sooner"' + (lim > 0 && lim > 1 ? "" : (lim ? " disabled" : "")) + '>−</button><b class="td-limv" id="tdLimit">' + (lim ? "Wave " + lim : "No limit") + '</b><button class="btn ghost sm" data-a="td-limit" data-v="1" aria-label="One wave later"' + (lim >= TD_WAVES ? " disabled" : "") + '>+</button>' + (lim ? '<button class="btn ghost sm" data-a="td-limit" data-v="0">No limit</button>' : "") + '</div>' +
@@ -5688,11 +5691,11 @@ function tdTeacherCtl(run){
 }
 function tdStatusView(run){
   var s = tdClean(run.st), tc = tdTowerCount(s), nm = esc(tdName(run));
-  var tiles = [["Wave", s.phase === "build" || s.phase === "setup" ? (s.cleared ? s.cleared + " cleared" : "not started") : s.wave + " / " + TD_WAVES], ["Lives", "❤ " + s.lives], ["Coins", "🪙 " + s.coins], ["Towers", "🏰 " + tc.n]];
+  var tiles = [["Wave", s.phase === "build" || s.phase === "setup" ? (s.cleared ? s.cleared + " cleared" : "not started") : s.wave + " / " + TD_WAVES], ["Lives", "❤ " + s.lives], ["Coins", s.coins, 1], ["Towers", "🏰 " + tc.n]];
   var lock = s.phase === "over" ? "" : s.tlock ? '<button class="btn big-btn" data-a="td-tres">▶ Unlock ' + nm + '’s game</button>' : '<button class="btn ghost big-btn" data-a="td-tpause">❚❚ Pause ' + nm + '’s game</button>';
   return '<section class="center td-status"><h2 style="margin:0">' + nm + ' is playing Tower Defence</h2>' +
     '<p class="td-stline' + (tdHeld(s) && s.phase !== "over" ? " held" : "") + '" role="status">' + tdStatusLine(run, s) + '</p>' +
-    '<div class="td-tiles">' + tiles.map(function(t){ return '<div class="td-tile"><small>' + t[0] + '</small><b>' + esc(t[1]) + '</b></div>'; }).join("") + '</div>' +
+    '<div class="td-tiles">' + tiles.map(function(t){ return '<div class="td-tile"><small>' + t[0] + '</small><b>' + (t[2] ? TD_COIN + " " : "") + esc(t[1]) + '</b></div>'; }).join("") + '</div>' +
     (function(){ var L = s.cardLog, x = L.length && !s.card ? L[L.length - 1] : null; return x ? '<p class="muted" style="margin:0">Last bonus card: ' + esc(x.skip ? "skipped" : "took a chance: " + TD_CARDS[x.k].icon + " " + tdCardTxt(x) + (x.good ? " ✓" : " ✗")) + '</p>' : ""; })() +
     '<p class="muted" style="margin:0">' + esc(TD_DIFF[s.diff].name + " · map " + (s.map + 1) + (s.spd === 2 ? " · 2× speed" : "") + (tc.by.length ? " · " + tc.by.join(", ") : "")) + '</p>' +
     (s.phase === "over" ? '<button class="btn big-btn" data-a="finish">Finish</button>' : '<div class="row" style="justify-content:center">' + lock + '</div>' + tdTeacherCtl(run)) + '</section>';
@@ -5728,7 +5731,7 @@ function tdPauseHtml(run, s){
     var cd = s.card;
     var cardEl = function(c, opt){ opt = opt || {}; var C = c ? TD_CARDS[c.k] : null;
       return '<div class="td-c' + (opt.down ? " down" : "") + (opt.cls || "") + '"' + (opt.side ? ' data-a="td-pick" data-v="' + opt.side + '" role="button" tabindex="0" aria-label="The ' + (opt.side === "L" ? "left" : "right") + ' card"' : ' aria-hidden="' + (opt.down ? "true" : "false") + '"') + '><div class="td-in">' +
-        '<div class="td-f front' + (c ? (c.good ? " good" : " bad") : "") + '">' + (c ? '<span class="ci">' + C.icon + '</span><b>' + esc(C.t) + '</b><p>' + esc(tdCardTxt(c)) + '</p>' : "") + '</div>' +
+        '<div class="td-f front' + (c ? (c.good ? " good" : " bad") : "") + '">' + (c ? '<span class="ci">' + (c.k === "coins" ? TD_COIN : C.icon) + '</span><b>' + esc(C.t) + '</b><p>' + esc(tdCardTxt(c)) + '</p>' : "") + '</div>' +
         '<div class="td-f back"><span>?</span></div></div></div>'; };
     if(cd.step === "offer") return '<div class="td-pause td-offer" role="dialog" aria-label="Bonus cards"><h2>🃏 Bonus cards!</h2><p>Wave ' + s.cleared + ' cleared. Take a chance on one of these, or skip.</p>' + tdNews(s) +
       '<div class="td-cards" id="tdCards">' + cardEl(cd.g) + cardEl(cd.b) + '</div><div class="row td-cbtns" style="justify-content:center"><button class="btn big-btn" data-a="td-take">Take a chance</button><button class="btn ghost big-btn" data-a="td-skip">Skip</button></div></div>';
@@ -5742,7 +5745,7 @@ function tdPauseHtml(run, s){
     return '<div class="td-pause td-offer" role="dialog" aria-label="Your card"><h2>' + (got.good ? "Lucky!" : "Oh no!") + '</h2><div class="td-cards" id="tdCards">' + cardEl(lc, { down:turn, cls:(cd.took === "L" ? " got" : " miss") + (turn ? " unflip" : "") }) + cardEl(rc, { down:turn, cls:(cd.took === "R" ? " got" : " miss") + (turn ? " unflip" : "") }) + '</div><p>' + esc(cd.took === "L" ? "← You got this one. The other card was on the right." : "You got this one. The other card was on the left. →") + '</p><div class="row td-cbtns" style="justify-content:center"><button class="btn big-btn" data-a="td-cardok">OK</button></div></div>';
   }
 
-  var stats = '<p class="td-pstats">Wave ' + (s.phase === "over" ? s.wave : s.phase === "wave" ? s.wave : Math.max(1, s.wave)) + ' · ❤ ' + s.lives + ' · 🪙 ' + s.coins + '</p>', h, sub = "", btn = '<button class="btn big-btn" data-a="td-resume">▶ Resume</button>';
+  var stats = '<p class="td-pstats">Wave ' + (s.phase === "over" ? s.wave : s.phase === "wave" ? s.wave : Math.max(1, s.wave)) + ' · ❤ ' + s.lives + ' · ' + TD_COIN + ' ' + s.coins + '</p>', h, sub = "", btn = '<button class="btn big-btn" data-a="td-resume">▶ Resume</button>';
   if(s.phase === "over"){ h = s.won ? "You won! 🏰" : "Game over"; sub = s.won ? "You stopped all " + TD_WAVES + " waves." : "Reached wave " + s.wave + "."; btn = '<button class="btn big-btn" data-a="finish">Finish</button>'; stats = '<p class="td-pstats">' + s.kills + ' enemies stopped</p>'; }
   else if(s.tlock){ h = "Paused by your teacher"; sub = SMODE ? "Your teacher will unlock it." : "Unlock it from the teacher’s screen."; btn = SMODE ? "" : '<button class="btn big-btn" data-a="td-tres">▶ Unlock</button>'; }
   else if(s.pz === "limit"){ h = "Time for some work!"; sub = "Wave " + s.cleared + " cleared. Well done!"; btn = SMODE ? "" : '<div class="row" style="justify-content:center"><button class="btn" data-a="td-limit" data-v="1">One more wave</button><button class="btn ghost" data-a="td-limit" data-v="0">No limit</button></div>'; }
@@ -5758,7 +5761,7 @@ function tdPlayView(run){
   else go = '<button class="btn big-btn td-go" data-a="td-start"' + (atLim || tdHeld(s) ? " disabled" : "") + '>▶ Start wave ' + s.wave + '</button>';
   var tip = s.phase === "over" ? "" : atLim ? "Wave limit reached: time for some work!" : TD_SEL >= 0 && !s.towers[TD_SEL] ? TD_KINDS.map(function(k){ return TD_TW[k].icon + " " + TD_TW[k].tip; }).join(" · ") : s.towers.some(Boolean) ? "Tap a tower to upgrade or sell it." : "Tap a ◯ beside the path to build a tower.";
   return '<section class="td" id="tdRoot"><div class="td-map" id="tdMap"><canvas id="tdCv" role="img" aria-label="The map: the path, your towers and the enemies"></canvas>' + tdMenuHtml(s) + tdPauseHtml(run, s) + '</div>' +
-    '<div class="td-side"><div class="td-stats"><span title="Coins">🪙 <b id="tdCoins">' + s.coins + '</b></span><span title="Lives">❤ <b id="tdLives">' + s.lives + '</b></span><span title="Wave">🌊 <b id="tdWave">' + (s.phase === "build" ? s.cleared : s.wave) + '</b>/' + TD_WAVES + '</span></div>' +
+    '<div class="td-side"><div class="td-stats"><span title="Coins">' + TD_COIN + ' <b id="tdCoins">' + s.coins + '</b></span><span title="Lives">❤ <b id="tdLives">' + s.lives + '</b></span><span title="Wave">🌊 <b id="tdWave">' + (s.phase === "build" ? s.cleared : s.wave) + '</b>/' + TD_WAVES + '</span></div>' +
     '<p class="td-next" id="tdNext">' + esc(tdNextLine(s)) + '</p>' + (s.gift ? '<p class="td-badge">🎁 A free ' + esc(TD_TW[s.gift.k].name) + ' (level ' + s.gift.lv + '): tap a ◯ to place it</p>' : "") + go +
     '<div class="seg td-spd" role="group" aria-label="Speed"><button data-a="td-speed" data-v="1" aria-pressed="' + (s.spd !== 2) + '">1×</button><button data-a="td-speed" data-v="2" aria-pressed="' + (s.spd === 2) + '">2×</button></div>' +
     '<p class="td-tip">' + esc(tip) + '</p></div></section>';
@@ -9286,7 +9289,7 @@ function spadQuickHtml(act, k, label){
 function spadTarget(run){
   if(!SPAD || !run || run.type !== SPAD.type) return null;
   if(run.type === "typhoon"){ var p = run.st.players && run.st.players[SPAD.k]; return p ? { name:p.name, val:p.score, unit:"" } : null; }
-  if(run.type === "td") return { name:tdName(run) + "’s coins", val:run.st.coins || 0, unit:"🪙 " };
+  if(run.type === "td") return { name:tdName(run) + "’s coins", val:run.st.coins || 0, unit:"" };
   return null;
 }
 function spadHtml(run){
