@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-tZRp0PIv0j1wKqsgqRYNzn8G/znSc3EANKYRm6Jf7L8='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-PbSVu7X+F8GlCcG17KRNAzDENlQMgiVDyPpikvWzlGI='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1123,7 +1123,7 @@ button.bs-c:hover{box-shadow:inset 0 0 0 2px var(--c-battleships)}
 .td-menu.tw{flex-direction:column;align-items:stretch;min-width:150px}
 .td-menu.g2{display:grid;grid-template-columns:repeat(2,auto)}
 .td-menu.g4{display:grid;grid-template-columns:repeat(4,auto)}
-.td-b.lock small{font-size:11px}
+.td-b.lock small{font-size:10px;letter-spacing:-.3px;white-space:nowrap}
 .td-offer h2{font-size:clamp(22px,3.4vw,40px)}
 .td-badge{margin:0;text-align:center;font-weight:700;font-size:15px;color:var(--ok)}
 .td-menu.tw.row{flex-direction:row;align-items:center;min-width:0}
@@ -1216,7 +1216,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "4525619f2a";   /* build id, stamped by dev/build.py */
+var APP_B = "aac80de527";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -5362,11 +5362,18 @@ var TD_TW = {
   splash:{ name:"Splash", icon:"💣", tip:"Hits a group, slowly", cost:[45,50,75], dmg:[6,11,18], rng:[2.2,2.4,2.6], cd:[45,42,39], rad:[.9,1,1.2] },
   freeze:{ name:"Freeze", icon:"❄️", tip:"Slows everything near it", cost:[35,35,55], dmg:[1,2,4], rng:[2,2.2,2.5], cd:[24,24,24], slow:[.55,.45,.35] },
   sniper:{ name:"Sniper", icon:"🎯", tip:"Far and strong, slowly", cost:[55,60,95], dmg:[25,45,80], rng:[5,6,7.5], cd:[60,54,48] },
-  /* unlocked as the waves go by (unlock = waves cleared) */
-  lightning:{ name:"Lightning", icon:"⚡", tip:"Jumps from enemy to enemy", unlock:5, cost:[70,70,100], dmg:[8,14,22], rng:[2.6,2.8,3], cd:[30,27,24], chain:[3,4,5] },
-  mine:{ name:"Gold mine", icon:"💰", tip:"No attack: coins after every wave", unlock:8, cost:[60,60,90], pay:[15,25,40] },
-  laser:{ name:"Laser", icon:"🔆", tip:"Very fast and strong", unlock:12, cost:[110,110,160], dmg:[3,5,8], rng:[3,3.2,3.5], cd:[3,3,3] }
+  lightning:{ name:"Lightning", icon:"⚡", tip:"Jumps from enemy to enemy", cost:[70,70,100], dmg:[8,14,22], rng:[2.6,2.8,3], cd:[30,27,24], chain:[3,4,5] },
+  mine:{ name:"Gold mine", icon:"💰", tip:"No attack: coins after every wave", cost:[60,60,90], pay:[15,25,40] },
+  laser:{ name:"Laser", icon:"🔆", tip:"Very fast and strong", cost:[110,110,160], dmg:[3,5,8], rng:[3,3.2,3.5], cd:[3,3,3] }
 };
+/* Waves cleared before each tower can be built, by difficulty (4 Dec: Normal and Hard start with Basic and Splash only,
+   Hard one wave behind Normal; Easy as before). Not listed = open from the start. */
+var TD_UNLOCK = {
+  easy:   { lightning:5, mine:8, laser:12 },
+  normal: { freeze:3, sniper:6, lightning:8, mine:10, laser:13 },
+  hard:   { freeze:4, sniper:7, lightning:9, mine:11, laser:14 }
+};
+function tdUnlockAt(s, k){ var u = TD_UNLOCK[tdHas(TD_UNLOCK, s && s.diff) ? s.diff : "normal"]; return u[k] || 0; }
 var TD_KINDS = ["basic", "splash", "freeze", "sniper", "lightning", "mine", "laser"];
 var TD_COL = { basic:"#2F6FD6", splash:"#E07A1F", freeze:"#1FA8D6", sniper:"#7B4BC4", lightning:"#D9A900", mine:"#B8860B", laser:"#E0306A" };
 /* ---------- Bonus cards ----------
@@ -5380,17 +5387,17 @@ var TD_CARDSTEP = [5, 10, 15];        /* waves cleared at which cards step up a 
 var TD_CARDMUL = [1, 1.4, 1.8, 2.2];  /* size at each step (for the cards that don't grow by themselves) */
 var TD_CARDTAB = {
   /* good */
-  coins: { easy:{ pct:.25, waveMin:.6 }, normal:{ pct:.12, waveMin:.4 }, hard:{ pct:.1, waveMin:.25 } },     /* a share of the coins now; at least waveMin × what the last wave paid */
-  gift:  { easy:{ lv:[1,2,2,3] }, normal:{ lv:[1,1,1,2] }, hard:{ lv:[1,1,1,1], kind:"basic" } },          /* a free tower; level by step; the newest attacking tower unlocked (or kind) */
-  lives: { easy:{ n:[3,3,4,5] }, normal:{ n:[2,2,3,3] }, hard:{ n:[1,1,2,2] } },                            /* by step (never above 20) */
+  coins: { easy:{ pct:.25, waveMin:.6 }, normal:{ pct:.12, waveMin:.4 }, hard:{ pct:.1, waveMin:.3 } },     /* a share of the coins now; at least waveMin × what the last wave paid */
+  gift:  { easy:{ lv:[1,2,2,3] }, normal:{ lv:[1,1,1,2] }, hard:{ lv:[1,1,1,2] } },          /* a free tower; level by step; the newest attacking tower unlocked (or kind) */
+  lives: { easy:{ n:[3,3,4,5] }, normal:{ n:[2,2,3,3] }, hard:{ n:[2,2,2,3] } },                            /* by step (never above 20) */
   upall: { easy:{ max:3 }, normal:{ max:2 }, hard:{ max:2 } },                                                /* every tower below max goes up a level */
-  slow:  { easy:{ f:.6 }, normal:{ f:.75 }, hard:{ f:.9 } },                                                  /* next wave's speed × f */
+  slow:  { easy:{ f:.6 }, normal:{ f:.75 }, hard:{ f:.8 } },                                                  /* next wave's speed × f */
   /* bad */
-  tax:   { easy:{ pct:.1, min:4 }, normal:{ pct:.2, min:8 }, hard:{ pct:.4, min:15 } },                      /* a share of the coins now; at least min × size */
-  lose:  { easy:{ bestFrom:99 }, normal:{ bestFrom:10 }, hard:{ bestFrom:5 } },                                /* a random tower; from bestFrom waves cleared, the best one */
-  dbl:   { easy:{ hp:.7 }, normal:{ hp:.85 }, hard:{ hp:1.4 } },                                               /* twice the enemies next wave, each with hp × their health */
-  fast:  { easy:{ f:1.2 }, normal:{ f:1.3 }, hard:{ f:1.6 } },                                                /* next wave's speed × f */
-  tough: { easy:{ f:1.25 }, normal:{ f:1.35 }, hard:{ f:2 } }                                                /* next wave's health × f */
+  tax:   { easy:{ pct:.1, min:4 }, normal:{ pct:.2, min:8 }, hard:{ pct:.25, min:10 } },                      /* a share of the coins now; at least min × size */
+  lose:  { easy:{ bestFrom:99 }, normal:{ bestFrom:10 }, hard:{ bestFrom:8 } },                                /* a random tower; from bestFrom waves cleared, the best one */
+  dbl:   { easy:{ hp:.7 }, normal:{ hp:.85 }, hard:{ hp:.95 } },                                               /* twice the enemies next wave, each with hp × their health */
+  fast:  { easy:{ f:1.2 }, normal:{ f:1.3 }, hard:{ f:1.4 } },                                                /* next wave's speed × f */
+  tough: { easy:{ f:1.25 }, normal:{ f:1.35 }, hard:{ f:1.5 } }                                                /* next wave's health × f */
 };
 var TD_CARDS = {
   coins:{ good:true, icon:"🪙", t:"Treasure!" }, gift:{ good:true, icon:"🎁", t:"A free tower!" }, lives:{ good:true, icon:"❤️", t:"Repairs!" },
@@ -5399,7 +5406,7 @@ var TD_CARDS = {
   fast:{ good:false, icon:"💨", t:"Speedy enemies" }, tough:{ good:false, icon:"🛡️", t:"Armour up" }
 };
 var TD_MODS = ["", "slow", "dbl", "fast", "tough"];
-function tdUnlocked(s, k){ return (s.cleared || 0) >= (TD_TW[k].unlock || 0); }
+function tdUnlocked(s, k){ return (s.cleared || 0) >= tdUnlockAt(s, k); }
 function tdRand(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 /* Cards on: Sam's own setting, else by difficulty (off on Easy). */
 function tdCardsOn(s){ return s.cards === true || (s.cards !== false && s.diff !== "easy"); }
@@ -5555,7 +5562,7 @@ function tdStep(st, sim, fx){
         nx.hp -= K.dmg[lv]; hit.push(nx); if(fx) fx.push({ k:"zap", x:np[0], y:np[1], sx:at[0], sy:at[1], life:6 }); at = np;
       }
     }
-    else { tgt.hp -= K.dmg[lv]; if(fx && (T.k !== "laser" || sim.t % 2 === 0)) fx.push({ k:T.k, x:tp[0], y:tp[1], sx:tx, sy:ty, life:T.k === "sniper" ? 7 : T.k === "laser" ? 3 : 4 }); }
+    else { tgt.hp -= K.dmg[lv]; if(fx) fx.push({ k:T.k, x:tp[0], y:tp[1], sx:tx, sy:ty, life:T.k === "sniper" ? 7 : T.k === "laser" ? 5 : 4 });   /* every laser shot drawn (4 Dec: only even steps were, and a laser firing every 4 steps from an odd one never showed) */ }
     for(var q2 = sim.en.length - 1; q2 >= 0; q2--){ var z = sim.en[q2]; if(z.hp <= 0){ sim.en.splice(q2, 1); st.coins += z.rew; st.kills = (st.kills || 0) + 1; } }
   }
   sim.t++;
@@ -5702,7 +5709,7 @@ function tdMenuHtml(s){
   if(i < 0 || i >= s.towers.length || tdHeld(s)) return "";
   if(!t) return '<div class="td-menu" id="tdMenu" role="dialog" aria-label="Build a tower">' + (s.gift ? '<button class="td-b gift" data-a="td-gift" data-s="' + i + '" aria-label="Your free ' + TD_TW[s.gift.k].name + ' tower, level ' + s.gift.lv + '" title="Your free tower"><span class="ti">🎁</span><small>' + TD_TW[s.gift.k].icon + ' lv' + s.gift.lv + '</small></button>' : "") + TD_KINDS.map(function(k){
     var K = TD_TW[k], fr = false, c = K.cost[0];
-    if(!tdUnlocked(s, k)) return '<button class="td-b lock" data-k="' + k + '" disabled aria-label="' + K.name + ' tower: unlocks after wave ' + K.unlock + '" title="' + K.name + ': unlocks after wave ' + K.unlock + '"><span class="ti">🔒</span><small>wave ' + (K.unlock + 1) + '</small></button>';
+    if(!tdUnlocked(s, k)) return '<button class="td-b lock" data-k="' + k + '" disabled aria-label="' + K.name + ' tower: unlocks after wave ' + tdUnlockAt(s, k) + '" title="' + K.name + ': unlocks after wave ' + tdUnlockAt(s, k) + '"><span class="ti">🔒</span><small>wave ' + (tdUnlockAt(s, k) + 1) + '</small></button>';
     return '<button class="td-b" data-a="td-build" data-s="' + i + '" data-k="' + k + '" aria-label="' + K.name + ' tower, ' + (fr ? "free" : c + " coins") + ': ' + K.tip + '" title="' + K.name + ': ' + K.tip + '"' + (s.coins < c ? " disabled" : "") + '><span class="ti">' + K.icon + '</span><small>' + (fr ? "Free" : c) + '</small></button>'; }).join("") + '</div>';
   var K = TD_TW[t.k], up = t.lv < 3 ? K.cost[t.lv] : 0;
   return '<div class="td-menu tw" id="tdMenu" role="dialog" aria-label="' + K.name + ' tower"><div class="td-mh">' + K.icon + ' ' + K.name + ' · level ' + t.lv + '</div>' +
@@ -5710,7 +5717,7 @@ function tdMenuHtml(s){
     '<button class="td-b wide" data-a="td-sell" data-s="' + i + '">Sell <small>+' + tdRefund(t) + '</small></button></div>';
 }
 function tdNews(s){
-  var n = TD_KINDS.filter(function(k){ return TD_TW[k].unlock && TD_TW[k].unlock === s.cleared; }).map(function(k){ return TD_TW[k].icon + " New tower: " + TD_TW[k].name + "!"; });
+  var n = TD_KINDS.filter(function(k){ var u = tdUnlockAt(s, k); return u && u === s.cleared; }).map(function(k){ return TD_TW[k].icon + " New tower: " + TD_TW[k].name + "!"; });
   if(s.mined) n.unshift("💰 Gold mines: +" + s.mined + " coins");
   return n.length ? '<p class="td-news">' + esc(n.join(" · ")) + '</p>' : "";
 }

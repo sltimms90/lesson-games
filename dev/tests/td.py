@@ -65,9 +65,9 @@ with sync_playwright() as p:
         for i in range(len(ev(t, "m => __T.tdGeo(m).slots", m))):
             tap_slot(t, i); covers.append((m, i, menu_free(t))); tap_slot(t, i)
     check(all(c[2] == 0 for c in covers), "the build menu opens beside every slot of all 3 maps without covering the path %s" % [c for c in covers if c[2]][:4])
-    ev(t, "() => { __T.UI.run.st.map = 1; __T.UI.run.st.towers = __T.tdGeo(1).slots.map(() => null); __T.render(); }"); t.wait_for_timeout(100)
+    ev(t, "() => { __T.UI.run.st.map = 1; __T.UI.run.st.cleared = 6; __T.UI.run.st.towers = __T.tdGeo(1).slots.map(() => null); __T.render(); }"); t.wait_for_timeout(100)
     tap_slot(t, 0)
-    check(t.locator("#tdMenu [data-a=td-build]").count() == 4 and all(h >= 44 for h in t.evaluate("[...document.querySelectorAll('#tdMenu button')].map(b => Math.min(b.offsetWidth, b.offsetHeight))")), "four towers in the menu, every button at least 44 px")
+    check(t.locator("#tdMenu [data-a=td-build]").count() == 4 and all(h >= 44 for h in t.evaluate("[...document.querySelectorAll('#tdMenu button')].map(b => Math.min(b.offsetWidth, b.offsetHeight))")), "four towers in the menu, every button at least 44 px"); tap_slot(t, 0); ev(t, "() => { __T.UI.run.st.cleared = 0; __T.render(); }"); tap_slot(t, 0)
     t.click("#tdMenu [data-a=td-build][data-k=basic]"); t.wait_for_timeout(100)
     s = st(t); check(s["coins"] == 100 and s["towers"][0] == {"k":"basic", "lv":1, "spent":20}, "Basic: 20 coins")
     tap_slot(t, 0); check("Upgrade" in t.inner_text("#tdMenu") and "+14" in t.inner_text("#tdMenu"), "tap the tower: Upgrade (30) / Sell (+14, 70%)")
@@ -80,6 +80,9 @@ with sync_playwright() as p:
     t.click("#tdMenu [data-a=td-sell]"); t.wait_for_timeout(100)
     s = st(t); check(s["coins"] == 25 + 66 and s["towers"][0] is None, "sell: 70% of the 95 spent back (66)")
     tap_slot(t, 1); dis = t.evaluate("[...document.querySelectorAll('#tdMenu [data-a=td-build]')].map(b => b.getAttribute('data-k') + ':' + b.disabled)")
+    check(dis == ["basic:false", "splash:false"], "Normal, wave 1: only Basic and Splash to build (4 Dec) %s" % dis); tap_slot(t, 1)
+    ev(t, "() => { __T.UI.run.st.cleared = 6; __T.render(); }")   # Freeze and Sniper open (Normal: after waves 3 and 6) for the cost checks below
+    tap_slot(t, 1); dis = t.evaluate("[...document.querySelectorAll('#tdMenu [data-a=td-build]')].map(b => b.getAttribute('data-k') + ':' + b.disabled)")
     check(dis == ["basic:false", "splash:false", "freeze:false", "sniper:false"], "91 coins: every tower affordable %s" % dis)
     t.click("#tdMenu [data-a=td-build][data-k=sniper]"); t.wait_for_timeout(100)
     tap_slot(t, 2); dis = t.evaluate("[...document.querySelectorAll('#tdMenu [data-a=td-build]')].map(b => b.getAttribute('data-k') + ':' + b.disabled)")
@@ -88,7 +91,7 @@ with sync_playwright() as p:
     check(st(t)["towers"][2] is None and st(t)["coins"] == 36, "building without the coins is refused")
     tap_slot(t, 2)
     # ---- 4. undo a build (Settings → Undo)
-    ev(t, "() => { __T.UI.run.st.coins = 200; __T.render(); }"); build(t, 4, "freeze"); c0 = st(t)["coins"]
+    ev(t, "() => { __T.UI.run.st.coins = 200; __T.render(); }"); build(t, 4, "freeze"); c0 = st(t)["coins"]; ev(t, "() => { __T.UI.run.st.cleared = 0; __T.render(); }")
     settings(t); check(not t.locator(".setpop [data-a=undo]").is_disabled(), "⚙ Undo is there after a build")
     t.click(".setpop [data-a=undo]"); t.wait_for_timeout(150)
     s = st(t); check(s["towers"][4] is None and s["coins"] == c0 + 35, "Undo: the Freeze tower goes and its 35 coins come back")
@@ -128,7 +131,7 @@ with sync_playwright() as p:
     det = ev(t, """() => {
       const T = __T.TYPES.td, base = JSON.stringify({ st: __T.UI.run.st, sim: __T.UI.run.sim });
       function play(tapAt){ const o = JSON.parse(base), run = { st:o.st, sim:o.sim, type:'td' };
-        for (let i = 0; i < 900 && run.st.phase === 'wave'; i++){ if (i === tapAt){ const s = run.st.towers.findIndex(x => !x); T.act(run, 'td-build', { getAttribute: k => k === 'data-s' ? String(s) : k === 'data-k' ? 'sniper' : null }); } __T.tdStep(run.st, run.sim); }
+        for (let i = 0; i < 900 && run.st.phase === 'wave'; i++){ if (i === tapAt){ const s = run.st.towers.findIndex(x => !x); T.act(run, 'td-build', { getAttribute: k => k === 'data-s' ? String(s) : k === 'data-k' ? 'splash' : null }); } __T.tdStep(run.st, run.sim); }
         return JSON.stringify(run); }
       const a = play(120), b = play(120), c = play(400);
       return [a === b, a !== c, JSON.parse(a).st.coins, JSON.parse(c).st.coins]; }""")
@@ -257,12 +260,13 @@ with sync_playwright() as p:
     ev(t, "() => { const r = __T.UI.run; r.st.cleared = 4; r.st.coins = 1000; r.st.gift = null; __T.render(); }")
     free = st(t)["towers"].index(None); tap_slot(t, free)
     locks = t.evaluate("[...document.querySelectorAll('#tdMenu .td-b.lock')].map(b => b.getAttribute('data-k') + ' ' + b.textContent)")
-    check(len(locks) == 3 and "lightning 🔒wave 6" in locks and t.locator("#tdMenu [data-a=td-build]").count() == 4, "after 4 waves: three towers locked, showing when they open %s" % locks)
+    dd = st(t)["diff"]; exp = {"easy": (3, "lightning 🔒wave 6", 4), "normal": (4, "sniper 🔒wave 7", 3), "hard": (5, "freeze 🔒wave 5", 2)}[dd]
+    check(len(locks) == exp[0] and exp[1] in locks and t.locator("#tdMenu [data-a=td-build]").count() == exp[2], "after 4 waves on %s: the right towers locked, showing when they open %s" % (dd, locks))
     check(menu_free(t) == 0, "the bigger menu still keeps clear of the path"); tap_slot(t, free)
     ev(t, "() => { const r = __T.UI.run; return __T.TYPES.td.act(r, 'td-build', { getAttribute: k => k === 'data-s' ? String(r.st.towers.indexOf(null)) : k === 'data-k' ? 'lightning' : null }); }")
     check(not any(x and x["k"] == "lightning" for x in st(t)["towers"]), "a locked tower can't be built")
-    ev(t, "() => { __T.UI.run.st.cleared = 12; __T.render(); }"); tap_slot(t, free)
-    check(t.locator("#tdMenu .td-b.lock").count() == 0 and t.locator("#tdMenu [data-a=td-build]").count() == 7, "after wave 12 all seven towers are open (Lightning 5, Gold mine 8, Laser 12)"); tap_slot(t, free)
+    ev(t, "() => { __T.UI.run.st.cleared = 14; __T.render(); }"); tap_slot(t, free)
+    check(t.locator("#tdMenu .td-b.lock").count() == 0 and t.locator("#tdMenu [data-a=td-build]").count() == 7, "after wave 14 all seven towers are open, any difficulty"); tap_slot(t, free)
     covers2 = []
     for m in range(3):
         ev(t, "m => { const r = __T.UI.run; r.st.map = m; r.st.towers = __T.tdGeo(m).slots.map(() => null); __T.render(); }", m); t.wait_for_timeout(80)
@@ -439,11 +443,11 @@ with sync_playwright() as p:
     ev(s, "() => { const r = __T.UI.run; for (let i = 0; i < 40000 && r.st.phase === 'wave' && !r.st.pz; i++) __T.tdStep(r.st, r.sim); __T.saveRun(); __T.render(); }"); t.wait_for_timeout(700)
     check(st(s)["phase"] == "build" and "Wave 1 cleared" in t.inner_text(".td-stline"), "wave cleared and auto-paused: the teacher sees it")
     if st(s)["pz"]: s.click("[data-a=td-resume]")
-    build(s, 2, "freeze"); t.wait_for_timeout(700)
+    build(s, 2, "basic"); t.wait_for_timeout(700)
     c2 = st(s)["coins"]
     check(t.locator("header .ro").count() == 0, "teacher's header buttons (‹ ❚❚ ⚙ ✕) all work while watching")
     t.click("header [data-a=settings]"); t.click(".setpop [data-a=undo]"); s.wait_for_timeout(800)
-    check(st(s)["towers"][2] is None and st(s)["coins"] == c2 + 35, "teacher's ⚙ Undo: the student's last build is taken back")
+    check(st(s)["towers"][2] is None and st(s)["coins"] == c2 + 20, "teacher's ⚙ Undo: the student's last build is taken back")
     # bonus cards: on the student's screen only; the teacher's status follows
     ev(s, "() => { const r = __T.UI.run; r.st.cleared = 6; r.st.card = __T.tdOffer(r.st); __T.saveRun(); __T.render(); }"); t.wait_for_timeout(800)
     check("Bonus card: choosing…" in t.inner_text(".td-stline") and t.locator(".td-offer, .td-c").count() == 0, "student offered cards: the teacher sees “Bonus card: choosing…”, no cards")
