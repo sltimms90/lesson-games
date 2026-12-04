@@ -61,6 +61,8 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # next lesson → Continue exactly; Discard; replace prompt; partial + final results; fit iPad/phone/desktop
 
     python3 td.py                       # 26 Nov: Tower Defence. Setup (map, difficulty), build / upgrade / sell costs, the menu clear of the
+    python3 tdquiz.py                   # 4 Dec: Tower Defence quiz mode (source: typed / another game / word bank; questions per wave;
+                                        # coins per right answer; ⚙ on/off and −/+; results list each answer)
                                         # path on every slot, a wave only on ▶ Start wave, ❚❚ / tab hidden / ‹ pause it, auto-pause after a
                                         # wave and the setting off, the wave limit, determinism, ‹ → another game → ▶ Resume exactly, Finish
                                         # later mid-wave → Continue, game over, + Coins, ⚡, undo, live (status screen on Sam's phone, teacher

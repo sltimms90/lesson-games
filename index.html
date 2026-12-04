@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-YUHV6Np/ctei57c3XAgolyS0nybg57ZYvzZjji8RKNM='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-OUxANdNyHVQusi1cotfhvlvThHyinUu6384I5K/Hl0I='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1159,6 +1159,17 @@ button.bs-c:hover{box-shadow:inset 0 0 0 2px var(--c-battleships)}
 .td-c.got .td-f{outline:4px solid #FFD43B;outline-offset:3px}
 .td-c.miss .td-f.front{filter:grayscale(.55) brightness(.82)}
 .td-offer{gap:var(--og,10px)}
+.td-quiz{gap:12px;padding:16px 20px}
+.td-quiz .td-qn{font-size:15px;opacity:.85}
+.td-quiz h3{margin:0;font:800 clamp(20px,3vw,30px)/1.2 "Baloo 2",sans-serif;color:#fff;max-width:900px}
+.td-qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:760px}
+.td-qo{min-height:56px;padding:8px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.8);background:#fff;color:#1d2340;font:700 clamp(17px,2.2vw,22px)/1.2 "Baloo 2",sans-serif;cursor:pointer;touch-action:manipulation}
+.td-qo:disabled{cursor:default}
+.td-qo.right{background:#2E9E52;border-color:#2E9E52;color:#fff}
+.td-qo.wrong{background:#D64545;border-color:#D64545;color:#fff}
+.td-qo.dim{opacity:.55}
+.td-quiz .td-qv{font-weight:800;font-size:20px;color:#FFD0D0}
+.td-quiz .td-qv.ok{color:#BFF5C9}
 .td-pause .td-news{font-weight:700;color:#FFE27A}
 .td-pause .td-pstats{font:700 20px/1.2 "Baloo 2",sans-serif}
 .td-status{max-width:720px;margin:0 auto}
@@ -1217,7 +1228,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "dc75ccc4ef";   /* build id, stamped by dev/build.py */
+var APP_B = "9620d8ecc6";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -5410,6 +5421,58 @@ var TD_CARDS = {
 };
 var TD_MODS = ["", "slow", "dbl", "fast", "tough"];
 function tdUnlocked(s, k){ return (s.cleared || 0) >= tdUnlockAt(s, k); }
+/* ---------- Quiz mode (4 Dec) ----------
+   Optional, per game (Sam's choice in the editor) and on/off in ⚙ while playing: before each wave the student answers
+   qneed multiple-choice questions; each right answer earns qcoin coins, then the wave can start. The questions come
+   from a quiz or word game in the lesson, questions typed into this game, or the lesson's word bank. They are worked
+   out on the teacher's screen when the game starts (st.qq, a teacher field, so the class link gets them too). */
+var TD_QSRC = ["off", "game", "typed", "bank"], TD_QMAX = 10, TD_QCOIN_MAX = 100;
+var TD_QFROM = ["quiz", "typeit", "cards", "match", "hangman", "anagrams", "spelling"];   /* games a quiz can be made from */
+function tdQOn(s){ return !!(s.qon && s.qq && s.qq.length >= 1 && s.qneed > 0); }
+/* a round is owed before wave s.wave (not yet answered for it), while building and nothing else is on screen */
+function tdQDue(s){ return tdQOn(s) && s.phase === "build" && (s.qw || 0) < s.wave && !s.pz && !s.tlock && !s.ch && !s.card; }
+/* the question order: each pass through the list shuffled from the game's seed */
+function tdQIndex(s, k){ var n = s.qq.length, pass = Math.floor(k / n), ord = shuffle(s.qq.map(function(_, i){ return i; }), tdRand((s.seed || 1) + 7919 * (pass + 1))); return ord[k % n]; }
+function tdQPerm(s, k){ var q = s.qq[tdQIndex(s, k)]; return shuffle(q.o.map(function(_, i){ return i; }), tdRand((s.seed || 1) + 104729 + 31 * k)); }
+/* multiple choice from words with clues: the clue asks, the word and up to three other words are the answers */
+function tdQWords(ws, seed){
+  ws = ws.filter(function(b){ return b && b.w && b.c; }); var seen = {}; ws = ws.filter(function(b){ var k = b.w.toLowerCase(); if(seen[k]) return false; seen[k] = 1; return true; });
+  if(ws.length < 2) return [];
+  var r = tdRand(seed || 1);
+  return ws.map(function(b){ var others = shuffle(ws.filter(function(x){ return x !== b; }).map(function(x){ return x.w; }), r).slice(0, 3); return { q:b.c, o:[b.w].concat(others), r:0 }; });
+}
+function tdQFromQuiz(block){ return parseQuiz(block).filter(function(q){ return q.right >= 0 && q.opts.length >= 2 && q.opts.length <= 6; }).map(function(q){ return { q:q.q, o:q.opts, r:q.right }; }); }
+function tdQGames(p){ return ((p && p.games) || []).filter(function(g){ return g && TD_QFROM.indexOf(g.type) !== -1 && g.type !== "td" && (g.type === "quiz" ? tdQFromQuiz(g.block).length : tdQWords(wordsOf(g), 1).length); }); }
+function tdQBuild(o, game, p){
+  var src = TD_QSRC.indexOf(o.qsrc) !== -1 ? o.qsrc : "off", out = [];
+  if(src === "typed") out = tdQFromQuiz(game.block);
+  else if(src === "game"){ var g = ((p && p.games) || []).filter(function(x){ return x && x.id === o.qgame; })[0]; if(g) out = g.type === "quiz" ? tdQFromQuiz(g.block) : tdQWords(wordsOf(g), 7); }
+  else if(src === "bank" && p){ var ws = bankWords(p, "today"); if(!ws.length) ws = bankWords(p, "recent"); out = tdQWords(ws.map(function(b){ return { w:b.w, c:bankPrompt(b) }; }), 11); }
+  return out.slice(0, 200);
+}
+function tdQClean(qq){
+  return (Array.isArray(qq) ? qq : []).filter(function(q){ return q && typeof q === "object" && typeof q.q === "string" && Array.isArray(q.o) && q.o.length >= 2 && q.o.length <= 6 && q.o.every(function(x){ return typeof x === "string"; }); }).slice(0, 200)
+    .map(function(q){ return { q:q.q.slice(0, 300), o:q.o.map(function(x){ return x.slice(0, 120); }), r:tdInt(q.r, 0, q.o.length - 1, 0) }; });
+}
+/* the editor's Quiz between waves fields */
+function tdQOptsHtml(o){
+  var src = TD_QSRC.indexOf(o.qsrc) !== -1 ? o.qsrc : "off", gs = tdQGames(getPack(UI.packId)), nd = tdInt(+o.qneed, 1, TD_QMAX, 3);
+  var names = { off:"Off: a reward game", game:"From another game in this lesson", typed:"Questions typed here", bank:"From this lesson’s word bank" };
+  return '<div class="field"><label for="tdQSrc">Quiz between waves</label><select id="tdQSrc">' + TD_QSRC.map(function(k){ return '<option value="' + k + '"' + (k === src ? " selected" : "") + '>' + names[k] + '</option>'; }).join("") + '</select>' +
+    '<div class="hint">On: before each wave the student answers some multiple-choice questions, with coins for each right answer; then the wave starts. Turn it on or off in ⚙ while playing. With it on, you may want “Stop after each wave” off.</div></div>' +
+    '<div class="field" id="tdQGameF"' + (src === "game" ? "" : " hidden") + '><label for="tdQGame">Questions from</label>' + (gs.length ? '<select id="tdQGame">' + gs.map(function(g){ return '<option value="' + esc(g.id) + '"' + (g.id === o.qgame ? " selected" : "") + '>' + esc((g.title || TYPES[g.type].label) + " (" + TYPES[g.type].label + ")") + '</option>'; }).join("") + '</select><div class="hint">A Quiz is used as it is; word games (Hangman, Flash Cards, Type the Answer…) become “which word means…?” questions from their clues.</div>' : '<p class="muted" id="tdQGame">No quiz or word game with clues in this lesson yet.</p>') + '</div>' +
+    '<div class="field" id="tdQTypedF"' + (src === "typed" ? "" : " hidden") + '><span class="legend">Questions <span class="muted" id="tdQCount"></span></span><div id="tdQBox"></div><div class="hint">' + esc(TYPES.quiz.blockHint) + '</div></div>' +
+    '<div id="tdQMore"' + (src === "off" ? " hidden" : "") + '><div class="two"><div class="field"><label for="tdQNeed">Questions before each wave: <b id="tdQNeedV">' + nd + '</b></label><input type="range" id="tdQNeed" min="1" max="' + TD_QMAX + '" step="1" value="' + nd + '"></div>' +
+    '<div class="field"><label for="tdQCoin">Coins for each right answer</label><input type="number" id="tdQCoin" min="0" max="' + TD_QCOIN_MAX + '" inputmode="numeric" value="' + esc(o.qcoin != null ? o.qcoin : 10) + '"></div></div>' +
+    '<div class="hint">From the word bank: today’s words with a clue (or the last few lessons’ when today has none), “which word fits?”.</div></div>';
+}
+function tdQHtml(s){
+  var k = s.qi || 0, q = s.qq[tdQIndex(s, k)], perm = tdQPerm(s, k), shown = s.qp >= 0, ok = shown && s.qp === q.r;
+  var btns = perm.map(function(oi){ var cls = "td-qo" + (shown ? (oi === q.r ? " right" : oi === s.qp ? " wrong" : " dim") : ""); return '<button class="' + cls + '" data-a="td-qa" data-v="' + oi + '"' + (shown ? " disabled" : "") + '>' + esc(q.o[oi]) + '</button>'; }).join("");
+  return '<div class="td-pause td-quiz" role="dialog" aria-label="Quiz"><p class="td-qn">Question ' + ((s.qn || 0) + 1) + ' of ' + s.qneed + ' before wave ' + s.wave + '</p><h3>' + esc(q.q) + '</h3><div class="td-qopts">' + btns + '</div>' +
+    (shown ? '<p class="td-qv' + (ok ? " ok" : "") + '">' + (ok ? "✓ Right! +" + s.qcoin + " " + TD_COIN : "✗ The answer is “" + esc(q.o[q.r]) + "”") + '</p><button class="btn big-btn" data-a="td-qnext">' + ((s.qn || 0) + 1 >= s.qneed ? "▶ On to the wave!" : "Next question") + '</button>' : "") + '</div>';
+}
+
 function tdRand(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 /* Cards on: Sam's own setting, else by difficulty (off on Easy). */
 function tdCardsOn(s){ return s.cards === true || (s.cards !== false && s.diff !== "easy"); }
@@ -5473,8 +5536,8 @@ function tdCardDo(s, side){
   return true;
 }
 /* The teacher's fields: the teacher's screen sets them, the student's screen only takes them (and never the reverse). */
-var TD_TFIELDS = ["tlock", "auto", "limit", "bonus", "grants", "ch", "chLog", "uReq", "cards"];
-var TD_TEACH = ["td-coins", "td-auto", "td-limit", "td-tpause", "td-tres", "td-cards"];
+var TD_TFIELDS = ["tlock", "auto", "limit", "bonus", "grants", "ch", "chLog", "uReq", "cards", "qq", "qon", "qneed", "qcoin"];
+var TD_TEACH = ["td-coins", "td-auto", "td-limit", "td-tpause", "td-tres", "td-cards", "td-qon", "td-qneed"];
 var TD_PZ = ["", "me", "wave", "limit", "away", "teacher"];
 var TD_SEL = -1, TD_FX = [], TD_LOOP = 0, TD_GEO = [], TD_WC = {}, TD_SHUF = 0, TD_REVEAL = 0;
 function tdShufMs(){ return prefersReduced() ? 500 : 1900; }   /* .5 s to turn over, then the swaps */   /* the face-down shuffle, on this screen only */
@@ -5534,7 +5597,7 @@ function tdWave(w, diff, mod, mv){
 function tdBonus(w, diff){ return Math.round((10 + 3 * w) * (tdHas(TD_DIFF, diff) ? TD_DIFF[diff] : TD_DIFF.normal).coin); }
 function tdNewSim(st){ return { w:st.wave, t:0, sp:0, en:[], cd:[], id:0 }; }
 function tdAtLimit(s){ return s.limit > 0 && s.cleared >= s.limit; }
-function tdHeld(s){ return !!(s.pz || s.tlock || s.ch || s.card) || s.phase === "over"; }
+function tdHeld(s){ return !!(s.pz || s.tlock || s.ch || s.card) || s.phase === "over" || tdQDue(s); }
 /* One fixed step (1/30 s). The same state and sim always give the same next state; fx only collects what to draw. */
 function tdStep(st, sim, fx){
   if(st.phase !== "wave") return;
@@ -5607,6 +5670,10 @@ function tdClean(st){
   o.grants = (Array.isArray(s.grants) ? s.grants : []).filter(function(g){ return g && typeof g === "object" && idOk(g.id) && typeof g.n === "number" && isFinite(g.n) && Math.floor(g.n) === g.n && g.n !== 0 && Math.abs(g.n) <= TD_GRANT_MAX; }).map(function(g){ return { id:g.id, n:g.n }; }).slice(-100);
   var c = s.ch; o.ch = c && typeof c === "object" && typeof c.q === "string" ? { q:c.q.slice(0, 300), w: typeof c.w === "string" ? c.w.slice(0, 60) : "" } : null;
   o.chLog = (Array.isArray(s.chLog) ? s.chLog : []).filter(function(x){ return x && typeof x === "object" && typeof x.q === "string"; }).slice(-60).map(function(x){ return { q:x.q.slice(0, 300), w: typeof x.w === "string" ? x.w.slice(0, 60) : "", ok:x.ok === true, who:"" }; });
+  o.qq = tdQClean(s.qq); o.qon = s.qon === true && o.qq.length > 0; o.qneed = tdInt(s.qneed, 1, TD_QMAX, 3); o.qcoin = tdInt(s.qcoin, 0, TD_QCOIN_MAX, 10);
+  o.qi = tdInt(s.qi, 0, 1e6, 0); o.qn = tdInt(s.qn, 0, TD_QMAX, 0); if(o.qn >= o.qneed) o.qn = 0; o.qw = tdInt(s.qw, 0, TD_WAVES, 0); o.qp = o.qq.length ? tdInt(s.qp, -1, 5, -1) : -1;
+  if(o.qp >= 0 && o.qq.length && o.qp >= o.qq[tdQIndex(o, o.qi)].o.length) o.qp = -1;
+  o.qlog = (Array.isArray(s.qlog) ? s.qlog : []).filter(function(x){ return x && typeof x === "object"; }).slice(-300).map(function(x){ return { i:tdInt(x.i, 0, 199, 0), a:tdInt(x.a, 0, 5, 0), ok:x.ok === true, w:tdInt(x.w, 1, TD_WAVES, 1) }; }).filter(function(x){ return x.i < o.qq.length; });
   if(st && st.base && typeof st.base === "object") o.base = st.base;
   return o;
 }
@@ -5678,6 +5745,7 @@ function tdStatusLine(run, s){
   if(s.pz === "me") return "Paused by " + nm + ".";
   if(s.pz === "away") return "Paused: " + nm + " left the game.";
   if(s.ch) return "Challenge open: the game waits.";
+  if(tdQDue(s)) return "Quiz: question " + ((s.qn || 0) + 1) + " of " + s.qneed + " before wave " + s.wave + ".";
   return s.phase === "wave" ? "▶ Playing wave " + s.wave + "." : "Building between waves.";
 }
 /* Teacher's controls: + Coins, Stop after each wave, Stop at wave N. In ⚙ Settings and on the status screen. */
@@ -5686,6 +5754,8 @@ function tdTeacherCtl(run){
   return '<div class="td-ctl"><span class="legend">Coins for good work</span><div class="td-coinrow"><button class="sc td-coinsc" data-a="spad-open" data-k="0" aria-label="' + esc(tdName(run)) + '’s coins: ' + (s.coins || 0) + '. Tap for the number pad">' + TD_COIN + ' ' + (s.coins || 0) + '</button>' + spadQuickHtml("td-coins", 0, tdName(run) + "’s coins") + '</div>' +
     '<button class="setopt" data-a="td-auto" aria-pressed="' + !!s.auto + '"><b>' + (s.auto ? "✓ " : "") + 'Stop after each wave</b><small>A break after every wave: back to work, then ▶ Resume.</small></button>' +
     '<button class="setopt" data-a="td-cards" aria-pressed="' + tdCardsOn(s) + '"><b>' + (tdCardsOn(s) ? "✓ " : "") + 'Bonus cards</b><small>Every 3 waves: take a chance on a good or a bad card, or skip.' + (s.cards == null ? " (Automatic for " + TD_DIFF[s.diff].name + ")" : "") + '</small></button>' +
+    (s.qq && s.qq.length ? '<button class="setopt" data-a="td-qon" aria-pressed="' + !!s.qon + '"><b>' + (s.qon ? "✓ " : "") + 'Quiz between waves</b><small>' + s.qq.length + (s.qq.length === 1 ? " question" : " questions") + ' ready. Each right answer: +' + s.qcoin + ' coins.</small></button>' +
+      (s.qon ? '<span class="legend">Questions before each wave</span><div class="row td-lim"><button class="btn ghost sm" data-a="td-qneed" data-v="-1" aria-label="One question fewer"' + (s.qneed <= 1 ? " disabled" : "") + '>−</button><b class="td-limv" id="tdQNeed">' + s.qneed + '</b><button class="btn ghost sm" data-a="td-qneed" data-v="1" aria-label="One question more"' + (s.qneed >= TD_QMAX ? " disabled" : "") + '>+</button></div>' : "") : "") +
     '<span class="legend">Stop at wave … this time</span><div class="row td-lim"><button class="btn ghost sm" data-a="td-limit" data-v="-1" aria-label="One wave sooner"' + (lim > 0 && lim > 1 ? "" : (lim ? " disabled" : "")) + '>−</button><b class="td-limv" id="tdLimit">' + (lim ? "Wave " + lim : "No limit") + '</b><button class="btn ghost sm" data-a="td-limit" data-v="1" aria-label="One wave later"' + (lim >= TD_WAVES ? " disabled" : "") + '>+</button>' + (lim ? '<button class="btn ghost sm" data-a="td-limit" data-v="0">No limit</button>' : "") + '</div>' +
     '<div class="hint">Clearing that wave pauses the game with “Time for some work!”. Raise or clear it to carry on.</div></div>';
 }
@@ -5726,6 +5796,7 @@ function tdNews(s){
 }
 function tdPauseHtml(run, s){
   if(!tdHeld(s) || s.ch) return "";
+  if(tdQDue(s)) return tdQHtml(s);
   if(s.card && !s.tlock){
     /* each card: one element with a front and a back. Face down = the same element turned over, so it keeps its size and place. */
     var cd = s.card;
@@ -5909,7 +5980,7 @@ TYPES.td = {
   label: "Tower Defence", letter: "🏰", pausable: true, noBlock: true,
   blurb: "A break game: build towers beside the path to stop 20 waves reaching the castle. Stops after each wave (or at a wave you choose) for some work; carries on next lesson with Finish later. No words needed.",
   blockLabel: "Words", blockHint: "", placeholder: "",
-  defaults: function(){ return { map:0, diff:"easy", pick:true, auto:true, limit:0, bonus:50, cardMode:"auto" }; },
+  defaults: function(){ return { map:0, diff:"easy", pick:true, auto:true, limit:0, bonus:50, cardMode:"auto", qsrc:"off", qgame:"", qneed:3, qcoin:10 }; },
   optionsHtml: function(o){
     return '<div class="field"><span class="legend">Map</span><div class="choice">' + TD_MAPS.map(function(m, i){ return radio("tdMap", i, (i + 1) + " · " + esc(m.name), tdInt(+o.map, 0, 2, 0) === i); }).join("") + '</div></div>' +
       '<div class="field"><span class="legend">Difficulty</span><div class="choice">' + ["easy", "normal", "hard"].map(function(d){ return radio("tdDiff", d, TD_DIFF[d].name, (tdHas(TD_DIFF, o.diff) ? o.diff : "easy") === d); }).join("") + '</div><div class="hint">Enemies’ strength and the coins they’re worth.</div></div>' +
@@ -5917,16 +5988,29 @@ TYPES.td = {
       '<div class="field"><label class="check"><input type="checkbox" id="tdAuto"' + (o.auto !== false ? " checked" : "") + '><span><b>Stop after each wave</b><br><span class="muted">A pause after every wave: back to work, then ▶ Resume.</span></span></label></div>' +
       '<div class="field"><span class="legend">Bonus cards</span><div class="choice">' + [["auto", "Automatic"], ["on", "On"], ["off", "Off"]].map(function(x){ return radio("tdCardMode", x[0], x[1], (o.cardMode === "on" || o.cardMode === "off" ? o.cardMode : "auto") === x[0]); }).join("") + '</div><div class="hint">Every 3 waves, a good card and a bad card: the student can take a chance on one (they’re shuffled face down) or skip. Automatic: off on Easy, on for Normal and Hard, following the difficulty the student picks.</div></div>' +
       '<div class="two"><div class="field"><label for="tdLimit">Stop at wave</label><input type="number" id="tdLimit" min="1" max="' + TD_WAVES + '" placeholder="No limit" value="' + (+o.limit > 0 ? esc(o.limit) : "") + '"><div class="hint">Blank: no limit. Can be changed in ⚙ while playing.</div></div>' +
-      '<div class="field"><label for="tdBonus">Coins for a good ⚡ challenge</label><input type="number" id="tdBonus" min="0" max="' + TD_BONUS_MAX + '" value="' + esc(o.bonus != null ? o.bonus : 50) + '"></div></div>';
+      '<div class="field"><label for="tdBonus">Coins for a good ⚡ challenge</label><input type="number" id="tdBonus" min="0" max="' + TD_BONUS_MAX + '" value="' + esc(o.bonus != null ? o.bonus : 50) + '"></div></div>' + tdQOptsHtml(o);
   },
-  readOptions: function(){ return { map: tdInt(+checkedVal("tdMap", "0"), 0, 2, 0), diff: checkedVal("tdDiff", "easy"), pick: $("tdPick").checked, auto: $("tdAuto").checked, cardMode: checkedVal("tdCardMode", "auto"), limit: tdInt(parseInt($("tdLimit").value, 10), 0, TD_WAVES, 0), bonus: tdInt(parseInt($("tdBonus").value, 10), 0, TD_BONUS_MAX, 50) }; },
-  validate: function(){ return null; },
-  start: function(game){
+  wireOptions: function(){
+    var box = $("tdQBox"), b = $("gBlock"); if(box && b){ box.appendChild(b); b.placeholder = TYPES.quiz.placeholder; b.rows = 8; }
+    function upd(){ var src = $("tdQSrc").value; $("tdQGameF").hidden = src !== "game"; $("tdQTypedF").hidden = src !== "typed"; if(b) b.hidden = src !== "typed"; $("tdQMore").hidden = src === "off"; $("tdQNeedV").textContent = $("tdQNeed").value;
+      var n = src === "typed" && b ? tdQFromQuiz(b.value).length : -1; $("tdQCount").textContent = n >= 0 ? (n ? n + (n === 1 ? " question" : " questions") : "") : ""; }
+    ["tdQSrc", "tdQNeed"].forEach(function(id){ $(id).addEventListener("input", upd); $(id).addEventListener("change", upd); }); if(b) b.addEventListener("input", upd); upd();
+  },
+  readOptions: function(){ return { map: tdInt(+checkedVal("tdMap", "0"), 0, 2, 0), diff: checkedVal("tdDiff", "easy"), pick: $("tdPick").checked, auto: $("tdAuto").checked, cardMode: checkedVal("tdCardMode", "auto"), limit: tdInt(parseInt($("tdLimit").value, 10), 0, TD_WAVES, 0), bonus: tdInt(parseInt($("tdBonus").value, 10), 0, TD_BONUS_MAX, 50),
+    qsrc: TD_QSRC.indexOf($("tdQSrc").value) !== -1 ? $("tdQSrc").value : "off", qgame: ($("tdQGame") && $("tdQGame").value) || "", qneed: tdInt(+$("tdQNeed").value, 1, TD_QMAX, 3), qcoin: tdInt(parseInt($("tdQCoin").value, 10), 0, TD_QCOIN_MAX, 10) }; },
+  validate: function(block, o){
+    o = o || {};
+    if(o.qsrc === "typed"){ if(!tdQFromQuiz(block).length) return "Quiz between waves: type at least one question (the question, the answers under it, * on the right one)."; return null; }
+    if(o.qsrc === "game" && !o.qgame) return "Quiz between waves: choose the game the questions come from.";
+    return null;
+  },
+  start: function(game, pk){
     var o = game.options || {}, diff = tdHas(TD_DIFF, o.diff) ? o.diff : "easy", map = tdInt(+o.map, 0, 2, 0), D = TD_DIFF[diff];
     return { v:1, pick: o.pick !== false, map:map, diff:diff, phase: o.pick === false ? "build" : "setup", wave:1, cleared:0, w0:1, won:false, lives:20, coins:D.start, kills:0,
       towers: tdGeo(map).slots.map(function(){ return null; }), spd:1, pz:"", started:today(), ws:{ lives:20, coins:D.start, kills:0 }, acts:[], gotG:[], uDone:0,
       seed: Math.floor(Math.random() * 2147483646) + 1, mod:"", modv:1, gift:null, card:null, cardLog:[], mined:0,
-      tlock:false, auto: o.auto !== false, limit: tdInt(+o.limit, 0, TD_WAVES, 0), bonus: tdInt(o.bonus == null ? 50 : +o.bonus, 0, TD_BONUS_MAX, 50), grants:[], ch:null, chLog:[], uReq:0, cards: o.cardMode === "on" ? true : o.cardMode === "off" ? false : null };
+      tlock:false, auto: o.auto !== false, limit: tdInt(+o.limit, 0, TD_WAVES, 0), bonus: tdInt(o.bonus == null ? 50 : +o.bonus, 0, TD_BONUS_MAX, 50), grants:[], ch:null, chLog:[], uReq:0, cards: o.cardMode === "on" ? true : o.cardMode === "off" ? false : null,
+      qq: tdQBuild(o, game, pk), qon: TD_QSRC.indexOf(o.qsrc) > 0, qneed: tdInt(+o.qneed, 1, TD_QMAX, 3), qcoin: tdInt(o.qcoin == null ? 10 : +o.qcoin, 0, TD_QCOIN_MAX, 10), qi:0, qn:0, qw:0, qp:-1, qlog:[] };
   },
   view: function(run){
     if(liveMirror(run)) return tdStatusView(run);
@@ -5975,6 +6059,8 @@ TYPES.td = {
       if(a === "td-coins"){ var n = +(el.getAttribute("data-n") || el.getAttribute("data-v")); SPAD_NEG = false; if(!isFinite(n) || Math.floor(n) !== n || !n || Math.abs(n) > TD_GRANT_MAX) return false; if(n < 0 && -n > (run.st.coins || 0)) n = -(run.st.coins || 0); if(!n) return false; tdGrant(run, n); toast((n > 0 ? "+" + n + " coins for " : "−" + (-n) + " coins from ") + tdName(run) + "."); return true; }
       if(a === "td-auto"){ s.auto = !s.auto; return true; }
       if(a === "td-cards"){ s.cards = !tdCardsOn(s); return true; }
+      if(a === "td-qon"){ if(!s.qq || !s.qq.length) return false; s.qon = !s.qon; return true; }
+      if(a === "td-qneed"){ var qv = tdInt((s.qneed || 3) + (+v === -1 ? -1 : 1), 1, TD_QMAX, 3); if(qv === s.qneed) return false; s.qneed = qv; return true; }
       if(a === "td-limit"){ var lv = +v; s.limit = lv === 0 ? 0 : tdInt(lv === 1 ? (s.limit ? s.limit + 1 : Math.max(s.cleared + 1, 1)) : s.limit - 1, 1, TD_WAVES, 1); if(!(liveLocked(run))) tdApplyT(s); return true; }
       if(a === "td-tpause"){ if(s.tlock || s.phase === "over") return false; s.tlock = true; if(!liveLocked(run)) tdApplyT(s); return true; }
       if(a === "td-tres"){ if(!s.tlock) return false; s.tlock = false; return true; }
@@ -5995,6 +6081,9 @@ TYPES.td = {
       if(!s.pz || s.tlock || s.phase === "over" || (s.pz === "limit" && tdAtLimit(s))) return false;
       s.pz = ""; return true;
     }
+    if(a === "td-qa"){ if(!tdQDue(s) || s.qp >= 0) return false; var qk = s.qi || 0, qq0 = s.qq[tdQIndex(s, qk)], ch0 = tdInt(+v, -1, 5, -1); if(ch0 < 0 || ch0 >= qq0.o.length) return false;
+      s.qp = ch0; var good = ch0 === qq0.r; if(good) s.coins += s.qcoin; s.qlog = (s.qlog || []).concat([{ i:tdQIndex(s, qk), a:ch0, ok:good, w:s.wave }]).slice(-300); return true; }
+    if(a === "td-qnext"){ if(!tdQDue(s) || s.qp < 0) return false; s.qp = -1; s.qi = (s.qi || 0) + 1; s.qn = (s.qn || 0) + 1; if(s.qn >= s.qneed){ s.qn = 0; s.qw = s.wave; } return true; }
     if(s.phase === "over" || tdHeld(s)) return false;
     if(a === "td-start"){
       if(s.phase !== "build" || tdAtLimit(s)) return false;
@@ -6042,11 +6131,15 @@ TYPES.td = {
     var parts = [waves, s.lives + (s.lives === 1 ? " life" : " lives") + " left", tc.n + (tc.n === 1 ? " tower" : " towers") + (tc.by.length ? " (" + tc.by.join(", ") + ")" : "")];
     var took = s.cardLog.filter(function(x){ return !x.skip; }).map(tdCardShort), sk = s.cardLog.filter(function(x){ return x.skip; }).length;
     if(took.length || sk) parts.push("cards: " + took.concat(sk ? ["skipped " + sk] : []).join(", "));
+    if(s.qlog.length) parts.push("quiz: " + s.qlog.filter(function(x){ return x.ok; }).length + " of " + s.qlog.length + " right");
     var fin = run.partial ? "" : s.phase === "over" ? (s.won ? "Won: all " + TD_WAVES + " waves" : "Game over at wave " + s.wave) : (last >= 1 ? "Stopped at wave " + last : "Stopped before wave 1");
     return hd + ": " + (fin ? fin + " · " : "") + parts.join(", ");
   },
   score: function(run){ var s = tdClean(run.st); return { total:null, max:null, text: s.phase === "over" ? (s.won ? "Won! All " + TD_WAVES + " waves" : "Game over at wave " + s.wave) : "Wave " + (s.phase === "wave" ? s.wave : s.cleared) + " · " + s.lives + " lives" }; },
-  items: function(){ return []; }
+  items: function(run){
+    var s = tdClean(run.st);
+    return s.qlog.map(function(x){ var q = s.qq[x.i]; return { item:q.q, result:q.o[x.a], ok:x.ok, note: x.ok ? "" : "answer “" + q.o[q.r] + "”" + " · chose “" + q.o[x.a] + "”", ans:q.o[q.r] }; });
+  }
 };
 /* Live: the student's screen plays. Its state comes to the teacher's screen as a status, with the teacher's own fields
    kept; the teacher's state goes to the student's screen, which takes only the teacher's fields from it. */
