@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-o4SOavfU8ygyewC4zABLzhsOZVMPWreepWKi0ijpqpk='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-QKhBR/Qw/vpCjWGaff4LMpqFAki3+/u+Os7q0MAlrEc='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1180,6 +1180,7 @@ button.bs-c:hover{box-shadow:inset 0 0 0 2px var(--c-battleships)}
 .td-watch .td-wmap canvas{display:block;aspect-ratio:16/10;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.12);pointer-events:none}
 .td-watch:not(.nomap) .td-status{flex:1 1 42%;min-width:0;margin:0;gap:10px}.td-watch:not(.nomap) .td-tiles{gap:6px}.td-watch:not(.nomap) .td-tile{padding:6px 2px}.td-watch:not(.nomap) .td-tile b{font-size:clamp(17px,2vw,24px)}
 .td-watch:not(.nomap) .td-ctl .setopt{padding-top:8px;padding-bottom:8px}
+@media (max-height:500px){.td-watch .td-ctl .hint,.td-watch .td-ctl .setopt small{display:none}.td-watch .td-status{gap:6px}.td-watch .td-ctl .row{margin-bottom:4px}}   /* phone sideways: it fits instead of being cut off (game screens don't scroll) */
 .td-watch:not(.nomap) .td-status h2{font-size:clamp(20px,2.4vw,28px)}
 @media (max-width:760px),(max-aspect-ratio:1/1){.td-watch{flex-direction:column;align-items:center}.td-watch .td-wmap{flex:none;width:100%}.td-watch:not(.nomap) .td-status{width:100%}}
 .td-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
@@ -1237,7 +1238,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "22fe215b9d";   /* build id, stamped by dev/build.py */
+var APP_B = "7593494419";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -7517,7 +7518,7 @@ function liveMayAct(run, a){
   if(ownedType(run.type)) return true;   /* each side only ever sees its own buttons; act() checks the side too */
   if(!liveLocked(run)) return true;
   if(a === "challenge" || a === "ch-mark") return !SMODE;
-  if(run.type === "td"){ if(LIVE_FREE.indexOf(a) !== -1) return true; var tdt = TD_TEACH.indexOf(a) !== -1; return SMODE ? !tdt : tdt; }   /* the student plays; the teacher's screen only sends its own controls */
+  if(run.type === "td"){ if(LIVE_FREE.indexOf(a) !== -1) return true; if(!SMODE && a.indexOf("spad-") === 0) return true;   /* the teacher's coin pad and − (take away): only the teacher's screen has them */ var tdt = TD_TEACH.indexOf(a) !== -1; return SMODE ? !tdt : tdt; }   /* the student plays; the teacher's screen only sends its own controls */
   if(!SMODE && run.liveOverride) return true;
   var s = run.st;
   if(run.type === "taboo"){
