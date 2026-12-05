@@ -1,7 +1,8 @@
 """Screen-fit sweep: every game type with long content at landscape iPad, desktop and phone.
 Nothing may scroll or spill off screen. Screenshots go to dev/tests/shots/ (not committed).
 Also the class-link bar (#clsBar) on the lesson page and run sheet, from phone to wide desktop:  python3 fit.py clsbar
-The guest stripe and the Guests list (27 Nov), at the same sizes:  python3 fit.py guest"""
+The guest stripe and the Guests list (27 Nov), at the same sizes:  python3 fit.py guest
+The teacher watching a student on their own device (5 Dec): Spelling Test and Tower Defence (map):  python3 fit.py watch"""
 import os, sys
 from lg import *
 LONG = "internationalisation"
@@ -137,5 +138,30 @@ with sync_playwright() as p:
             o = overflow(pg); pg.screenshot(path=os.path.join(HERE, "shots", "%s-guest-play.png" % name))
             fit_check(name, pg.locator(".gst-stripe").count() == 1 and not o, "%s a game screen with the guest stripe fits %s" % (name, o))
             check(not errs, "%s guest fit: no page errors %s" % (name, errs[:2]))
+            ctx.close()
+# Watching (5 Dec): the teacher's screen while the student plays on their own device (class link).
+    if not only or "watch" in only:
+        wroom = "0123456789abcdef0123456789abcdef"
+        wg = [{"id":"w_sp", "type":"spelling", "title":"Spelling with a very long title for " + LONG, "block":LONG + "\nresponsibility\ncolour / color\nneighbourhood", "options":{"feedback":"end"}},
+              {"id":"w_td", "type":"td", "title":"Tower Defence with a very long title for " + LONG, "block":"", "options":{"pick":False, "auto":False}}]
+        wpack = {"id":"wfit", "student":"Maximilian-Alexander", "lp":3, "title":"WFit", "date":"2026-11-14", "updatedAt":"x", "games":wg, "liveRoom":wroom}
+        for name, w, h in VIEWS:
+            ctx = b.new_context(viewport={"width":w, "height":h}, has_touch=name.startswith("phone")); errs = []
+            pg = teacher(ctx, seed_db([wpack]), errs); go_lesson(pg, "WFit", "Maximilian"); pg.wait_for_timeout(300)
+            pg.evaluate("() => { const b = document.querySelector('#clsBar [data-a=clink]'); b.click(); }"); pg.wait_for_selector("#slinkUrl"); url = pg.input_value("#slinkUrl"); pg.click("[data-a=clink-close]")
+            sp = student(ctx, url, errs); sp.wait_for_timeout(900)
+            pg.click("[data-a=play][data-g=w_sp]"); sp.wait_for_selector("#spIn", timeout=6000)
+            for word in ("internationalisatoin", "responsibilty"):
+                sp.fill("#spIn", word); sp.click("[data-a=sp-submit]"); sp.wait_for_timeout(250)
+            sp.fill("#spIn", "colourful and a very long thing typed by mistake"); sp.dispatch_event("#spIn", "input"); pg.wait_for_timeout(900)
+            o = overflow(pg); pg.screenshot(path=os.path.join(HERE, "shots", "%s-watch-spelling.png" % name))
+            fit_check(name, pg.locator(".sp-watch .sprow").count() == 2 and not o, "%s watching Spelling Test (word, typing, words done) fits %s" % (name, o))
+            pg.click("[data-a=finish-ask]"); pg.click("[data-a=discard]"); pg.wait_for_timeout(400)
+            pg.click("[data-a=play][data-g=w_td]"); sp.wait_for_selector("#tdCv", timeout=6000); sp.wait_for_timeout(300)
+            sp.evaluate("() => { const r = __T.UI.run; r.st.coins = 900; r.st.cleared = 9; r.st.towers = r.st.towers.map((x, i) => i % 3 ? null : { k:'basic', lv:1 + i % 3, spent:20 }); __T.UI.run.st = r.st; }")
+            sp.click("[data-a=td-start]"); pg.wait_for_timeout(4500)
+            o = overflow(pg); pg.screenshot(path=os.path.join(HERE, "shots", "%s-watch-td.png" % name))
+            fit_check(name, pg.locator("#tdWatch").count() == 1 and not o, "%s watching Tower Defence (map, status, controls) fits %s" % (name, o))
+            check(not errs, "%s watch fit: no page errors %s" % (name, errs[:2]))
             ctx.close()
 done()

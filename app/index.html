@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-MxreZtgXsknNfJfjke+ra4LH3nfPQB+fFbP3X3KjtG0='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-o4SOavfU8ygyewC4zABLzhsOZVMPWreepWKi0ijpqpk='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -339,6 +339,9 @@ button.check[aria-pressed=true]{border-color:var(--ok)}
 .spword{font:800 clamp(28px,5vw,44px)/1.2 "Baloo 2",sans-serif;color:var(--ok)}
 .splist{display:flex;flex-direction:column;gap:6px;width:100%;max-width:520px}
 .sprow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:18px;cursor:pointer}
+.sp-watch .sp-say{color:var(--text);overflow-wrap:anywhere}.sp-draft{margin:0;font-size:22px;min-height:1.4em;overflow-wrap:anywhere}.sp-typed{font:800 clamp(24px,4vw,34px)/1.2 "Baloo 2",sans-serif}
+.sprow.sp-ro{cursor:default}
+@media (max-width:520px){.sprow{font-size:16px;padding:8px 10px;gap:6px}.sp-draft{font-size:18px}}
 .sprow .w{font-weight:800}.sprow.ok .m{color:var(--ok);font-weight:800}.sprow.no .m{color:var(--no);font-weight:800}.sprow.no .t{color:var(--no)}
 .cover{padding:22px;border:3px dashed var(--line);border-radius:18px;text-align:center;max-width:520px;width:100%}
 .qtag{font-size:12px;font-weight:800;color:var(--muted);margin-left:4px}
@@ -1173,6 +1176,12 @@ button.bs-c:hover{box-shadow:inset 0 0 0 2px var(--c-battleships)}
 .td-pause .td-news{font-weight:700;color:#FFE27A}
 .td-pause .td-pstats{font:700 20px/1.2 "Baloo 2",sans-serif}
 .td-status{max-width:720px;margin:0 auto}
+.td-watch{display:flex;gap:16px;align-items:flex-start;width:100%}.td-watch .td-wmap{flex:1 1 58%;min-width:0;display:flex;justify-content:center}
+.td-watch .td-wmap canvas{display:block;aspect-ratio:16/10;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.12);pointer-events:none}
+.td-watch:not(.nomap) .td-status{flex:1 1 42%;min-width:0;margin:0;gap:10px}.td-watch:not(.nomap) .td-tiles{gap:6px}.td-watch:not(.nomap) .td-tile{padding:6px 2px}.td-watch:not(.nomap) .td-tile b{font-size:clamp(17px,2vw,24px)}
+.td-watch:not(.nomap) .td-ctl .setopt{padding-top:8px;padding-bottom:8px}
+.td-watch:not(.nomap) .td-status h2{font-size:clamp(20px,2.4vw,28px)}
+@media (max-width:760px),(max-aspect-ratio:1/1){.td-watch{flex-direction:column;align-items:center}.td-watch .td-wmap{flex:none;width:100%}.td-watch:not(.nomap) .td-status{width:100%}}
 .td-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
 .td-tile{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center}
 .td-tile small{color:var(--muted);font-size:14px}
@@ -1228,7 +1237,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "dad30f3d08";   /* build id, stamped by dev/build.py */
+var APP_B = "22fe215b9d";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -3041,6 +3050,22 @@ function spCheck(item, typed){
   var hit = item.alts.filter(function(a){ return spNorm(a).toLowerCase() === low; })[0];
   return { ok: !!hit && !!t, caps: !!hit && spNorm(hit) !== t };
 }
+/* The teacher's screen while the student types on their own device (liveMirror): the word to say (and its accepted
+   spellings), what they're typing now, and the words done so far with ✓ / ✗, newest first. Marked here even in "At
+   the end" mode: worked out on this screen from the state it already has; the student's screen shows no marks until
+   the review, and nothing new is sent to it (5 Dec). No input box here: the student is the one typing. */
+function spWatchView(run){
+  var s = run.st, nm = esc(run.student ? String(run.student).split(/\s+/)[0] : "Your student"), it = s.items[s.order[s.i]] || { w:"", alts:[] };
+  var d = s.phase === "type" ? String(s.draft || "") : "";
+  var rows = s.log.map(function(x){ var c = spCheck(s.items[x.ii] || { alts:[x.w] }, x.typed), ok = x.override ? x.ok : c.ok;
+    return '<div class="sprow sp-ro ' + (ok ? "ok" : "no") + '"><span class="w">' + esc(x.w) + '</span><span class="t">' + (x.typed ? esc(x.typed) : '<span class="muted">(blank)</span>') + '</span><span class="m" aria-label="' + (ok ? "right" : "wrong") + '">' + (ok ? "✓" : "✗") + '</span></div>'; }).reverse().join("");
+  var now = s.phase === "shown" ? '<p class="sp-draft">' + nm + ' sees: <b>' + (s.log.length && s.log[s.log.length - 1].ok ? "Right!" : "Not quite") + '</b></p>' :
+    '<p class="sp-draft" aria-live="polite">' + (d ? '<b class="sp-typed">' + esc(d) + '</b> <span class="muted">(typing…)</span>' : '<span class="muted">(nothing yet)</span>') + '</p>';
+  return '<section class="center sp-watch"><div class="progress">Word ' + (s.i + 1) + ' of ' + s.order.length + (s.feedback === "each" ? "" : " · a real test: " + nm + "’s screen shows no marks until the end") + '</div>' +
+    '<div class="spword sp-say">' + esc(it.alts.length > 1 ? it.alts.join(" / ") : it.w) + '</div>' + now +
+    (rows ? '<div class="splist sp-done" aria-label="Words done, newest first">' + rows + '</div>' : '<p class="muted" style="margin:0">' + nm + ' is typing on their own screen. Their words appear here as they go.</p>') + '</section>';
+}
+var SP_DRAFT = 0;
 function spBoard(s){
   var right = s.log.filter(function(x){ return x.ok; }).length;
   return '<div class="score"><span><span class="n sp">' + (s.feedback === "each" ? right + "/" + s.log.length : s.log.length + "/" + s.order.length) + '</span><small>' + (s.feedback === "each" ? "right" : "written") + '</small></span></div>';
@@ -3075,6 +3100,7 @@ TYPES.spelling = {
         '<div class="splist">' + rows + '</div><p class="hint" style="text-align:center">Tap a word to change its mark (e.g. a typo you accept). Changed marks show *.</p>' +
         '<button class="btn big-btn" data-a="finish">Finish</button></section>';
     }
+    if(liveMirror(run)) return spWatchView(run);
     var last = s.i >= s.order.length - 1, x = s.log[s.log.length - 1];
     var prog = '<div class="progress">Word ' + (s.i + 1) + ' of ' + s.order.length + '</div>';
     if(s.phase === "shown"){
@@ -3090,7 +3116,8 @@ TYPES.spelling = {
   after: function(run){
     var inp = $("spIn"); if(!inp) return;
     try{ inp.focus({ preventScroll:true }); }catch(e){ inp.focus(); }
-    inp.addEventListener("input", function(){ run.st.draft = inp.value; });
+    /* the student's own screen: what they're typing goes to the teacher's screen, at most every 300 ms */
+    inp.addEventListener("input", function(){ run.st.draft = inp.value.slice(0, 80); if(SMODE && !SP_DRAFT) SP_DRAFT = setTimeout(function(){ SP_DRAFT = 0; if(UI.run === run && run.st.phase === "type") liveOut(); }, 300); });
     inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); var b = document.querySelector('[data-a="sp-submit"]'); if(b) b.click(); } });
   },
   act: function(run, a, el){
@@ -5674,9 +5701,14 @@ function tdClean(st){
   o.qi = tdInt(s.qi, 0, 1e6, 0); o.qn = tdInt(s.qn, 0, TD_QMAX, 0); if(o.qn >= o.qneed) o.qn = 0; o.qw = tdInt(s.qw, 0, TD_WAVES, 0); o.qp = o.qq.length ? tdInt(s.qp, -1, 5, -1) : -1;
   if(o.qp >= 0 && o.qq.length && o.qp >= o.qq[tdQIndex(o, o.qi)].o.length) o.qp = -1;
   o.qlog = (Array.isArray(s.qlog) ? s.qlog : []).filter(function(x){ return x && typeof x === "object"; }).slice(-300).map(function(x){ return { i:tdInt(x.i, 0, 199, 0), a:tdInt(x.a, 0, 5, 0), ok:x.ok === true, w:tdInt(x.w, 1, TD_WAVES, 1) }; }).filter(function(x){ return x.i < o.qq.length; });
+  /* eo: where the enemies are, for the teacher's still map (student's screen, every 2 s in a wave): [kind 0-3, distance
+     along the path], at most TD_EODOTS, numbers only */
+  o.eo = o.phase !== "wave" || !Array.isArray(s.eo) ? [] : s.eo.slice(0, TD_EODOTS).filter(function(e){ return Array.isArray(e) && e.length === 2 && typeof e[0] === "number" && typeof e[1] === "number" && isFinite(e[1]); }).map(function(e){ return [tdInt(e[0], 0, 3, 0), Math.max(0, Math.min(60, Math.round(e[1] * 10) / 10))]; });
   if(st && st.base && typeof st.base === "object") o.base = st.base;
   return o;
 }
+var TD_EODOTS = 40, TD_EOK = ["n", "f", "t", "b"];
+function tdDots(sim){ return (sim && Array.isArray(sim.en) ? sim.en : []).slice(0, TD_EODOTS).map(function(e){ return [Math.max(0, TD_EOK.indexOf(e.k)), Math.round((e.d || 0) * 10) / 10]; }); }
 function tdReset(s){ var D = TD_DIFF[s.diff]; s.towers = tdGeo(s.map).slots.map(function(){ return null; }); s.coins = D.start; s.lives = 20; s.ws = { lives:20, coins:D.start, kills:0 }; s.acts = []; }
 /* Coins from the teacher (+ Coins, a good challenge): listed in st.grants; the screen playing the game adds each once. */
 function tdGrant(run, n){
@@ -5763,12 +5795,26 @@ function tdStatusView(run){
   var s = tdClean(run.st), tc = tdTowerCount(s), nm = esc(tdName(run));
   var tiles = [["Wave", s.phase === "build" || s.phase === "setup" ? (s.cleared ? s.cleared + " cleared" : "not started") : s.wave + " / " + TD_WAVES], ["Lives", "❤ " + s.lives], ["Coins", s.coins, 1], ["Towers", "🏰 " + tc.n]];
   var lock = s.phase === "over" ? "" : s.tlock ? '<button class="btn big-btn" data-a="td-tres">▶ Unlock ' + nm + '’s game</button>' : '<button class="btn ghost big-btn" data-a="td-tpause">❚❚ Pause ' + nm + '’s game</button>';
-  return '<section class="center td-status"><h2 style="margin:0">' + nm + ' is playing Tower Defence</h2>' +
+  var map = s.phase === "setup" ? "" : '<div class="td-wmap" id="tdWMap"><canvas id="tdWatch" role="img" aria-label="' + nm + '’s map: the path, the towers' + (s.phase === "wave" ? " and roughly where the enemies are" : "") + ' (for watching)"></canvas></div>';
+  return '<section class="td-watch' + (map ? "" : " nomap") + '">' + map + '<div class="center td-status"><h2 style="margin:0">' + nm + ' is playing Tower Defence</h2>' +
     '<p class="td-stline' + (tdHeld(s) && s.phase !== "over" ? " held" : "") + '" role="status">' + tdStatusLine(run, s) + '</p>' +
     '<div class="td-tiles">' + tiles.map(function(t){ return '<div class="td-tile"><small>' + t[0] + '</small><b>' + (t[2] ? TD_COIN + " " : "") + esc(t[1]) + '</b></div>'; }).join("") + '</div>' +
     (function(){ var L = s.cardLog, x = L.length && !s.card ? L[L.length - 1] : null; return x ? '<p class="muted" style="margin:0">Last bonus card: ' + esc(x.skip ? "skipped" : "took a chance: " + TD_CARDS[x.k].icon + " " + tdCardTxt(x) + (x.good ? " ✓" : " ✗")) + '</p>' : ""; })() +
     '<p class="muted" style="margin:0">' + esc(TD_DIFF[s.diff].name + " · map " + (s.map + 1) + (s.spd === 2 ? " · 2× speed" : "") + (tc.by.length ? " · " + tc.by.join(", ") : "")) + '</p>' +
-    (s.phase === "over" ? '<button class="btn big-btn" data-a="finish">Finish</button>' : '<div class="row" style="justify-content:center">' + lock + '</div>' + tdTeacherCtl(run)) + '</section>';
+    (s.phase === "over" ? '<button class="btn big-btn" data-a="finish">Finish</button>' : '<div class="row" style="justify-content:center">' + lock + '</div>' + tdTeacherCtl(run)) + '</div></section>';
+}
+/* The teacher's still map: drawn once per status message (render), no frame loop; taps on it do nothing. Enemies are the
+   student's last 2-second snapshot (eo), drawn where they were. Landscape: beside the status; narrow: on top, full width. */
+function tdWatchDraw(run){
+  var wrap = $("tdWMap"), cv = $("tdWatch"); if(!wrap || !cv) return;
+  var s = tdClean(run.st), box = wrap.parentNode, stacked = box && getComputedStyle(box).flexDirection === "column";
+  var avW = wrap.clientWidth, avH = stacked ? avW * TD_ROWS / TD_COLS : window.innerHeight - wrap.getBoundingClientRect().top - 14;
+  var cs = Math.max(8, Math.floor(Math.min(avW / TD_COLS, avH / TD_ROWS) * 10) / 10), dpr = Math.min(3, window.devicePixelRatio || 1);
+  /* stacked (phone): the full width by CSS, so it follows the page's zoom (fitStage) */
+  cv.style.width = stacked ? "100%" : Math.floor(cs * TD_COLS) + "px"; cv.style.height = stacked ? "auto" : Math.floor(cs * TD_ROWS) + "px";
+  cv.width = Math.round(cs * TD_COLS * dpr); cv.height = Math.round(cs * TD_ROWS * dpr);
+  var sim = { en: s.eo.map(function(e){ return { k:TD_EOK[e[0]], d:e[1], hp:1, mx:1, sl:0 }; }) };
+  var keep = TD_FX; TD_FX = []; try{ tdDraw(cv, s, sim, cs, -1); } finally { TD_FX = keep; }
 }
 /* The student chooses the map and difficulty on their own screen ("The student chooses" on, and a class link connected,
    the student's screen in this game, or a student link for it open): the teacher's screen goes straight to the status
@@ -5988,7 +6034,7 @@ function tdLoop(run){
     if(now2 !== seen){ seen = now2; var e1 = $("tdCoins"), e2 = $("tdLives"); if(e1) e1.textContent = s.coins; if(e2) e2.textContent = s.lives;
       document.querySelectorAll("#tdMenu [data-a=td-build]").forEach(function(b){ var K = TD_TW[b.getAttribute("data-k")]; if(K) b.disabled = s.coins < K.cost[0]; }); }
     if(s.phase !== "wave" || tdHeld(s)){ TD_FX = []; run.sim = s.phase === "wave" ? run.sim : null; saveRun(); render(); return; }
-    if(Date.now() - saved >= 2000){ saved = Date.now(); saveRun(); }
+    if(Date.now() - saved >= 2000){ saved = Date.now(); if(SMODE) s.eo = tdDots(run.sim); saveRun(); }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -6035,7 +6081,9 @@ TYPES.td = {
     var r2 = Object.assign({}, run, { st: tdClean(run.st) });   /* drawn from a checked copy: never trusts the state */
     return r2.st.phase === "setup" ? tdSetupView(r2) : tdPlayView(r2);
   },
+  mirrorAfter: tdWatchDraw,
   after: function(run){
+    if(tdSetupThere(run)) return;
     var s = tdClean(run.st); s._rev = run.st._rev; run.st = s;   /* the screen playing the game plays a checked state */
     if(s.phase === "setup"){ document.querySelectorAll("#app canvas.td-mini").forEach(function(c){ tdMini(c, +c.getAttribute("data-m")); }); return; }
     tdEnsureSim(run); tdSyncHold(run);
@@ -6902,6 +6950,7 @@ function viewPlay(){
   var note = document.querySelector("[data-note]");
   if(note) note.addEventListener("input", function(){ t.note(run, note.value.trim()); saveRun(); });
   if(t.after && !liveMirror(run) && !run.broken){ try{ t.after(run); }catch(e){} }
+  if(t.mirrorAfter && liveMirror(run)){ try{ t.mirrorAfter(run); }catch(e){} }
   run.broken = false;
 }
 

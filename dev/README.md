@@ -68,6 +68,12 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # later mid-wave → Continue, game over, + Coins, ⚡, undo, live (status screen on Sam's phone, teacher
                                         # pause locks the student, unlock, the student's own pause, coins once, undo), fit iPad/desktop/phone.
                                         # hostile.py has its teacher → student poison cases; fit.py includes it
+                                        # 5 Dec (LP321): one setup screen with the student's screen connected; a game left with ‹ for
+                                        # another game keeps the student's progress (reload, ▶ Resume, Finish later → Continue); a warning
+                                        # when it can't be recovered; ⚙ Choose map and difficulty here
+    python3 watch.py                    # 5 Dec: watching the student live. Spelling Test: the word, what they type (≤ every 300 ms), words
+                                        # done ✓ / ✗ on the teacher's side only, no input box while connected; Tower Defence: the still map
+                                        # (towers and levels, enemy dots), no frame loop. fit.py watch: both at iPad/desktop/phone
                                         # (26 Nov, students' feedback) harder Easy/Normal/Hard; Lightning / Gold mine / Laser locked until
                                         # waves 5 / 8 / 12; the 7-tower menu still clear of the path
                                         # (26 Nov, cards round 2) Automatic on/off by difficulty and Sam's setting winning; the two-card offer

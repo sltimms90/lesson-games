@@ -76,6 +76,17 @@ with sync_playwright() as p:
     for card, log in ((bc, []), ({"g":{"k":"constructor", "good":True}, "b":{"k":"__proto__"}, "step":"done", "took":"R"}, [{"k":"toString"}, {"skip":EVIL}, {"k":"coins", "n":1e15}]), ({"g":{"k":"tax", "good":True}, "b":{"k":"coins", "good":False}, "step":"pick"}, [EVIL, 5])):
         s.evaluate(SSEND, [card, log, EVIL]); t.wait_for_timeout(500)
         check(t.evaluate("window.__pwn") is None and t.locator("#app img[src='x']").count() == 0 and t.evaluate("__T.UI.view") == "play", "td: poisoned cards from the student's screen: teacher safe (%s)" % t.inner_text(".td-stline")[:80])
+    # enemy dots for the teacher's still map (5 Dec): numbers in range, at most 40, anything else dropped
+    ESEND = """([eo, evil]) => { const run = __T.UI.run, L = __T.LIVE, st = JSON.parse(JSON.stringify(run.st)); st.card = null; st.phase = 'wave'; st.eo = eo;
+      L.chan.send({ type:'broadcast', event:'m', payload:{ t:'st', g:run.gameId, p:run.packId, gen:run.liveGen, t0:run.liveT0, rev:(run.st._rev || 0) + 900, st:st, title:'x', from:'zzzz', r:'s' } }); return 'sent'; }"""
+    s.evaluate(ESEND, [[[1, 3.333]] * 100, EVIL]); t.wait_for_timeout(500)
+    got = t.evaluate("__T.UI.run.st.eo || []")
+    check(len(got) == 40 and got[0] == [1, 3.3], "td: 100 enemy dots from the student's screen: the first 40 kept, rounded (%d, %s)" % (len(got), got[:1]))
+    for eo in ([[1, 3.333]] * 5000, [[9, 1e9], [-4, -7], [1.5, 2.26]], [EVIL, [EVIL, 2], [1, EVIL], {"0":1, "1":2}, [1], [1, 2, 3], None, [2, 4]]):
+        s.evaluate(ESEND, [eo, EVIL]); t.wait_for_timeout(500)
+        got = t.evaluate("__T.UI.run.st.eo || []")
+        ok = len(got) <= 40 and all(isinstance(e, list) and len(e) == 2 and e[0] in (0, 1, 2, 3) and 0 <= e[1] <= 60 for e in got)
+        check(ok and t.evaluate("window.__pwn") is None and t.locator("#app img[src='x']").count() == 0 and t.evaluate("__T.UI.view") == "play", "td: poisoned enemy dots from the student's screen: at most 40, kinds 0–3, distances 0–60, teacher safe (%d kept: %s)" % (len(got), got[:3]))
     t.click("[data-a=finish-ask]"); t.click("[data-a=discard]"); t.wait_for_timeout(400)
     # Re-check 1: state for a game that is NOT on screen (teacher on the lesson page). One number at a time, or an
     # extra list item, becomes an attribute-breaking string. Nothing may land in the page and the game must not open.
