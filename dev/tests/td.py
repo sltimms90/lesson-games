@@ -3,7 +3,10 @@ Build / upgrade / sell and their costs; a wave only on ▶ Start wave; auto-paus
 the wave limit; ❚❚ freezes the game; the tab hidden pauses it; the same state and taps give the same game; ‹ and
 ▶ Resume, Finish later and Continue restore it exactly (mid-wave: from the start of that wave); game over; + Coins;
 ⚡ challenge; undo; live (teacher's status screen, the teacher's pause locks the student, unlock, the student's own
-pause); results text; screen fit on iPad, desktop and phone."""
+pause); results text; screen fit on iPad, desktop and phone.
+5 Dec (LP321): with the student's screen in the game (class link or a student link for it) the teacher's screen skips
+the map choice; a game left with ‹ for another game keeps taking the student's state (saved, through a reload);
+▶ Resume, Finish later and Continue use the newest copy; a state that can't be recovered gets a warning, not setup."""
 import json, os
 import lg
 lg.APP = lg.APP.replace("window.__T={", "window.__T={tdOffer:tdOffer,tdMakeCard:tdMakeCard,tdCardDo:tdCardDo,tdCardsOn:tdCardsOn,TD_CARDTAB:TD_CARDTAB,tdClean:tdClean,tdGeo:tdGeo,tdStep:tdStep,tdNewSim:tdNewSim,tdWave:tdWave,TYPES:TYPES,get TD_SEL(){return TD_SEL},get render(){return render},saveRun:saveRun,get STUDENTS(){return STUDENTS},get UNDO(){return UNDO},", 1)
@@ -461,6 +464,128 @@ with sync_playwright() as p:
     check("Last bonus card: skipped" in t.inner_text(".td-status"), "Skip: “skipped”")
     errs_live = [e for e in errs]
     check(not errs_live, "no page errors %s" % errs_live[:3])
+    ctx.close()
+    # =============== LIVE (5 Dec, LP321): one setup screen, and a game left part-way keeps the student's progress ===============
+    ctx = b.new_context(viewport={"width":1180, "height":820}); errs = []
+    room2 = "fedcba9876543210fedcba9876543210"
+    lp7 = dict(pack1, liveRoom=room); lp8 = dict(pack2, liveRoom=room2)
+    t = teacher(ctx, seed_db([lp7, lp8]), errs); go_lesson(t, "Lily · LP7"); t.wait_for_timeout(400)
+    def towers(pg): return [x for x in st(pg)["towers"] if x]
+    def sbuild(pg, i):
+        if st(pg)["pz"]: pg.click("[data-a=td-resume]"); pg.wait_for_timeout(150)
+        build(pg, i, "basic")
+    def play_waves(pg, n):
+        for _ in range(n):
+            if st(pg)["pz"]: pg.click("[data-a=td-resume]"); pg.wait_for_timeout(150)
+            pg.click("[data-a=td-start]"); pg.wait_for_timeout(200)
+            ev(pg, "() => { const r = __T.UI.run; for (let i = 0; i < 40000 && r.st.phase === 'wave' && !r.st.pz && !r.st.ch && !r.st.tlock; i++){ r.st.lives = Math.max(r.st.lives, 15); __T.tdStep(r.st, r.sim); } __T.saveRun(); __T.render(); }"); pg.wait_for_timeout(150)
+            if pg.locator("[data-a=td-skip]").count(): pg.click("[data-a=td-skip]"); pg.wait_for_timeout(100)
+    # a. nobody connected: one setup screen, on the device being played on
+    menu_click(t, "[data-a=play][data-g=td1]"); t.wait_for_selector(".td-setup")
+    check(t.locator(".td-status").count() == 0 and t.locator(".td-lost").count() == 0, "no link connected: the teacher's screen opens on the map and difficulty choice (in person)")
+    t.click("[data-a=td-go]"); t.wait_for_selector("#tdCv"); check(st(t)["phase"] == "build", "…and ▶ Play works as before")
+    t.click("header [data-a=lesson]"); t.wait_for_timeout(250)
+    # b. a student link for another game open: still the setup screen here (that link won't get Tower Defence)
+    menu_click(t, "[data-a=slink][data-g=hl1]"); t.wait_for_selector("#slinkUrl"); hl_url = t.input_value("#slinkUrl"); t.click("[data-a=slink-close]")
+    sh = ctx.new_page(); sh.on("pageerror", lambda e: errs.append("SH: " + str(e))); route(sh); sh.goto("https://sltimms90.github.io/lesson-games/"); sh.goto(hl_url); sh.reload(); sh.wait_for_selector("[data-a=s-start]"); sh.wait_for_timeout(900)
+    ev(t, "() => { delete __T.LIVE.last.td1; }")   # with someone in the room, Start over carries on this tab's own copy (liveStart): not what's tested here
+    menu_click(t, "[data-a=play][data-g=td1]"); t.wait_for_timeout(800)
+    check(t.locator(".td-setup").count() == 1 and t.locator(".td-status").count() == 0, "a student link for Higher or Lower open: Tower Defence still opens on the setup screen here")
+    sh.close(); t.click("header [data-a=lesson]"); t.wait_for_timeout(1200)
+    # c. a student link for Tower Defence open: the teacher goes straight to the status screen; the student chooses once
+    menu_click(t, "[data-a=slink][data-g=td1]"); t.wait_for_selector("#slinkUrl"); td_url = t.input_value("#slinkUrl"); t.click("[data-a=slink-close]")
+    s = ctx.new_page(); s.on("pageerror", lambda e: errs.append("S: " + str(e))); route(s); s.goto("https://sltimms90.github.io/lesson-games/"); s.goto(td_url); s.reload(); s.wait_for_selector("[data-a=s-start]"); s.wait_for_timeout(900)
+    menu_click(t, "[data-a=play][data-g=td1]"); t.wait_for_timeout(150)
+    check(t.locator(".td-status").count() == 1 and t.locator(".td-setup").count() == 0 and "choosing a map and difficulty" in t.inner_text(".td-stline"), "student link for it open: the teacher's screen shows the status (“Lily is choosing…”), not the map choice")
+    s.wait_for_selector(".td-setup", timeout=6000); t.wait_for_timeout(600)
+    check(t.locator(".td-status").count() == 1 and t.locator(".td-setup").count() == 0, "the student's screen gets the one map and difficulty choice")
+    # ⚙ Choose here: only while the student's screen isn't in the game (it is now)
+    t.wait_for_function("() => __T.UI.run && __T.UI.run.peerIn", timeout=5000)
+    settings(t); check(t.locator(".setpop [data-a=td-here]").count() == 0, "⚙: no “Choose map and difficulty here” while the student's screen is in the game"); close_settings(t)
+    s.click("[data-a=td-map][data-v='2']"); s.click("[data-a=td-diff][data-v=normal]"); s.click("[data-a=td-go]"); s.wait_for_selector("#tdCv"); t.wait_for_timeout(700)
+    check(st(t)["phase"] == "build" and st(t)["map"] == 2 and st(t)["diff"] == "normal" and "Building" in t.inner_text(".td-stline"), "the student picks map 3, Normal: the teacher's status follows")
+    ns = len(st(s)["towers"]); sbuild(s, ns - 1); sbuild(s, ns - 2); play_waves(s, 2); t.wait_for_timeout(800)
+    check(st(t)["cleared"] == 2 and len(towers(t)) == 2, "two waves on the student's screen: the teacher's copy has them (cleared %d)" % st(t)["cleared"])
+    # d. ‹ then another game: Tower Defence is left (parked); the student plays on
+    t.click("header [data-a=lesson]"); t.wait_for_timeout(250); menu_click(t, "[data-a=play][data-g=hl1]"); t.wait_for_timeout(500)
+    check(ev(t, "() => !!__T.UI.parked['lily-lp7|td1']") and ev(t, "() => __T.UI.run.gameId") == "hl1", "‹ then Higher or Lower: Tower Defence is left part-way (parked)")
+    sbuild(s, 0); play_waves(s, 1); s.wait_for_timeout(200); want = st(s); t.wait_for_timeout(900)
+    pk = ev(t, "() => JSON.parse(JSON.stringify(__T.UI.parked['lily-lp7|td1'].st))")
+    check(pk["cleared"] == 3 and pk["towers"] == want["towers"] and pk["lives"] == want["lives"] and pk["coins"] == want["coins"], "while parked, the teacher's copy takes the student's wave 3, towers, lives and coins (cleared %d)" % pk["cleared"])
+    check(t.locator(".td-status, .td-setup, #tdCv").count() == 0 and ev(t, "() => __T.UI.view") == "play", "…without drawing it (the teacher stays on Higher or Lower)")
+    saved = ev(t, "() => { const k = Object.keys(localStorage).find(k => (localStorage[k] || '').indexOf('lily-lp7|td1') !== -1); return k ? JSON.parse(localStorage[k]).parked['lily-lp7|td1'].st.cleared : -1; }")
+    check(saved == 3, "…and saves it on this device at the wave's end (saved: cleared %s)" % saved)
+    # e. teacher reload, then ▶ Resume: the student's latest state
+    sbuild(s, 1); s.wait_for_timeout(3600)   # a build between waves: saved within 3 s
+    t.reload(); t.wait_for_timeout(1500)
+    if ev(t, "() => __T.UI.view") == "play": t.click("header [data-a=lesson]"); t.wait_for_timeout(300)
+    else: go_lesson(t, "Lily · LP7"); t.wait_for_timeout(600)
+    t.click("[data-a=play-resume][data-k='lily-lp7|td1']"); t.wait_for_timeout(900)
+    want = st(s); got = st(t)
+    check(got["cleared"] == 3 and got["towers"] == want["towers"] and got["coins"] == want["coins"] and got["lives"] == want["lives"], "reload, then ▶ Resume: the latest wave, towers, lives and coins (not the copy from when the teacher left)")
+    check(t.locator(".td-status").count() == 1 and t.locator(".td-setup, .td-lost").count() == 0, "…on the status screen, not the setup screen")
+    # f. LIVE.last newer than the parked copy (a missed message): ▶ Resume takes it first
+    t.click("header [data-a=lesson]"); t.wait_for_timeout(250); menu_click(t, "[data-a=play][data-g=hl1]"); t.wait_for_timeout(400)
+    ev(t, """() => { const k = 'lily-lp7|td1', r = __T.UI.parked[k], rv = (r.sRev || 0) + 1; r.st.cleared = 1; r.st.towers = r.st.towers.map(() => null); r.sRev = 0; r.st._rev = 0;
+        __T.LIVE.last.td1 = { t:'st', g:'td1', p:'lily-lp7', gen:r.liveGen, t0:r.liveT0, rev:rv, r:'s', from:'zz', st:Object.assign({}, r.st, { cleared:3, coins:777, towers:r.st.towers.map((x, i) => i === 0 ? { k:'basic', lv:1, spent:20 } : null) }) }; }""")
+    t.click("header [data-a=lesson]"); t.wait_for_timeout(250); t.click("[data-a=play-resume][data-k='lily-lp7|td1']"); t.wait_for_timeout(400)
+    got = st(t); check(got["cleared"] == 3 and got["coins"] == 777 and len(towers(t)) == 1, "a newer copy heard (LIVE.last) than the parked one: ▶ Resume takes it (cleared %d, coins %d)" % (got["cleared"], got["coins"]))
+    s.wait_for_timeout(900)   # the student's screen sends its own state again on its next change
+    sbuild(s, 2); t.wait_for_timeout(900); want = st(s)
+    # g. Finish later from the teacher's side: the newest copy; next lesson, Continue restores it
+    t.click("header [data-a=lesson]"); t.wait_for_timeout(250); menu_click(t, "[data-a=play][data-g=hl1]"); t.wait_for_timeout(300)
+    sbuild(s, 3); s.wait_for_timeout(200); want = st(s); t.wait_for_timeout(3600)
+    t.click("header [data-a=lesson]"); t.wait_for_timeout(250); t.click("[data-a=play-resume][data-k='lily-lp7|td1']"); t.wait_for_timeout(400)
+    t.click("header [data-a=finish-ask]"); t.click("[data-a=fl-later]"); t.wait_for_timeout(700)
+    kept = ev(t, "() => __T.STUDENTS.lily && __T.STUDENTS.lily.paused && __T.STUDENTS.lily.paused.td")
+    check(kept and kept["st"]["towers"] == want["towers"] and kept["st"]["cleared"] == want["cleared"] and kept["st"]["coins"] == want["coins"], "Finish later (after a parked spell): the student's latest towers, wave and coins are kept")
+    s.close(); t.wait_for_timeout(300)
+    t.click("[data-a=backlesson]"); t.wait_for_timeout(200); t.click("[data-a=home]"); go_lesson(t, "Lily · LP8"); t.wait_for_timeout(500)
+    t.click(".flbar [data-a=fl-cont][data-t=td]"); t.wait_for_timeout(500)
+    c = st(t)
+    check(t.locator(".td-setup, .td-lost").count() == 0 and c["phase"] == "build" and c["towers"] == want["towers"] and c["cleared"] == want["cleared"], "next lesson, Continue: the student's latest state, not the setup screen")
+    t.click("header [data-a=finish-ask]"); t.click("[data-a=fl-later]"); t.wait_for_timeout(500)
+    ev(t, "() => { delete __T.STUDENTS.lily.paused.td; }")
+    t.click("[data-a=backlesson]"); t.wait_for_timeout(200); t.click("[data-a=home]"); go_lesson(t, "Lily · LP7"); t.wait_for_timeout(500)
+    # h. the state can't be recovered: a plain warning, not the setup screen
+    menu_click(t, "[data-a=slink][data-g=td1]"); t.wait_for_selector("#slinkUrl"); td_url = t.input_value("#slinkUrl"); t.click("[data-a=slink-close]")
+    s = ctx.new_page(); s.on("pageerror", lambda e: errs.append("S: " + str(e))); route(s); s.goto("https://sltimms90.github.io/lesson-games/"); s.goto(td_url); s.reload(); s.wait_for_selector("[data-a=s-start]"); s.wait_for_timeout(900)
+    menu_click(t, "[data-a=play][data-g=td1]"); s.wait_for_selector(".td-setup", timeout=6000); t.wait_for_timeout(500)
+    t.click("header [data-a=lesson]"); t.wait_for_timeout(250); t.click("[data-a=home]"); go_lesson(t, "Lily · LP8"); t.wait_for_timeout(600)   # another lesson: this screen stops hearing LP7
+    s.click("[data-a=td-go]"); s.wait_for_selector("#tdCv"); sbuild(s, 0); s.wait_for_timeout(300); s.close(); t.wait_for_timeout(1200)
+    check(ev(t, "() => !!__T.UI.run.sMiss"), "leaving LP7's room while the student's screen is in Tower Defence: marked (sMiss)")
+    t.click("[data-a=home]"); t.wait_for_timeout(300); ev(t, "() => document.querySelector(\"[data-a=play-resume][data-k='lily-lp7|td1']\").click()"); t.wait_for_timeout(800)   # home: ▶ Resume (in Kept games)
+    lt = t.inner_text(".td-lost") if t.locator(".td-lost").count() else ""
+    check("Lily may have played on from LP7" in lt and "wasn’t saved on this device" in lt and t.locator(".td-mapbtn").count() == 0, "▶ Resume on LP7's game later: a plain warning, not the setup screen (%s)" % lt.replace("\n", " ")[:120])
+    ev(t, "() => { __T.UI.run.sGone = true; __T.render(); }")
+    check("Lily’s game from LP7 wasn’t saved on this device." in t.inner_text(".td-lost"), "the student's screen reported a later stage: “Lily’s game from LP7 wasn’t saved on this device.”")
+    g0 = ev(t, "() => __T.UI.run.liveGen"); t.click(".td-lost [data-a=td-here]"); t.wait_for_selector(".td-setup")
+    check(ev(t, "() => __T.UI.run.liveGen") != g0 and t.locator(".td-lost").count() == 0, "Start a new one: the map choice here, as a new game")
+    t.click("header [data-a=lesson]"); t.wait_for_timeout(250)
+    # i. ⚙ Choose map and difficulty here: the student link is open but its screen hasn't opened the game
+    menu_click(t, "[data-a=slink][data-g=td1]"); t.wait_for_selector("#slinkUrl"); td_url = t.input_value("#slinkUrl"); t.click("[data-a=slink-close]")
+    s = ctx.new_page(); s.on("pageerror", lambda e: errs.append("S: " + str(e))); route(s); s.goto("https://sltimms90.github.io/lesson-games/"); s.goto(td_url); s.reload(); s.wait_for_timeout(1500)
+    ev(s, "() => { const ch = __T.LIVE.chan; ch.send = () => {}; }")   # its screen won't join (stuck, an old page…)
+    menu_click(t, "[data-a=play][data-g=td1]"); t.wait_for_timeout(900)
+    check(t.locator(".td-status [data-a=td-here]").count() == 1, "student link open, its screen not in the game: “Choose map and difficulty here” on the status screen and in ⚙")
+    t.click(".td-status [data-a=td-here]"); t.wait_for_selector(".td-setup")
+    t.click("[data-a=td-go]"); t.wait_for_timeout(300); check(st(t)["phase"] == "build", "…and the teacher chooses here, never stuck")
+    s.close(); t.click("header [data-a=lesson]"); t.wait_for_timeout(250)
+    # j. “The student chooses” off: no setup screen on either side (class link)
+    t.click("#clsBar [data-a=clink]"); t.wait_for_selector("#slinkUrl"); cl_url = t.input_value("#slinkUrl"); t.click("[data-a=clink-close]")
+    s = student(ctx, cl_url, errs); s.wait_for_timeout(900)
+    menu_click(t, "[data-a=play][data-g=td2]"); s.wait_for_selector("#tdCv", timeout=6000); t.wait_for_timeout(300)
+    check(s.locator(".td-setup").count() == 0 and t.locator(".td-setup").count() == 0 and t.locator(".td-status").count() == 1, "“The student chooses” off: no setup screen on either side")
+    # k. class link: status straight away; ‹ and another wave; ▶ Resume shows it
+    t.click("header [data-a=lesson]"); t.wait_for_timeout(250); menu_click(t, "[data-a=play][data-g=td1]"); t.wait_for_timeout(150)
+    check(t.locator(".td-status").count() == 1 and t.locator(".td-setup").count() == 0, "class link: the teacher's screen opens on the status screen, not setup")
+    s.wait_for_selector(".td-setup", timeout=6000); s.click("[data-a=td-go]"); s.wait_for_selector("#tdCv")
+    sbuild(s, 0); play_waves(s, 2); t.wait_for_timeout(600)
+    t.click("header [data-a=lesson]"); t.wait_for_timeout(250)
+    play_waves(s, 1); s.wait_for_timeout(300); want = st(s); t.wait_for_timeout(900)
+    t.click("[data-a=play-resume][data-k='lily-lp7|td1']"); t.wait_for_timeout(500)
+    got = st(t); check(got["cleared"] == 3 and got["towers"] == want["towers"] and got["lives"] == want["lives"], "class link: ‹, the student plays wave 3, ▶ Resume shows wave 3, the towers and lives")
+    check(not errs, "no page errors %s" % errs[:3])
     ctx.close()
     # =============== SCREEN FIT ===============
     for name, w, h in [("ipad", 1180, 820), ("ipad10", 1024, 768), ("desktop", 1440, 860), ("phonel", 844, 390)]:

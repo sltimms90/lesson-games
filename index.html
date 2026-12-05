@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-OUxANdNyHVQusi1cotfhvlvThHyinUu6384I5K/Hl0I='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-MxreZtgXsknNfJfjke+ra4LH3nfPQB+fFbP3X3KjtG0='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1228,7 +1228,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "9620d8ecc6";   /* build id, stamped by dev/build.py */
+var APP_B = "dad30f3d08";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -5537,7 +5537,7 @@ function tdCardDo(s, side){
 }
 /* The teacher's fields: the teacher's screen sets them, the student's screen only takes them (and never the reverse). */
 var TD_TFIELDS = ["tlock", "auto", "limit", "bonus", "grants", "ch", "chLog", "uReq", "cards", "qq", "qon", "qneed", "qcoin"];
-var TD_TEACH = ["td-coins", "td-auto", "td-limit", "td-tpause", "td-tres", "td-cards", "td-qon", "td-qneed"];
+var TD_TEACH = ["td-coins", "td-auto", "td-limit", "td-tpause", "td-tres", "td-cards", "td-qon", "td-qneed", "td-here"];
 var TD_PZ = ["", "me", "wave", "limit", "away", "teacher"];
 var TD_SEL = -1, TD_FX = [], TD_LOOP = 0, TD_GEO = [], TD_WC = {}, TD_SHUF = 0, TD_REVEAL = 0;
 function tdShufMs(){ return prefersReduced() ? 500 : 1900; }   /* .5 s to turn over, then the swaps */   /* the face-down shuffle, on this screen only */
@@ -5751,7 +5751,7 @@ function tdStatusLine(run, s){
 /* Teacher's controls: + Coins, Stop after each wave, Stop at wave N. In ⚙ Settings and on the status screen. */
 function tdTeacherCtl(run){
   var s = run.st, lim = s.limit;
-  return '<div class="td-ctl"><span class="legend">Coins for good work</span><div class="td-coinrow"><button class="sc td-coinsc" data-a="spad-open" data-k="0" aria-label="' + esc(tdName(run)) + '’s coins: ' + (s.coins || 0) + '. Tap for the number pad">' + TD_COIN + ' ' + (s.coins || 0) + '</button>' + spadQuickHtml("td-coins", 0, tdName(run) + "’s coins") + '</div>' +
+  return '<div class="td-ctl">' + (tdSetupThere(run) && !liveLocked(run) ? '<button class="setopt" data-a="td-here"><b>Choose map and difficulty here</b><small>' + esc(tdName(run)) + '’s screen hasn’t opened the game: choose on this screen instead.</small></button>' : "") + '<span class="legend">Coins for good work</span><div class="td-coinrow"><button class="sc td-coinsc" data-a="spad-open" data-k="0" aria-label="' + esc(tdName(run)) + '’s coins: ' + (s.coins || 0) + '. Tap for the number pad">' + TD_COIN + ' ' + (s.coins || 0) + '</button>' + spadQuickHtml("td-coins", 0, tdName(run) + "’s coins") + '</div>' +
     '<button class="setopt" data-a="td-auto" aria-pressed="' + !!s.auto + '"><b>' + (s.auto ? "✓ " : "") + 'Stop after each wave</b><small>A break after every wave: back to work, then ▶ Resume.</small></button>' +
     '<button class="setopt" data-a="td-cards" aria-pressed="' + tdCardsOn(s) + '"><b>' + (tdCardsOn(s) ? "✓ " : "") + 'Bonus cards</b><small>Every 3 waves: take a chance on a good or a bad card, or skip.' + (s.cards == null ? " (Automatic for " + TD_DIFF[s.diff].name + ")" : "") + '</small></button>' +
     (s.qq && s.qq.length ? '<button class="setopt" data-a="td-qon" aria-pressed="' + !!s.qon + '"><b>' + (s.qon ? "✓ " : "") + 'Quiz between waves</b><small>' + s.qq.length + (s.qq.length === 1 ? " question" : " questions") + ' ready. Each right answer: +' + s.qcoin + ' coins.</small></button>' +
@@ -5769,6 +5769,23 @@ function tdStatusView(run){
     (function(){ var L = s.cardLog, x = L.length && !s.card ? L[L.length - 1] : null; return x ? '<p class="muted" style="margin:0">Last bonus card: ' + esc(x.skip ? "skipped" : "took a chance: " + TD_CARDS[x.k].icon + " " + tdCardTxt(x) + (x.good ? " ✓" : " ✗")) + '</p>' : ""; })() +
     '<p class="muted" style="margin:0">' + esc(TD_DIFF[s.diff].name + " · map " + (s.map + 1) + (s.spd === 2 ? " · 2× speed" : "") + (tc.by.length ? " · " + tc.by.join(", ") : "")) + '</p>' +
     (s.phase === "over" ? '<button class="btn big-btn" data-a="finish">Finish</button>' : '<div class="row" style="justify-content:center">' + lock + '</div>' + tdTeacherCtl(run)) + '</section>';
+}
+/* The student chooses the map and difficulty on their own screen ("The student chooses" on, and a class link connected,
+   the student's screen in this game, or a student link for it open): the teacher's screen goes straight to the status
+   screen, so they're asked once, not twice (5 Dec). With nobody connected, the one choice is on this screen. */
+function tdSetupThere(run){
+  if(SMODE || run.tdHere || !run.st || run.st.phase !== "setup" || !liveOn(run) || !LIVE.peers) return false;
+  return LIVE.cls || !!run.peerIn || LIVE.peerG.indexOf(run.gameId) !== -1 || LIVE.peerG.indexOf("?") !== -1;
+}
+/* Still on the map choice here, but the student's screen played on (sGone) or may have (sMiss: this screen stopped
+   hearing it) and that state isn't on this device: say so rather than quietly offering the map choice again. */
+function tdLost(run){ return !SMODE && !run.tdHere && !!run.st && run.st.phase === "setup" && !!(run.sGone || run.sMiss) && !liveLocked(run); }
+function tdLostView(run){
+  var nm = esc(tdName(run)), lp = run.lp ? " from LP" + esc(String(run.lp)) : "";
+  return '<section class="center td-setup td-lost"><h2 style="margin:0">Tower Defence</h2>' +
+    '<p class="notice" role="alert" style="margin:0">' + (run.sGone ? nm + '’s game' + lp + ' wasn’t saved on this device.' : nm + ' may have played on' + lp + ' after this screen left the game, and that wasn’t saved on this device.') + '</p>' +
+    '<p class="muted" style="margin:0">If ' + nm + '’s screen still has the game open, it comes back here as soon as it reconnects.</p>' +
+    '<div class="row" style="justify-content:center"><button class="btn big-btn" data-a="td-here" data-v="new">Start a new one</button><button class="btn ghost big-btn" data-a="lesson">Back to the lesson</button></div></section>';
 }
 function tdSetupView(run){
   var s = run.st;
@@ -6013,7 +6030,8 @@ TYPES.td = {
       qq: tdQBuild(o, game, pk), qon: TD_QSRC.indexOf(o.qsrc) > 0, qneed: tdInt(+o.qneed, 1, TD_QMAX, 3), qcoin: tdInt(o.qcoin == null ? 10 : +o.qcoin, 0, TD_QCOIN_MAX, 10), qi:0, qn:0, qw:0, qp:-1, qlog:[] };
   },
   view: function(run){
-    if(liveMirror(run)) return tdStatusView(run);
+    if(liveMirror(run) || tdSetupThere(run)) return tdStatusView(run);
+    if(tdLost(run)) return tdLostView(run);
     var r2 = Object.assign({}, run, { st: tdClean(run.st) });   /* drawn from a checked copy: never trusts the state */
     return r2.st.phase === "setup" ? tdSetupView(r2) : tdPlayView(r2);
   },
@@ -6056,6 +6074,12 @@ TYPES.td = {
     if(a === "td-close"){ TD_SEL = -1; render(); return false; }
     if(TD_TEACH.indexOf(a) !== -1){
       if(SMODE) return false;
+      if(a === "td-here"){
+        if(s.phase !== "setup") return false;
+        run.tdHere = true; TD_SEL = -1;
+        if(v === "new" && run.liveGen){ run.liveGen = shortId(); run.liveT0 = Date.now(); s._rev = 0; run.peerIn = false; LIVE.sent = ""; }   /* a new game: the old one, if its screen comes back, doesn't overwrite it */
+        delete run.sMiss; delete run.sGone; return true;
+      }
       if(a === "td-coins"){ var n = +(el.getAttribute("data-n") || el.getAttribute("data-v")); SPAD_NEG = false; if(!isFinite(n) || Math.floor(n) !== n || !n || Math.abs(n) > TD_GRANT_MAX) return false; if(n < 0 && -n > (run.st.coins || 0)) n = -(run.st.coins || 0); if(!n) return false; tdGrant(run, n); toast((n > 0 ? "+" + n + " coins for " : "−" + (-n) + " coins from ") + tdName(run) + "."); return true; }
       if(a === "td-auto"){ s.auto = !s.auto; return true; }
       if(a === "td-cards"){ s.cards = !tdCardsOn(s); return true; }
@@ -6152,13 +6176,20 @@ function tdLiveIn(run, m){
     if(did || JSON.stringify(TD_TFIELDS.map(function(k){ return mine[k]; })) !== before){ tdSyncHold(run); saveRun(); if(UI.view === "play" && UI.run === run) render(); }
     return;
   }
-  if(run.sGen !== m.gen){ run.sGen = m.gen; run.sRev = 0; }
-  if((m.rev || 0) < (run.sRev || 0)) return;   /* an older message from the student's screen */
-  run.sRev = m.rev || 0;
-  var s = tdClean(inc); TD_TFIELDS.forEach(function(k){ s[k] = run.st[k]; }); s._rev = Math.max(run.st._rev || 0, m.rev || 0);
-  if(run.st.base) s.base = run.st.base;
-  run.st = s; run.sim = null; LIVE.sent = JSON.stringify(liveStrip(s)); tdSyncHold(run); saveUI();
+  if(!tdTake(run, m)) return;
+  LIVE.sent = JSON.stringify(liveStrip(run.st)); tdSyncHold(run); saveUI();
   if(UI.view === "play" && UI.run === run) render();
+}
+/* The teacher's copy takes the student's state, keeping the teacher's own fields. Also used for a game that isn't on
+   the teacher's screen (left with ‹ for another game, liveParkedIn), so nothing here draws or sends. */
+function tdTake(run, m){
+  if(run.sGen !== m.gen){ run.sGen = m.gen; run.sRev = 0; }
+  if((m.rev || 0) < (run.sRev || 0)) return false;   /* an older message from the student's screen */
+  run.sRev = m.rev || 0;
+  var s = tdClean(m.st || {}); TD_TFIELDS.forEach(function(k){ s[k] = run.st[k]; }); s._rev = Math.max(run.st._rev || 0, m.rev || 0);
+  if(run.st.base) s.base = run.st.base;
+  run.st = s; run.sim = null; delete run.sMiss; delete run.sGone;
+  return true;
 }
 
 /* ------------------------------ FINISH LATER (any pausable game) ------------------------------ */
@@ -6176,6 +6207,7 @@ function flSet(p, type, val){
 }
 function flLater(run, replace){
   var p = getPack(run.packId), t = TYPES[run.type]; if(!p || !t || !t.pausable) return;
+  liveCatchUp(run);   /* the newest copy of the student's game (liveParkedIn) */
   var cur = flPaused(p)[run.type];
   if(cur && cur.id !== (run.cont && run.cont.id) && !replace){ UI.flAsk = true; render(); return; }
   UI.flAsk = false; UI.finishAsk = false;
@@ -7002,14 +7034,14 @@ var LIVE_TYPES = ["bingo", "hangman", "anagrams", "cards", "typeit", "build", "s
 var LIVE_TEACH = { cards:["fc-ok", "fc-no"], wheel:["wh-mark"], slot:["sl-mark"], quiz:["qz-said", "qz-say"], auction:["au-mark", "au-explain"], spelling:["sp-flip"],
   typeit:["ty-accept"], match:["mp-good", "mp-not"], spot:["se-said", "se-accept"], odd:["od-why"], dice:["sd-mark"] };
 /* Taps that aren't moves in the game: always allowed on both screens. */
-var LIVE_FREE = ["lesson", "pause", "resume-run", "settings", "set-look", "undo", "undo-toast", "finish-ask", "finish-cancel", "finish", "discard", "live-override", "resume", "s-start"];
+var LIVE_FREE = ["lesson", "pause", "resume-run", "settings", "set-look", "undo", "undo-toast", "finish-ask", "finish-cancel", "finish", "discard", "live-override", "resume", "s-start", "fl-later", "fl-replace", "fl-cancel"];   /* fl-*: Finish later, teacher only (handle) */
 function liveSolo(run){ return !!run && LIVE_TURNS.indexOf(run.type) === -1; }
 /* The teacher's screen only watches a solo game while the student is connected (unless the override is on). */
 function liveMirror(run){ return !SMODE && liveSolo(run) && liveSoloLocked(run) && (!run.liveOverride || run.type === "td"); }
 /* A solo game is only shared once the other screen is in it (a message about it has arrived, or a class link is
    connected and will open it). A student link for a different game left open doesn't lock the teacher's iPad. */
 function liveSoloLocked(run){ return liveLocked(run); }
-var LIVE = { room:null, chan:null, sb:null, me:"", last:{}, peers:0, peerName:"", peerB:null, cls:false, applyingFin:false, sent:"", away:false };
+var LIVE = { room:null, chan:null, sb:null, me:"", last:{}, peers:0, peerName:"", peerB:null, peerG:[], cls:false, applyingFin:false, sent:"", away:false };
 (function(){ var a = new Uint8Array(9); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function(_, i){ a[i] = Math.random() * 256; }); LIVE.me = Array.prototype.map.call(a, function(x){ return ("0" + x.toString(16)).slice(-2); }).join(""); })();
 /* One live tab: with the teacher's app open in several tabs (games · run sheet · plan), every tab used to join the
    live game. They ignored each other (another of the teacher's own devices), so a tab that wasn't being played in
@@ -7020,7 +7052,7 @@ var LIVE = { room:null, chan:null, sb:null, me:"", last:{}, peers:0, peerName:""
 var LIVE_TABS = null;
 function liveAnnounce(){
   var ch = LIVE.chan; if(!ch || LIVE.away) return;
-  try{ ch.track({ role: SMODE ? "student" : "teacher", name: SMODE ? liveStudentName() : "Teacher", cls: !!(SMODE && SMODE.cls), b:APP_B }); }catch(e){}
+  try{ ch.track({ role: SMODE ? "student" : "teacher", name: SMODE ? liveStudentName() : "Teacher", cls: !!(SMODE && SMODE.cls), b:APP_B, g: SMODE && !SMODE.cls && SMODE.d && SMODE.d.g && SMODE.d.g.id || "" }); }catch(e){}
   liveSend({ t:"hello" });
   var run = UI.run;
   if(run && liveOn(run)){
@@ -7073,7 +7105,7 @@ function liveRoomFor(){
   return p && p.liveRoom || null;
 }
 function liveSync(){ var r = liveRoomFor(); if(r === LIVE.room) return; liveLeave(); if(r) liveJoin(r); }
-function liveLeave(){ if(LIVE.chan){ try{ LIVE.chan.unsubscribe(); if(LIVE.sb) LIVE.sb.removeChannel(LIVE.chan); }catch(e){} } LIVE.chan = null; LIVE.room = null; LIVE.peers = 0; LIVE.last = {}; livePaint(); }
+function liveLeave(){ if(LIVE.room && !LIVE.away) liveMissMark(LIVE.room); if(LIVE.chan){ try{ LIVE.chan.unsubscribe(); if(LIVE.sb) LIVE.sb.removeChannel(LIVE.chan); }catch(e){} } LIVE.chan = null; LIVE.room = null; LIVE.peers = 0; LIVE.peerG = []; LIVE.last = {}; livePaint(); }
 function liveClient(){
   if(SB) return Promise.resolve(SB);
   if(LIVE.sb) return Promise.resolve(LIVE.sb);
@@ -7098,6 +7130,8 @@ function liveJoin(room){
       LIVE.peers = others.length;
       LIVE.peerName = others.length ? ((ps[others[0]][0] || {}).name || "") : "";
       LIVE.cls = others.some(function(k){ return !!(ps[k][0] || {}).cls; });
+      /* the game each student link is for ("?": a page from before 5 Dec, which doesn't say) */
+      LIVE.peerG = others.filter(function(k){ return !(ps[k][0] || {}).cls; }).map(function(k){ var g = (ps[k][0] || {}).g; return typeof g === "string" && idOk(g) ? g : "?"; });
       /* the other side's build (APP_B): "" for a page from before builds were stamped */
       var pb = others.filter(function(k){ return SMODE || !!(ps[k][0] || {}).cls; })[0];
       LIVE.peerB = pb ? String((ps[pb][0] || {}).b || "").slice(0, 16) : null;
@@ -7263,6 +7297,7 @@ function liveRecv(m){
   if(m.t === "fin"){
     var seen = LIVE.last[m.g] && LIVE.last[m.g].gen === m.gen;
     if(seen) delete LIVE.last[m.g];
+    if(!SMODE && m.p && UI.parked && UI.parked[m.p + "|" + m.g] && UI.parked[m.p + "|" + m.g].liveGen === m.gen) seen = true;   /* left for later here, followed since (liveParkedIn) */
     if(run && run.gameId === m.g && run.liveGen === m.gen){
       if(!SMODE && m.st && !ownedType(run.type) && liveDrawable(run, m.st)){ run.st = m.st; }   /* Typhoon / Battleships: the teacher's own state is the game */
       LIVE.applyingFin = true; try{ UI.finishAsk = false; finishRun(); } finally{ LIVE.applyingFin = false; }
@@ -7295,6 +7330,7 @@ function liveRecv(m){
   if(!SMODE && m.p && m.p !== LIVE_PACK()) return;
   var prev = LIVE.last[m.g];
   if(!prev || prev.gen !== m.gen ? (!prev || (m.t0 || 0) >= (prev.t0 || 0)) : (m.rev > prev.rev || (m.rev === prev.rev && m.from > (prev.from || LIVE.me)))) LIVE.last[m.g] = m;
+  if(!SMODE && m.st.phase && m.st.phase !== "setup"){ var sr = findRun(m.p || LIVE_PACK(), m.g); if(sr && sr.type === "td" && sr.liveGen === m.gen) sr.sGone = true; }   /* cleared once taken (tdTake) */
   if(run && run.gameId === m.g && (SMODE || run.packId === m.p)){
     if(ownedType(run.type)){ liveOwnedIn(run, m); return; }
     if((run.liveGen === m.gen || (m.t0 || 0) > (run.liveT0 || 0)) && !run.peerIn){ run.peerIn = true; saveUI(); if(UI.view === "play" && !run.st._animating) setTimeout(function(){ if(UI.run === run && UI.view === "play") render(); }, 0); }
@@ -7307,6 +7343,8 @@ function liveRecv(m){
     else liveOut(true);
     return;
   }
+  var pk = !SMODE && m.p && UI.parked && UI.parked[m.p + "|" + m.g];
+  if(pk && !ownedType(pk.type)){ liveParkedIn(pk, m); if(run) return; }   /* left for another game: keep following the student's screen (with no game open, it opens as before) */
   if(m.st.phase === "over" || m.st.winner) return;
   var gg = liveGame(m.g); if(!gg) return;
   if(!run){
@@ -7330,6 +7368,56 @@ function liveOwnedIn(run, m){
   if(what){ UNDO.push(snap); if(UNDO.length > 40) UNDO.shift(); }
   run.st._rev = Math.max(run.st._rev || 0, m.rev || 0) + 1; LIVE.sent = ""; saveUI(); liveOut(true);
   if(UI.view === "play" && UI.run === run && !run.paused){ render(); if(typeof what === "string" && what.length > 7) undoToast(run, snap, { textContent:what }); }
+}
+/* A game the student plays on their own screen keeps going when the teacher's screen leaves it for another game
+   (‹ then another game: UI.parked). Its copy here goes on taking the student's state, by the same rules as on screen,
+   so ▶ Resume, Finish later and Save results carry on from where the student is, not from where the teacher left
+   (LP321, 5 Dec: a parked Tower Defence was still on the map choice; the student's 2 waves were lost). Nothing is drawn
+   or sent. Typhoon / Battleships: the teacher's copy is the game, so nothing to take here (liveCatchUp, on resume). */
+function liveParkedIn(run, m){
+  if(SMODE || !run || !m || !m.st || !m.gen || ownedType(run.type) || LIVE_TYPES.indexOf(run.type) === -1) return false;
+  var was = run.st, ok = false;
+  if(run.liveGen === m.gen){
+    if(run.type === "td") ok = tdTake(run, m);
+    else if((m.rev || 0) > (run.st._rev || 0) && !liveRejects(run, m) && liveDrawable(run, m.st)){ run.st = clone(m.st); run.st._rev = m.rev; ok = true; }
+  } else if((m.t0 || 0) > (run.liveT0 || 0) && liveDrawable(run, m.st)){   /* the student's screen started this game afresh */
+    run.st = clone(m.st); run.st._rev = m.rev; run.liveGen = m.gen; run.liveT0 = m.t0; run.sim = null; ok = true;
+  }
+  if(!ok) return false;
+  run.peerIn = true; delete run.sMiss; delete run.sGone;
+  parkedSave(was, run.st);
+  return true;
+}
+/* Saved at most every 3 s, and at once when the game reaches a new stage (a wave starts or ends, a new phase, game over). */
+var PARK_SAVE = 0;
+function parkedSave(a, b){
+  var big = !a || !b || a.phase !== b.phase || a.wave !== b.wave || a.cleared !== b.cleared || !!a.winner !== !!b.winner;
+  if(big){ if(PARK_SAVE){ clearTimeout(PARK_SAVE); PARK_SAVE = 0; } saveUI(); return; }
+  if(!PARK_SAVE) PARK_SAVE = setTimeout(function(){ PARK_SAVE = 0; saveUI(); }, 3000);
+}
+/* Before ▶ Resume, Finish later or Save results on the teacher's screen: the newest copy this screen has heard from the
+   student (LIVE.last), if it's newer than this one. Never saves a state older than what the student's screen sent. */
+function liveCatchUp(run){
+  if(SMODE || !run || !run.liveGen) return;
+  var m = LIVE.last[run.gameId];
+  if(!m || m.from === LIVE.me || m.r !== "s" || !m.st || (m.p && m.p !== run.packId)) return;
+  if(ownedType(run.type)){   /* a tap the student made while this screen was away: answer it now (on screen only) */
+    if(UI.run === run && m.gen === run.liveGen && (m.rev || 0) > (run.st._rev || 0)) liveOwnedIn(run, m);
+    return;
+  }
+  liveParkedIn(run, m);
+}
+/* This screen stops hearing a student who is in a game (the room is left, the page closed): what they do next can't
+   reach this copy. Tower Defence says so rather than showing its map choice as if nothing had happened (tdLostView). */
+function liveMissMark(room){
+  if(SMODE) return;
+  var ch = false;
+  [UI.run].concat(Object.keys(UI.parked || {}).map(function(k){ return UI.parked[k]; })).forEach(function(r){
+    if(!r || !r.liveGen || !r.peerIn || !r.st || r.st.phase === "over" || r.st.winner || r.sMiss) return;
+    if(room){ var p = getPack(r.packId); if(!p || p.liveRoom !== room) return; }
+    r.sMiss = true; ch = true;
+  });
+  if(ch && room) saveUI();
 }
 /* startRun calls this: carry on the game already running on the other screen, or begin a new one. */
 function liveStart(run){
@@ -8647,7 +8735,7 @@ function resumeRun(k){
     parkRun(); delete UI.parked[k]; UI.run = r;
   }
   BS_PEEK = false; TY_EDIT = false; TY_PLED = false; TY_EDITP = -1; TD_SEL = -1; TD_SHUF = 0;
-  UI.settingsOpen = false; UI.finishAsk = false; UI.packId = UI.run.packId; startClock(UI.run); UI.clsPlay = false; if(!SMODE) liveTakeOver(); go("play"); if(liveOn(UI.run)) liveOut(true); return true;
+  UI.settingsOpen = false; UI.finishAsk = false; UI.packId = UI.run.packId; startClock(UI.run); UI.clsPlay = false; if(!SMODE){ liveTakeOver(); liveCatchUp(UI.run); } go("play"); if(liveOn(UI.run)) liveOut(true); return true;
 }
 function inProgress(){ var out = []; if(UI.run) out.push(UI.run); Object.keys(UI.parked || {}).forEach(function(k){ out.push(UI.parked[k]); }); return out.filter(function(r){ return getPack(r.packId); }); }
 function inProgressHtml(small, pid){
@@ -8657,6 +8745,7 @@ function inProgressHtml(small, pid){
 (function(){ /* tidy games left more than three days ago */
   var cut = Date.now() - 3 * 864e5, P = UI.parked || {};
   Object.keys(P).forEach(function(k){ if(!P[k] || Date.parse(P[k].startedAt || 0) < cut) delete P[k]; });
+  if(!STUDENT_PAGE) try{ liveMissMark(); }catch(e){}   /* a new page: anything the student did while it was closed hasn't reached it */
 })();
 function startRun(p, g){
   var t = TYPES[g.type];
@@ -8691,6 +8780,7 @@ function resultFrom(run){
 }
 function finishRun(){
   var run = UI.run; if(!run) return;
+  if(!SMODE && !LIVE.applyingFin) liveCatchUp(run);   /* never save a state older than what the student's screen last sent */
   if(run.liveGen && LIVE.room && !LIVE.applyingFin){
     var fm = { t:"fin", g:run.gameId, p:run.packId, gen:run.liveGen, secs: Math.round(clockMs(run) / 1000) };
     if(SMODE) fm.st = liveStrip(run.st);
