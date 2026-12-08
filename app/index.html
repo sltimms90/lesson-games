@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-XvYH5WTqpXDFVQIwkVHyFFAnn7h0t0RrO3Y9NUNVDoU='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-nJFTi1naQpHYDguXDjEjxIEd7HHykrM372UsAiyW3R8='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1245,7 +1245,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "5f4648b41e";   /* build id, stamped by dev/build.py */
+var APP_B = "2a488fb629";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -9931,7 +9931,11 @@ function fitStage(){
   }
 }
 window.addEventListener("resize", function(){ requestAnimationFrame(function(){ if(UI.view === "play" && UI.run && UI.run.type === "td" && $("tdCv")) tdLayout(UI.run); fitStage(); if(UI.view === "bgmine") bgFitCells(); }); });
-var _render0 = render; render = function(){ if(UI.view !== "play") BS_PEEK = false; /* Show outlines ends when Sam leaves the game */ try{ tdAwayCheck(); }catch(e){} var y0 = UI.view === "play" ? window.scrollY || 0 : 0; _render0(); try{ liveSync(); livePaint(); liveLockPaint(); }catch(e){} try{ fitStage(); }catch(e){}
+var _render0 = render; render = function(){ if(UI.view !== "play") BS_PEEK = false; /* Show outlines ends when Sam leaves the game */ try{ tdAwayCheck(); }catch(e){} var y0 = UI.view === "play" ? window.scrollY || 0 : 0;
+  /* a pop-up (⚙ Settings…) redrawn after a tap keeps its own scroll place, instead of jumping back to its top (8 Dec) */
+  var sp = document.querySelector(".overlay .setpop"), spY = sp ? sp.scrollTop : 0, spK = sp ? sp.parentNode.getAttribute("aria-label") : "";
+  _render0();
+  var sp2 = spY ? document.querySelector(".overlay .setpop") : null; if(sp2 && sp2.parentNode.getAttribute("aria-label") === spK) sp2.scrollTop = spY; try{ liveSync(); livePaint(); liveLockPaint(); }catch(e){} try{ fitStage(); }catch(e){}
   /* a game too tall for the screen (it scrolls): redrawing it keeps the place, e.g. after each Bingo call on a phone (8 Dec) */
   if(y0 && UI.view === "play" && !window.scrollY && document.documentElement.scrollHeight > window.innerHeight + 1) window.scrollTo(0, y0); if(UI.view === "bgmine") try{ bgFitCells(); }catch(e){} };
 if(STUDENT_PAGE) startStudent(); else { render(); connect(); }
