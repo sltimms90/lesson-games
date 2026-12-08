@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-ufZpALoqDryJPAgWqOF/64dMfwyKQ7MupdrOWTAh9So='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-JUYKzlKleeLN4IEAFk0XuM6mPQFQEYisFbvbJ+3XeYU='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1245,7 +1245,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "2e4469f519";   /* build id, stamped by dev/build.py */
+var APP_B = "9f53e3b87c";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -4902,7 +4902,9 @@ function tyRole(run){
   if(SMODE) return s.swapped ? "master" : "board";
   if(s.swapped) return "board";
   if(TY_VIEW) return TY_VIEW;
-  return liveLocked(run) ? "master" : "board";
+  /* the teacher's screen starts face down too, with a student screen or without, so the teacher can play fairly;
+     Teacher view shows the boxes when wanted (8 Dec: with a student connected it used to open on Teacher view) */
+  return "board";
 }
 function tyReveal(run, c){
   var s = run.st, i = tyIndex(c, s.n), g = run.hid && run.hid.grid; if(i === -1 || s.open[c] || !g) return false;
