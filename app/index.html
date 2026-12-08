@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-JUYKzlKleeLN4IEAFk0XuM6mPQFQEYisFbvbJ+3XeYU='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vMURvn/xgZwN3Vsok9CwEtvDHxuRS7AqeOduBOqzAfA='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1245,7 +1245,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "9f53e3b87c";   /* build id, stamped by dev/build.py */
+var APP_B = "698ee425d2";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -1984,6 +1984,20 @@ function livesHtml(s, left, used){
 
 /* ------------------------------ HANGMAN ------------------------------ */
 function lettersOf(w){ var s = {}; w.toLowerCase().replace(/[^a-z]/g, "").split("").forEach(function(c){ s[c] = 1; }); return Object.keys(s); }
+/* Hard mode switched during the game (⚙, 8 Dec): straight away on a word not yet touched, otherwise from the next word. */
+function modeNext(s){ return s.chNext != null ? !!s.chNext : !!s.ch; }
+function modeTitle(run){ var s = run.st; if(!s.log.length && s.chNext == null && run.title) run.title = run.title.replace(/ \(hard mode\)$/, "") + (s.ch ? " (hard mode)" : ""); }   /* switched before the first word: the game's title says which mode */
+function modeMixed(s){ var h = s.log.filter(function(x){ return x.ch; }).length; return h && h < s.log.length ? h : 0; }
+function modeSetHtml(s, a){ if(SMODE) return ""; var on = modeNext(s), later = s.chNext != null && !!s.chNext !== !!s.ch;
+  return '<span class="legend">Mode</span><button class="setopt" data-a="' + a + '" aria-pressed="' + on + '"><b>' + (on ? "✓ " : "") + 'Hard mode</b><small>' + (later ? "From the next word." : on ? "No free clue; fewer lives or tries." : "Off: free clue, the usual lives or tries.") + '</small></button>'; }
+function hmMode(s, on){
+  if(s.status === "playing" && !s.guessed.length && !s.wrong.length && !s.pen && !s.clue){ s.ch = !!on; s.lives = on ? (s.lvH || 4) : (s.lvN || 8); s.chNext = null; }
+  else s.chNext = !!on === !!s.ch ? null : !!on;
+}
+function anMode(s, on){
+  if(s.status === "playing" && !s.tries && !s.clue && s.slots.every(function(x){ return x == null; })){ s.ch = !!on; s.chNext = null; }
+  else s.chNext = !!on === !!s.ch ? null : !!on;
+}
 function hmUsed(s){ return s.wrong.length + (s.pen || 0); }
 function hmWordPts(s){ return s.points == null ? 0 : Math.max(0, s.points - s.perPop * hmUsed(s)); }
 function notReached(st){ return st.words.slice(st.i + (st.status === "playing" ? 0 : 1)).map(function(x){ return x.w; }); }
@@ -1993,14 +2007,15 @@ TYPES.hangman = {
   blockHint: "One word per line, as in the plan’s Hangman block. Add “| clue” to give a clue: a short meaning, example or opposite in words the student already knows. Never letters or part of the word.",
   placeholder: "castle | a king and queen live here\nbeautiful | very, very pretty\nbridge",
   defaults: function(){ return { lives:8, chLives:4, points:100, perPop:10 }; },
-  optionsHtml: function(o){ return '<div class="field"><span class="legend">Lives (wrong guesses allowed)</span><div class="choice">' + [6,8,10].map(function(n){ return radio("hmLives", n, String(n), +o.lives === n); }).join("") + '</div></div>' +
+  optionsHtml: function(o){ return '<div class="field"><label class="check"><input type="checkbox" id="hmHard"' + (o.hard ? " checked" : "") + '><span><b>Hard mode</b><br><span class="muted">Play starts in Hard mode. The ⋯ menu still offers normal mode.</span></span></label></div>' +
+    '<div class="field"><span class="legend">Lives (wrong guesses allowed)</span><div class="choice">' + [6,8,10].map(function(n){ return radio("hmLives", n, String(n), +o.lives === n); }).join("") + '</div></div>' +
     '<div class="field"><span class="legend">Lives in Hard mode</span><div class="choice">' + [3,4,5].map(function(n){ return radio("hmChLives", n, String(n), +(o.chLives || 4) === n); }).join("") + '</div><div class="hint">Hard mode has no clues. The student can still buy a clue for one life.</div></div>' +
     '<div class="two"><div class="field"><label for="hmPts">Points for a solved word</label><input type="number" id="hmPts" min="0" step="10" inputmode="numeric" value="' + esc(o.points == null ? 100 : o.points) + '" style="max-width:140px"></div>' +
     '<div class="field"><label for="hmPop">Minus for each popped balloon</label><input type="number" id="hmPop" min="0" step="5" inputmode="numeric" value="' + esc(o.perPop == null ? 10 : o.perPop) + '" style="max-width:140px"></div></div><div class="hint">A word not solved, or shown, scores 0.</div>'; },
   wireOptions: function(){},
-  readOptions: function(){ function n(id, d){ var v = parseInt($(id).value, 10); return isNaN(v) ? d : Math.max(0, v); } return { lives: +checkedVal("hmLives", 8), chLives: +checkedVal("hmChLives", 4), points:n("hmPts", 100), perPop:n("hmPop", 10) }; },
+  readOptions: function(){ function n(id, d){ var v = parseInt($(id).value, 10); return isNaN(v) ? d : Math.max(0, v); } return { hard: $("hmHard").checked, lives: +checkedVal("hmLives", 8), chLives: +checkedVal("hmChLives", 4), points:n("hmPts", 100), perPop:n("hmPop", 10) }; },
   validate: function(block){ var w = parseWords(block); if(!w.length) return "Add at least one word."; if(w.some(function(x){ return !lettersOf(x.w).length; })) return "Every line needs at least one letter."; return null; },
-  start: function(game){ var w0 = parseWords(game.block), ch = !!game._challenge; return { ch:ch, pen:0, words: playOrder(w0, game, function(x){ return x.w; }).map(function(i){ return w0[i]; }), i:0, lives: ch ? (+game.options.chLives || 4) : (+game.options.lives || 8), points: game.options.points == null ? 100 : +game.options.points, perPop: game.options.perPop == null ? 10 : +game.options.perPop, total:0, guessed:[], wrong:[], status:"playing", clue:false, log:[], popped:false }; },
+  start: function(game){ var w0 = parseWords(game.block), ch = !!game._challenge; return { ch:ch, pen:0, words: playOrder(w0, game, function(x){ return x.w; }).map(function(i){ return w0[i]; }), i:0, lives: ch ? (+game.options.chLives || 4) : (+game.options.lives || 8), lvN: +game.options.lives || 8, lvH: +game.options.chLives || 4, points: game.options.points == null ? 100 : +game.options.points, perPop: game.options.perPop == null ? 10 : +game.options.perPop, total:0, guessed:[], wrong:[], status:"playing", clue:false, log:[], popped:false }; },
   view: function(run){
     var s = run.st, w = s.words[s.i], used = hmUsed(s), left = s.lives - used;
     var lives = livesHtml(s, left, used);
@@ -2029,7 +2044,8 @@ TYPES.hangman = {
   },
   act: function(run, a, el){
     var s = run.st, w = s.words[s.i];
-    function end(won, shown){ s.status = won ? "won" : "lost"; var p = won && !shown ? hmWordPts(s, true) : 0; s.total = (s.total || 0) + p; s.log.push({ w:w.w, solved:won, wrong:s.wrong.slice(), clue:s.clue, bought:!!(s.ch && s.clue), shown:!!shown, pts:p }); }
+    if(a === "hm-hard"){ if(SMODE) return false; hmMode(s, !modeNext(s)); modeTitle(run); return true; }
+    function end(won, shown){ s.status = won ? "won" : "lost"; var p = won && !shown ? hmWordPts(s, true) : 0; s.total = (s.total || 0) + p; s.log.push({ w:w.w, ch:!!s.ch, solved:won, wrong:s.wrong.slice(), clue:s.clue, bought:!!(s.ch && s.clue), shown:!!shown, pts:p }); }
     if(a === "hm-key"){
       if(s.status !== "playing") return false;
       var c = el.getAttribute("data-c");
@@ -2047,11 +2063,12 @@ TYPES.hangman = {
     if(a === "hm-show"){ if(s.status !== "playing") return false; end(false, true); return true; }
     if(a === "hm-next"){
       if(s.i >= s.words.length - 1){ finishRun(); return "done"; }
-      s.i++; s.guessed = []; s.wrong = []; s.pen = 0; s.status = "playing"; s.clue = false; return true;
+      s.i++; s.guessed = []; s.wrong = []; s.pen = 0; s.status = "playing"; s.clue = false; if(s.chNext != null) hmMode(s, s.chNext); return true;
     }
     return false;
   },
   key: function(run, k){ if(/^[a-z]$/i.test(k) && run.st.status === "playing") return { a:"hm-key", c:k.toLowerCase() }; if(k === "Enter" && run.st.status !== "playing") return { a:"hm-next" }; return null; },
+  settings: function(run){ return modeSetHtml(run.st, "hm-hard"); },
   summary: function(run){
     var s = run.st, solved = s.log.filter(function(x){ return x.solved; }).length, parts = [];
     var withWrong = s.log.filter(function(x){ return x.wrong.length; }).map(function(x){ return x.w + " (" + x.wrong.join(", ") + ")"; });
@@ -2060,6 +2077,7 @@ TYPES.hangman = {
     if(unsolved.length) parts.push("not solved: " + unsolved.join(", "));
     var clues = s.log.filter(function(x){ return x.clue; }).map(function(x){ return x.w; });
     if(clues.length) parts.push((s.ch ? "clue bought: " : "clue used: ") + clues.join(", "));
+    if(modeMixed(s)) parts.push("hard mode for " + modeMixed(s) + " of " + s.log.length + " words");
     var nr = notReached(s); if(nr.length) parts.push("not reached: " + nr.join(", "));
     return head(run, "Hangman") + " — " + solved + "/" + s.log.length + " solved" + (s.points != null ? ", " + (s.total || 0) + " points" : "") + (parts.length ? " · " + parts.join(" · ") : "");
   },
@@ -2090,14 +2108,15 @@ TYPES.anagrams = {
   defaults: function(){ return { points:100, perTry:25, clueCost:25, chTries:2 }; },
   optionsHtml: function(o){
     function n(v, d){ return esc(v == null ? d : v); }
-    return '<div class="two"><div class="field"><label for="anPts">Points for a word</label><input type="number" id="anPts" min="0" step="10" inputmode="numeric" value="' + n(o.points, 100) + '" style="max-width:140px"></div>' +
+    return '<div class="field"><label class="check"><input type="checkbox" id="anHard"' + (o.hard ? " checked" : "") + '><span><b>Hard mode</b><br><span class="muted">Play starts in Hard mode. The ⋯ menu still offers normal mode.</span></span></label></div>' +
+      '<div class="two"><div class="field"><label for="anPts">Points for a word</label><input type="number" id="anPts" min="0" step="10" inputmode="numeric" value="' + n(o.points, 100) + '" style="max-width:140px"></div>' +
       '<div class="field"><label for="anTry">Minus for each wrong try</label><input type="number" id="anTry" min="0" step="5" inputmode="numeric" value="' + n(o.perTry, 25) + '" style="max-width:140px"></div></div><div class="hint">Set the minus to 0 for young learners. A word shown scores 0.</div>' +
       '<div class="two"><div class="field"><label for="anClue">Hard mode: cost of a clue</label><input type="number" id="anClue" min="0" step="5" inputmode="numeric" value="' + n(o.clueCost, 25) + '" style="max-width:140px"></div>' +
       '<div class="field"><span class="legend">Hard mode: wrong tries allowed</span><div class="choice">' + [1,2,3].map(function(k){ return radio("anChT", k, String(k), +(o.chTries || 2) === k); }).join("") + '</div></div></div>' +
       '<div class="hint">Normal mode: clues are free. Hard mode: no clue unless bought, no gaps shown between words, and the word is shown after the allowed wrong tries.</div>';
   },
   wireOptions: function(){},
-  readOptions: function(){ function n(id, d){ var v = parseInt($(id).value, 10); return isNaN(v) ? d : Math.max(0, v); } return { points:n("anPts", 100), perTry:n("anTry", 25), clueCost:n("anClue", 25), chTries: +checkedVal("anChT", 2) }; },
+  readOptions: function(){ function n(id, d){ var v = parseInt($(id).value, 10); return isNaN(v) ? d : Math.max(0, v); } return { hard: $("anHard").checked, points:n("anPts", 100), perTry:n("anTry", 25), clueCost:n("anClue", 25), chTries: +checkedVal("anChT", 2) }; },
   validate: function(block){ var w = parseWords(block); if(!w.length) return "Add at least one word."; return null; },
   start: function(game){ var o = game.options || {}, w0 = parseWords(game.block), s = { words: playOrder(w0, game, function(x){ return x.w; }).map(function(i){ return w0[i]; }), i:0, log:[], total:0,
       ch: !!game._challenge, points: o.points == null ? 100 : +o.points, perTry: o.perTry == null ? 25 : +o.perTry, clueCost: o.clueCost == null ? 25 : +o.clueCost, chTries: +o.chTries || 2 }; anSetup(s); return s; },
@@ -2169,7 +2188,8 @@ TYPES.anagrams = {
   },
   act: function(run, a, el){
     var s = run.st, w = s.words[s.i];
-    function log(solved){ var pts = solved ? anWordPts(s) : 0; s.total = (s.total || 0) + pts; s.log.push({ w:w.w, solved:solved, tries:s.tries + (solved ? 1 : 0), wrongs:s.wrongs.slice(), clue:s.clue, bought:!!s.bought, pts:pts }); }
+    if(a === "an-hard"){ if(SMODE) return false; anMode(s, !modeNext(s)); modeTitle(run); return true; }
+    function log(solved){ var pts = solved ? anWordPts(s) : 0; s.total = (s.total || 0) + pts; s.log.push({ w:w.w, ch:!!s.ch, solved:solved, tries:s.tries + (solved ? 1 : 0), wrongs:s.wrongs.slice(), clue:s.clue, bought:!!s.bought, pts:pts }); }
     function check(){
       if(s.slots.indexOf(null) === -1){
         var built = s.slots.map(function(x){ return s.tiles[x].ch; }).join("");
@@ -2217,7 +2237,7 @@ TYPES.anagrams = {
     if(a === "an-clear"){ s.tiles.forEach(function(x){ x.used = false; }); s.slots = s.slots.map(function(){ return null; }); return true; }
     if(a === "an-clue"){ if(s.status !== "playing" || s.clue) return false; if(s.ch) s.bought = true; s.clue = true; return true; }
     if(a === "an-show"){ if(s.status !== "playing") return false; s.status = "shown"; log(false); return true; }
-    if(a === "an-next"){ if(s.i >= s.words.length - 1){ finishRun(); return "done"; } s.i++; anSetup(s); return true; }
+    if(a === "an-next"){ if(s.i >= s.words.length - 1){ finishRun(); return "done"; } s.i++; anSetup(s); if(s.chNext != null) anMode(s, s.chNext); return true; }
     return false;
   },
   key: function(run, k){
@@ -2227,6 +2247,7 @@ TYPES.anagrams = {
     if(/^\S$/.test(k)){ var t = s.tiles.filter(function(x){ return !x.used && x.ch.toLowerCase() === k.toLowerCase(); })[0]; if(t) return { a:"an-tile", id:t.id }; }
     return null;
   },
+  settings: function(run){ return modeSetHtml(run.st, "an-hard"); },
   summary: function(run){
     var s = run.st, first = s.log.filter(function(x){ return x.solved && x.tries === 1; }).length, parts = [];
     var more = s.log.filter(function(x){ return x.solved && x.tries > 1; }).map(function(x){ return x.w + " ×" + x.tries + (x.wrongs.length ? " (“" + x.wrongs.join("”, “") + "”)" : ""); });
@@ -2235,7 +2256,8 @@ TYPES.anagrams = {
     if(shown.length) parts.push("shown: " + shown.join(", "));
     var nr = notReached(s.status === "playing" ? s : { words:s.words, i:s.i, status:"x" }); if(nr.length) parts.push("not reached: " + nr.join(", "));
     var bought = s.log.filter(function(x){ return x.bought; }).map(function(x){ return x.w; }); if(bought.length) parts.push("clue bought: " + bought.join(", "));
-    return head(run, "Anagrams") + (s.ch ? " (hard mode)" : "") + " (practice: letters given) — " + first + "/" + s.log.length + " first try" + (s.points != null ? ", " + (s.total || 0) + " points" : "") + (parts.length ? " · " + parts.join(" · ") : "");
+    if(modeMixed(s)) parts.push("hard mode for " + modeMixed(s) + " of " + s.log.length + " words");
+    return head(run, "Anagrams") + (s.ch && !modeMixed(s) ? " (hard mode)" : "") + " (practice: letters given) — " + first + "/" + s.log.length + " first try" + (s.points != null ? ", " + (s.total || 0) + " points" : "") + (parts.length ? " · " + parts.join(" · ") : "");
   }
 };
 
@@ -6840,7 +6862,7 @@ function gameCardHtml(p, g){
   var main = lr ? '<button class="btn sm" data-a="play-resume" data-k="' + esc(p.id + "|" + g.id) + '">▶ Resume</button>' : '<button class="btn sm" data-a="play" data-g="' + gid + '">' + (rs.length ? "Play again" : "Play") + '</button>';
   function item(a, label, extra, hint){ return '<button class="gm-it" data-a="' + a + '"' + (extra || "") + '>' + label + (hint ? '<small>' + hint + '</small>' : "") + '</button>'; }
   var menu = (lr ? item("play", "Start over", ' data-g="' + gid + '"') : "") +
-    (g.type === "hangman" || g.type === "anagrams" ? item("play-ch", "Play in hard mode", ' data-g="' + gid + '"', "No free clues, fewer lives or tries") : "") +
+    (g.type === "hangman" || g.type === "anagrams" ? ((g.options || {}).hard ? item("play-nm", "Play in normal mode", ' data-g="' + gid + '"', "Free clues, the usual lives or tries") : item("play-ch", "Play in hard mode", ' data-g="' + gid + '"', "No free clues, fewer lives or tries")) : "") +
     (mo ? GROUPS[mo.g].modes.filter(function(m){ return m.k !== mo.m.k; }).map(function(m){ return item("playas", "Play as " + esc(m.label), ' data-g="' + gid + '" data-m="' + m.k + '"'); }).join("") : "") +
     item("editgame", "Edit", ' data-g="' + gid + '"') +
     (last ? item("showres", "Details", ' data-r="' + esc(last.id) + '"') : "") +
@@ -9719,12 +9741,12 @@ function handle(a, el){
   if(a === "pg-quick"){ var pgs = el.getAttribute("data-s"), pgp = packsByDate(PACKS.filter(function(x){ return (x.student || "") === pgs; }))[0]; if(!pgp) return; UI.qScope = "stuck"; UI.confirmDel = null; UI.rsGaps = false; UI.rsFinish = false; go("pack", { packId: pgp.id }); UI.pick = { step:"list" }; render(); return; }
   if(a === "bank-save"){ var bp = getPack(UI.packId), bt = $("bankIn"); if(!bp || !bt) return; var bpp = clone(bp); bpp.bank = bt.value.trim(); if(!bpp.bank) delete bpp.bank; touchPack(bpp); PACKS = PACKS.map(function(x){ return x.id === bpp.id ? bpp : x; }); render(); toast("Word bank saved: " + parseBank(bpp.bank).length + " words."); return; }
   if(a === "quick"){ var qp = getPack(UI.packId), q = QUICK.filter(function(x){ return x.k === el.getAttribute("data-q"); })[0]; if(qp && q) quickStart(qp, q); return; }
-  if(a === "play" || a === "play-ch"){
+  if(a === "play" || a === "play-ch" || a === "play-nm"){
     UI.rsRet = UI.view === "sheet" ? UI.packId : null; UI.plRet = null; UI.clsPlay = true;
     var pk2 = getPack(UI.packId), gm = (pk2.games || []).filter(function(x){ return x.id === el.getAttribute("data-g"); })[0];
     var bad = TYPES[gm.type].validate(gm.block, Object.assign({}, TYPES[gm.type].defaults(pk2), gm.options || {}));
     if(bad){ toast("This game needs fixing first: " + bad); return; }
-    gm = Object.assign({}, gm, { options: Object.assign({}, TYPES[gm.type].defaults(pk2), gm.options || {}), _replay: resultsFor(pk2.id, gm.id).length > 0, _challenge: a === "play-ch" });
+    gm = Object.assign({}, gm, { options: Object.assign({}, TYPES[gm.type].defaults(pk2), gm.options || {}), _replay: resultsFor(pk2.id, gm.id).length > 0, _challenge: a === "play-ch" || (a === "play" && !!(gm.options || {}).hard && (gm.type === "hangman" || gm.type === "anagrams")) });   /* Hard mode ticked in setup: Play starts hard; ⋯ › Play in normal mode (play-nm) doesn't */
     startRun(pk2, gm); return;
   }
   if(a === "retry"){
