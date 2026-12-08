@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-LCj95w0hYnDUGrN3sSLBD9BCuBLx1Rl4tkDtSHv1ZL4='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-rMU+EH9CHnRFn1/Mz5wQHzMVNSzkoRrLIp6rOnkxyDE='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -208,6 +208,9 @@ textarea{min-height:220px;resize:vertical;line-height:1.4}
   .grid .cell{font-size:clamp(12px,calc(min(100vw - 40px,560px) / var(--n,4) * .19),34px)}
   .grid .cell.long{font-size:clamp(11px,calc(min(100vw - 40px,560px) / var(--n,4) * .14),28px)}
 }
+/* Bingo words sized to their square by bgFitCells (8 Dec): short words big, long ones smaller, never split mid-word */
+.cell .w{display:inline-block;max-width:100%;overflow-wrap:normal;word-break:normal;hyphens:manual}
+.cell .w.brk{overflow-wrap:anywhere;hyphens:auto}
 .cell.free{background:transparent;border:2px dashed var(--line);color:var(--muted);font-family:"Baloo 2",sans-serif}
 .cell.on::after{content:"";position:absolute;inset:9%;border-radius:50%;background:var(--stamp);border:4px solid var(--c-bingo)}
 .cell.on.fresh::after{animation:stamp .35s ease-out}
@@ -1242,7 +1245,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "e0db00c37b";   /* build id, stamped by dev/build.py */
+var APP_B = "3d553fb3a7";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -1726,7 +1729,7 @@ function bgCard(g, k){
     if(i === -1) return '<div class="cell free' + (inl[c] ? " inl" : "") + '">FREE</div>';
     var on = g.marks[k].indexOf(i) !== -1, fresh = on && g.fresh && g.fresh.k === k && g.fresh.idx === i, nope = g.nope && g.nope.k === k && g.nope.c === c, w = g.items[i].w;
     var cls = 'cell' + (on ? " on" : "") + (inl[c] ? " inl" : "") + (fresh ? " fresh" : "") + (nope ? " nope" : "") + (w.length > 10 ? " long" : "");
-    return tap && !on ? '<button class="' + cls + '" data-a="bg-tap" data-k="' + k + '" data-c="' + c + '">' + esc(w) + '</button>' : '<div class="' + cls + '">' + esc(w) + '</div>';
+    return tap && !on ? '<button class="' + cls + '" data-a="bg-tap" data-k="' + k + '" data-c="' + c + '"><span class="w">' + esc(w) + '</span></button>' : '<div class="' + cls + '"><span class="w">' + esc(w) + '</span></div>';
   }).join("");
   var badge = g.fullAt[k] != null ? '<span class="badge">Full card</span>' : g.lineAt[k] != null ? '<span class="badge">Bingo!</span>' : '<span class="muted" style="font-size:16px">' + (bgNeed(g) > 1 ? done.length + "/" + bgNeed(g) + " lines · " : "") + g.marks[k].length + (isT ? ' marked' : ' claimed') + '</span>';
   return '<div class="card' + (isT ? " teacher" : "") + '"><div class="card-head"><span>' + esc(cardName(g, k)) + '</span>' + badge + '</div><div class="grid n' + n + '" style="--n:' + n + '">' + cells + svg + '</div></div>';
@@ -6985,7 +6988,7 @@ function viewBgMine(){
   var cells = d.grid.map(function(i, c){
     if(i === -1) return '<div class="cell free' + (inl[c] ? " inl" : "") + '">FREE</div>';
     var on = marks.indexOf(i) !== -1, w = d.items[i].w;
-    return '<button class="cell' + (on ? " on" : "") + (inl[c] ? " inl" : "") + (w.length > 10 ? " long" : "") + '" data-a="bgm-tap" data-i="' + i + '" aria-pressed="' + on + '">' + esc(w) + '</button>';
+    return '<button class="cell' + (on ? " on" : "") + (inl[c] ? " inl" : "") + (w.length > 10 ? " long" : "") + '" data-a="bgm-tap" data-i="' + i + '" aria-pressed="' + on + '"><span class="w">' + esc(w) + '</span></button>';
   }).join("");
   $("app").innerHTML = '<div class="wrap bgmine"><div class="spread"><button class="btn ghost sm" data-a="bgm-back">‹ Lesson</button><button class="btn ghost sm" data-a="bgm-clear"' + (marks.length ? "" : " disabled") + '>Clear</button></div>' +
     '<p class="muted" style="margin:10px 0">' + esc(d.g.title || "Bingo") + ' · tap a word to stamp it. Kept on this device only.</p>' +
@@ -9846,6 +9849,22 @@ function bgTrimCalled(){
   var right = c.getBoundingClientRect().right;
   Array.prototype.forEach.call(c.children, function(ch){ ch.style.visibility = ""; if(ch.getBoundingClientRect().right > right + 1) ch.style.visibility = "hidden"; });
 }
+/* Each bingo word as big as its square allows: the largest size (up to about a third of the square) at which the word
+   fits without being split inside a word; a word that can't fit even at the smallest size may break. Runs after drawing. */
+function bgFitCells(){
+  document.querySelectorAll(".grid .cell > .w").forEach(function(w){
+    var c = w.parentNode, cs = getComputedStyle(c), W = c.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0), H = c.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+    if(W <= 0 || H <= 0) return;
+    var key = W + "x" + H + "|" + w.textContent; if(w.getAttribute("data-fit") === key) return;
+    function fits(px){ w.style.fontSize = px + "px"; return w.scrollWidth <= w.clientWidth + 1 && w.offsetHeight <= H + 1 && w.offsetWidth <= W + 1; }
+    W = Math.floor(W * .92); H = Math.floor(H * .92); w.style.maxWidth = W + "px";   /* a little room round the word */
+    var lo = 10, hi = Math.max(10, Math.floor(Math.min(W * .36, H * .42, 56)));
+    w.classList.remove("brk");
+    if(!fits(lo)){ w.classList.add("brk"); w.style.fontSize = lo + "px"; w.setAttribute("data-fit", key); return; }
+    while(lo < hi){ var mid = Math.ceil((lo + hi) / 2); if(fits(mid)) lo = mid; else hi = mid - 1; }
+    w.style.fontSize = lo + "px"; w.setAttribute("data-fit", key);
+  });
+}
 function fitStage(){
   var st = document.querySelector("#app main.stage"); if(!st || UI.view !== "play" || FIT_BUSY) return;
   try{ bgTrimCalled(); }catch(e){}
@@ -9872,13 +9891,14 @@ function fitStage(){
     /* a box shown smaller than 16px makes phones zoom in on it when it's focused */
     st.querySelectorAll("input[type=text],input:not([type]),textarea").forEach(function(el){ el.style.fontSize = ""; var fs = parseFloat(getComputedStyle(el).fontSize) || 16; if(fs * z < 16) el.style.fontSize = Math.ceil(16.5 / z) + "px"; });
   } finally { FIT_BUSY = false; }
+  try{ bgFitCells(); }catch(e){}
   if(window.ResizeObserver){
     if(!FIT_RO) FIT_RO = new ResizeObserver(function(){ if(!FIT_BUSY) requestAnimationFrame(fitStage); });
     FIT_RO.disconnect(); FIT_RO.observe(st); if(st.firstElementChild) FIT_RO.observe(st.firstElementChild);
   }
 }
-window.addEventListener("resize", function(){ requestAnimationFrame(function(){ if(UI.view === "play" && UI.run && UI.run.type === "td" && $("tdCv")) tdLayout(UI.run); fitStage(); }); });
-var _render0 = render; render = function(){ if(UI.view !== "play") BS_PEEK = false; /* Show outlines ends when Sam leaves the game */ try{ tdAwayCheck(); }catch(e){} _render0(); try{ liveSync(); livePaint(); liveLockPaint(); }catch(e){} try{ fitStage(); }catch(e){} };
+window.addEventListener("resize", function(){ requestAnimationFrame(function(){ if(UI.view === "play" && UI.run && UI.run.type === "td" && $("tdCv")) tdLayout(UI.run); fitStage(); if(UI.view === "bgmine") bgFitCells(); }); });
+var _render0 = render; render = function(){ if(UI.view !== "play") BS_PEEK = false; /* Show outlines ends when Sam leaves the game */ try{ tdAwayCheck(); }catch(e){} _render0(); try{ liveSync(); livePaint(); liveLockPaint(); }catch(e){} try{ fitStage(); }catch(e){} if(UI.view === "bgmine") try{ bgFitCells(); }catch(e){} };
 if(STUDENT_PAGE) startStudent(); else { render(); connect(); }
 
 })();
