@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-QKhBR/Qw/vpCjWGaff4LMpqFAki3+/u+Os7q0MAlrEc='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-KCkuMldhLJwGnOKYu0WaLwGIuotbPU75XAum46ak7eI='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1238,7 +1238,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "7593494419";   /* build id, stamped by dev/build.py */
+var APP_B = "4e0315a836";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -6100,12 +6100,16 @@ TYPES.td = {
     var cbox = $("tdShuf") || $("tdCards");
     if(cbox){ var un = cbox.querySelectorAll(".flipme, .unflip"); if(un.length) requestAnimationFrame(function(){ requestAnimationFrame(function(){ un.forEach(function(c){ c.classList.toggle("down"); }); }); }); }
     if(s.card && s.card.step === "pick" && Date.now() - TD_SHUF < tdShufMs()){   /* turned over, the cards swap places a few times, then wait for a tap */
-      var box = $("tdShuf"), cs2 = box ? box.querySelectorAll(".td-c") : [], flip = false, me = TD_SHUF, t0 = TD_SHUF;
+      /* the swaps end where the cards really are: the good card (drawn left) ends on the right after an odd number of swaps
+         (8 Dec: always 8 swaps, so the good card looked as if it stayed on the left whichever side it was on). The swaps
+         done so far come from the time since the tap, so a redraw part-way carries on from the right place. */
+      var box = $("tdShuf"), cs2 = box ? box.querySelectorAll(".td-c") : [], flip = false, me = TD_SHUF, t0 = TD_SHUF, nSw = s.card.gl ? 8 : 7;
       var tick = setInterval(function(){
         if(TD_SHUF !== me || !document.body.contains(box)){ clearInterval(tick); return; }
         if(Date.now() - TD_SHUF >= tdShufMs()){ clearInterval(tick); if(UI.run === run && UI.view === "play") render(); return; }
         if(prefersReduced() || cs2.length < 2 || Date.now() - t0 < 500) return;   /* first the turn over */
-        flip = !flip; var dx = cs2[1].offsetLeft - cs2[0].offsetLeft;
+        var done = Math.min(nSw, Math.floor((Date.now() - t0 - 500) / 160) + 1);
+        flip = done % 2 === 1; var dx = cs2[1].offsetLeft - cs2[0].offsetLeft;
         cs2[0].style.transform = flip ? "translateX(" + dx + "px)" : ""; cs2[1].style.transform = flip ? "translateX(" + (-dx) + "px)" : "";
       }, 160);
     }
