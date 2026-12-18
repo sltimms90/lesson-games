@@ -161,8 +161,9 @@ with sync_playwright() as p:
     check(t.locator("[data-a=td-take]").count() == 1 and t.locator("[data-a=td-skip]").count() == 1 and t.locator("[data-a=td-start]").is_disabled() and t.locator("header [data-a=pause]").count() == 0, "Take a chance / Skip; the offer counts as paused (no ❚❚, nothing starts)")
     c0 = st(t); t.click("[data-a=td-take]"); t.wait_for_timeout(100)
     check(st(t)["card"]["step"] == "pick" and "Shuffling" in t.inner_text(".td-pause") and t.locator("#tdShuf .td-c").count() == 2 and t.locator("[data-a=td-pick]").count() == 0, "Take a chance: the cards turn over and shuffle; taps wait")
-    moved = t.evaluate("() => new Promise(ok => { let seen = false; const iv = setInterval(() => { if ([...document.querySelectorAll('#tdShuf .td-c')].some(c => c.style.transform)) seen = true; }, 40); setTimeout(() => { clearInterval(iv); ok(seen); }, 900); })")
-    t.wait_for_timeout(900)
+    # watch every frame until the shuffle is over (no fixed sleeps: a slow machine only takes longer, the checks stay the same)
+    moved = t.evaluate("() => new Promise(ok => { let seen = false; const t0 = performance.now(), f = () => { if ([...document.querySelectorAll('#tdShuf .td-c')].some(c => c.style.transform)) seen = true; const p = document.querySelector('.td-pause h2'); if ((p && /Pick a card!/.test(p.textContent)) || performance.now() - t0 > 8000) ok(seen); else requestAnimationFrame(f); }; f(); })")
+    t.wait_for_function("document.querySelectorAll('[data-a=td-pick]:not([disabled])').length === 2", timeout=8000)
     check(moved and "Pick a card!" in t.inner_text(".td-pause") and t.locator("[data-a=td-pick]:not([disabled])").count() == 2, "…they swap places, then wait for a tap")
     t.click("[data-a=td-pick][data-v=L]"); t.wait_for_timeout(150)
     s = st(t); got = s["card"]["g"] if s["card"]["gl"] else s["card"]["b"]
@@ -609,10 +610,12 @@ with sync_playwright() as p:
             return { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, fw: Math.round(f.width * 10) / 10, fh: Math.round(f.height * 10) / 10, down: c.classList.contains('down'),
               inMap: r.left >= m.left - 1 && r.right <= m.right + 1 && r.top >= m.top - 1 && r.bottom <= m.bottom + 1, covers: other.filter(o => hit(r, R(o))).map(o => o.textContent.trim().slice(0, 14)) }; }); }"""
         steps = [("offer", t.evaluate(SZ))]
-        t.click("[data-a=td-take]"); t.wait_for_timeout(650); steps.append(("face down", t.evaluate(SZ)))
+        # a card mid-flip (rotateY) is narrower on screen, so each size is taken once the turn-over has finished
+        FLAT = "(() => { const c = [...document.querySelectorAll('.td-c, .td-c *')]; return c.length > 0 && !c.some(e => e.getAnimations().some(a => a.playState === 'running' && !(a.transitionProperty === 'transform' && e.matches('.td-c')))); })()"
+        t.click("[data-a=td-take]"); t.wait_for_function("document.querySelectorAll('#tdShuf .td-c.down').length === 2", timeout=5000); t.wait_for_function(FLAT, timeout=5000); steps.append(("face down", t.evaluate(SZ)))
         for ms in (250, 250, 250): t.wait_for_timeout(ms); steps.append(("shuffle", t.evaluate(SZ)))
-        t.wait_for_timeout(800); steps.append(("pick", t.evaluate(SZ)))
-        t.click("[data-a=td-pick][data-v=R]"); t.wait_for_timeout(700); steps.append(("result", t.evaluate(SZ)))
+        t.wait_for_function("document.querySelectorAll('[data-a=td-pick]:not([disabled])').length === 2", timeout=8000); t.wait_for_function(FLAT, timeout=5000); steps.append(("pick", t.evaluate(SZ)))
+        t.click("[data-a=td-pick][data-v=R]"); t.wait_for_function("document.querySelectorAll('.td-c.got').length === 1 && !document.querySelector('.td-c.down')", timeout=5000); t.wait_for_function(FLAT, timeout=5000); steps.append(("result", t.evaluate(SZ)))
         all_c = [(st_, c) for st_, cs_ in steps for c in cs_]; w0, h0 = all_c[0][1]["w"], all_c[0][1]["h"]
         size_ok = all(len(cs_) == 2 for _, cs_ in steps) and all(abs(c["w"] - w0) <= 1 and abs(c["h"] - h0) <= 1 and abs(c["fw"] - w0) <= 1 and abs(c["fh"] - h0) <= 1 for _, c in all_c)
         check(size_ok, "%s: each card (and its showing face) is %sx%s px at the offer, face down, during the shuffle and at the result %s" % (name, w0, h0, [(x, [(c["w"], c["h"], c["fw"], c["fh"]) for c in cs_]) for x, cs_ in steps if any(abs(c["w"] - w0) > 1 or abs(c["h"] - h0) > 1 or abs(c["fw"] - w0) > 1 or abs(c["fh"] - h0) > 1 for c in cs_)]))

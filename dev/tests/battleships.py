@@ -160,6 +160,10 @@ with sync_playwright() as p:
             check(t.evaluate("__T.STUDENTS['lily'].paused.battleships.id") != first, "Keep this one replaces it")
         t.click("[data-a=backlesson]"); t.wait_for_timeout(300)
     t.click("[data-a=play][data-g=ty1]"); t.wait_for_timeout(300)
+    # (8 Dec, 2e15bf0) the teacher's screen starts face down, also with a student connected; the tally's + buttons are in
+    # Teacher view, one tap away (as typhoon.py does)
+    check(t.locator(".ty-board").count() == 1 and t.locator(".ty-tools [data-a=tp-view][data-v=master]").count() == 1, "Typhoon: the teacher's screen starts face down, Teacher view one tap away")
+    t.click(".ty-tools [data-a=tp-view][data-v=master]"); t.wait_for_selector(".ty-master")
     t.click("[data-a=tp-unlock]"); t.wait_for_timeout(200)
     if t.locator("[data-a=tp-pick][data-c=A1]").count(): t.click("[data-a=tp-pick][data-c=A1]")
     else:

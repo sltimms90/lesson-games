@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vWW2dUgLqtCgw0HG9WH1f9fY+GKgZEu3SN9+e3cG/d4='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-xOFjocK77PNepbw/QtBVxk0rxGOJ58Zq/Uxf1OMElMc='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1257,7 +1257,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "cfe21faec6";   /* build id, stamped by dev/build.py */
+var APP_B = "e25f66fe7e";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -7277,7 +7277,7 @@ function liveMirror(run){ return !SMODE && liveSolo(run) && liveSoloLocked(run) 
 /* A solo game is only shared once the other screen is in it (a message about it has arrived, or a class link is
    connected and will open it). A student link for a different game left open doesn't lock the teacher's iPad. */
 function liveSoloLocked(run){ return liveLocked(run); }
-var LIVE = { room:null, chan:null, sb:null, me:"", last:{}, peers:0, peerName:"", peerB:null, peerG:[], cls:false, applyingFin:false, sent:"", away:false };
+var LIVE = { room:null, chan:null, sb:null, me:"", last:{}, heard:{}, peers:0, peerName:"", peerB:null, peerG:[], cls:false, applyingFin:false, sent:"", away:false };
 (function(){ var a = new Uint8Array(9); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function(_, i){ a[i] = Math.random() * 256; }); LIVE.me = Array.prototype.map.call(a, function(x){ return ("0" + x.toString(16)).slice(-2); }).join(""); })();
 /* One live tab: with the teacher's app open in several tabs (games · run sheet · plan), every tab used to join the
    live game. They ignored each other (another of the teacher's own devices), so a tab that wasn't being played in
@@ -7341,7 +7341,7 @@ function liveRoomFor(){
   return p && p.liveRoom || null;
 }
 function liveSync(){ var r = liveRoomFor(); if(r === LIVE.room) return; liveLeave(); if(r) liveJoin(r); }
-function liveLeave(){ if(LIVE.room && !LIVE.away) liveMissMark(LIVE.room); if(LIVE.chan){ try{ LIVE.chan.unsubscribe(); if(LIVE.sb) LIVE.sb.removeChannel(LIVE.chan); }catch(e){} } LIVE.chan = null; LIVE.room = null; LIVE.peers = 0; LIVE.peerG = []; LIVE.last = {}; livePaint(); }
+function liveLeave(){ if(LIVE.room && !LIVE.away) liveMissMark(LIVE.room); if(LIVE.chan){ try{ LIVE.chan.unsubscribe(); if(LIVE.sb) LIVE.sb.removeChannel(LIVE.chan); }catch(e){} } LIVE.chan = null; LIVE.room = null; LIVE.peers = 0; LIVE.peerG = []; LIVE.last = {}; LIVE.heard = {}; livePaint(); }
 function liveClient(){
   if(SB) return Promise.resolve(SB);
   if(LIVE.sb) return Promise.resolve(LIVE.sb);
@@ -7579,6 +7579,10 @@ function liveRecv(m){
   if(!SMODE && m.p && m.p !== LIVE_PACK()) return;
   var prev = LIVE.last[m.g];
   if(!prev || prev.gen !== m.gen ? (!prev || (m.t0 || 0) >= (prev.t0 || 0)) : (m.rev > prev.rev || (m.rev === prev.rev && m.from > (prev.from || LIVE.me)))) LIVE.last[m.g] = m;
+  /* The student's screen is in this game, whichever copy LIVE.last kept: a student joining sends back the teacher's own
+     state at the same revision, and the tie above goes by the two screens' random ids (18 Dec: about half the time the
+     teacher's screen then started the game thinking the student wasn't in it, until their next move). */
+  if(!SMODE && m.r === "s") LIVE.heard[m.g] = m.gen;
   if(!SMODE && m.st.phase && m.st.phase !== "setup"){ var sr = findRun(m.p || LIVE_PACK(), m.g); if(sr && sr.type === "td" && sr.liveGen === m.gen) sr.sGone = true; }   /* cleared once taken (tdTake) */
   if(run && run.gameId === m.g && (SMODE || run.packId === m.p)){
     if(ownedType(run.type)){ liveOwnedIn(run, m); return; }
@@ -7679,7 +7683,7 @@ function liveStart(run){
   /* This tab's own last copy, with nobody else in the room: Play / Start over / Hard mode start afresh (a game left
      part-way comes back through ▶ Resume, not here). Before 27 Nov this quietly resumed the old play. */
   if(!SMODE && m && m.from === LIVE.me && !LIVE.peers) m = null;   /* joining a game the student started: they're there */
-  if(m && !(m.st.phase === "over" || m.st.winner) && !UI.liveFresh && liveDrawable(run, m.st)){ run.st = clone(m.st); run.st._rev = m.rev; run.liveGen = m.gen; run.liveT0 = m.t0; run.peerIn = m.from !== LIVE.me; LIVE.sent = JSON.stringify(liveStrip(run.st)); setTimeout(function(){ if(UI.run === run) liveOut(true); }, 0); /* tells the other screen we've joined */ }
+  if(m && !(m.st.phase === "over" || m.st.winner) && !UI.liveFresh && liveDrawable(run, m.st)){ run.st = clone(m.st); run.st._rev = m.rev; run.liveGen = m.gen; run.liveT0 = m.t0; run.peerIn = m.from !== LIVE.me || LIVE.heard[run.gameId] === m.gen; LIVE.sent = JSON.stringify(liveStrip(run.st)); setTimeout(function(){ if(UI.run === run) liveOut(true); }, 0); /* tells the other screen we've joined */ }
   else { run.liveGen = shortId(); run.liveT0 = Date.now(); run.st._rev = 0; LIVE.sent = ""; setTimeout(function(){ if(UI.run === run) liveOut(true); }, 0); }
   UI.liveFresh = false;
   if(!SMODE){

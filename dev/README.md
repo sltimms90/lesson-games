@@ -68,6 +68,10 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # later mid-wave → Continue, game over, + Coins, ⚡, undo, live (status screen on Sam's phone, teacher
                                         # pause locks the student, unlock, the student's own pause, coins once, undo), fit iPad/desktop/phone.
                                         # hostile.py has its teacher → student poison cases; fit.py includes it
+                                        # (18 Dec) the bonus cards: the shuffle is watched frame by frame until "Pick a card!", and the
+                                        # card sizes are measured once the turn-over (rotateY, which looks narrower mid-flip) has ended,
+                                        # so a slow machine takes longer but the same checks run. battleships.py taps Teacher view before
+                                        # scoring Typhoon (the teacher's screen starts face down since 2e15bf0)
                                         # 5 Dec (LP321): one setup screen with the student's screen connected; a game left with ‹ for
                                         # another game keeps the student's progress (reload, ▶ Resume, Finish later → Continue); a warning
                                         # when it can't be recovered; ⚙ Choose map and difficulty here
