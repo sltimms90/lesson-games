@@ -2567,7 +2567,7 @@ function qzBonusView(run){
     var cls = "bcard" + (down ? " down" : "") + (b.revealed ? (k === b.picked ? " picked" : " other") : "");
     return '<button class="' + cls + '" id="bc' + k + '" style="' + bPos(b.pos[k]) + ';transition:' + qzBonusTrans(b.n) + '" data-a="qz-pick" data-k="' + k + '"' + (b.stage === "pick" ? "" : " disabled") + ' aria-label="Card ' + (b.pos[k] + 1) + '"><span class="in">' + qzCardFace(c) + '<span class="b">?</span></span></button>';
   }).join("");
-  var msg = b.stage === "show" ? "Remember the cards!" : b.stage === "pick" ? "Pick a card" : b.stage === "reveal" ? (b.revealed ? qzCardLabel(b.cards[b.picked]) + "!" : "…") : "Shuffling…";
+  var msg = b.stage === "show" ? "Remember the cards!" : b.stage === "pick" ? "Pick a card" : b.stage === "reveal" ? (b.revealed ? qzCardLabel(b.cards[b.picked]) + "!" + (b.cards[b.picked].life ? " Tap it before you answer." : "") : "…") : "Shuffling…";
   return '<section class="center">' + qzBoard(s) + '<h2 class="bonus-h">Bonus round' + ((b.n || 1) > 1 ? " · level " + b.n : "") + '</h2><p class="covermsg" aria-live="polite">' + esc(msg) + '</p><div class="bwrap">' + cards + '</div>' +
     (b.stage === "reveal" && b.revealed ? '<button class="btn big-btn" data-a="qz-bonusdone">Next question</button>' : "") + '</section>';
 }
@@ -2682,9 +2682,9 @@ TYPES.quiz = {
     }
     var q = s.qs[s.order[s.i]], shown = s.phase !== "ask", last = s.i >= s.order.length - 1;
     var cov = s.covered && s.phase === "ask";
-    var keys = cov ? [] : ["fifty", "dbl"].concat(s.timer ? ["time"] : []).filter(function(k){ return (s.life[k] || 0) > 0; });
+    var keys = ["fifty", "dbl"].concat(s.timer ? ["time"] : []).filter(function(k){ return (s.life[k] || 0) > 0; });
     var lifes = keys.length ? '<div class="lifes" role="group" aria-label="Lifelines">' + keys.map(function(k){
-      var off = shown || (k === "fifty" && !qzCanFifty(s)) || (k === "dbl" && s.dbl);
+      var off = shown || (k === "fifty" && (cov || !qzCanFifty(s))) || (k === "dbl" && s.dbl);
       return '<button class="life" data-a="qz-life" data-l="' + esc(k) + '"' + (off ? " disabled" : "") + '>' + LIFE_NAMES[k] + (s.life[k] > 1 ? " ×" + s.life[k] : "") + '</button>';
     }).join("") + '</div>' : "";
     var timer = s.timer && !shown && !cov ? '<div class="qtimer"><div class="tbar' + (s.tLeft <= 5000 ? " low" : "") + '"><i id="qzBar" style="width:' + Math.max(0, Math.min(100, s.tLeft / (s.timer*1000) * 100)) + '%"></i></div><span id="qzTime">' + Math.max(0, Math.ceil(s.tLeft / 1000)) + '</span></div>' : "";
@@ -2745,6 +2745,7 @@ TYPES.quiz = {
       var k = el.getAttribute("data-l");
       if(s.phase !== "ask" || !(s.life[k] > 0)) return false;
       if(k === "fifty"){
+        if(s.covered) return false;
         if(!qzCanFifty(s)) return false;
         var wrong = shuffle(s.perm.filter(function(i){ return i !== q.right && s.hidden.indexOf(i) === -1; }));
         s.hidden = s.hidden.concat(wrong.slice(1));
