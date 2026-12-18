@@ -33,21 +33,21 @@ with sync_playwright() as p:
     w = t.inner_text(".sp-watch")
     check("Word 1 of 3" in w and t.inner_text(".sp-say") == "castle" and "(nothing yet)" in w, "teacher: “Word 1 of 3”, castle, big; “(nothing yet)”")
     s.click("#spIn"); s.keyboard.type("cas", delay=40); t.wait_for_timeout(900)
-    check(t.locator(".sp-typed").count() == 1 and t.inner_text(".sp-typed") == "cas" and "(typing…)" in t.inner_text(".sp-draft"), "the student types “cas”: the teacher sees “cas (typing…)” within a second")
+    check(t.locator(".sp-draft .sp-typed").count() == 1 and t.inner_text(".sp-draft .sp-typed") == "cas" and "(typing…)" in t.inner_text(".sp-draft"), "the student types “cas”: the teacher sees “cas (typing…)” within a second")
     ev(s, "() => { window.__msgs = []; }")
     s.keyboard.type("slexyz", delay=50); s.wait_for_timeout(500)
     n = ev(s, "() => window.__msgs.filter(m => m.t === 'st').length")
     check(1 <= n <= 3, "typing 6 letters in 0.3 s: %d messages, not one a keystroke (at most every ~300 ms)" % n)
     for _ in range(6): s.keyboard.press("Backspace")
     s.keyboard.type("sle"); s.wait_for_timeout(100); s.click("[data-a=sp-submit]"); t.wait_for_timeout(900)
-    rows = t.locator(".sp-done .sprow")
-    check(rows.count() == 1 and " ".join(rows.first.inner_text().split()) == "castle cassle ✗", "submit: the teacher's list shows “castle · cassle ✗” (%s)" % (rows.first.inner_text().replace("\n", " ") if rows.count() else ""))
+    rows = t.locator(".sp-all .sprow.ok, .sp-all .sprow.no")
+    check(rows.count() == 1 and " ".join(rows.first.inner_text().split()) == "1 castle cassle ✗", "submit: the teacher's list shows “1 castle · cassle ✗” (%s)" % (rows.first.inner_text().replace("\n", " ") if rows.count() else ""))
     sa = s.inner_text("#app")
     check("✗" not in sa and "✓" not in sa and s.locator(".verdict").count() == 0 and "Not quite" not in sa, "…while the student's page shows no mark (At the end mode)")
     check("Word 2 of 3" in t.inner_text(".sp-watch") and t.inner_text(".sp-say") == "colour / color", "the current word moves on: “Word 2 of 3”, “colour / color” (both spellings)")
-    s.fill("#spIn", "color"); s.click("[data-a=sp-submit]"); t.wait_for_timeout(900)
-    tops = [" ".join(r.split()) for r in t.locator(".sp-done .sprow").all_inner_texts()]
-    check(tops == ["colour color ✓", "castle cassle ✗"], "newest at the top, ✓ for the accepted spelling %s" % tops)
+    s.wait_for_timeout(300); s.fill("#spIn", "color"); s.click("[data-a=sp-submit]"); t.wait_for_timeout(900)
+    tops = [" ".join(r.split()) for r in t.locator(".sp-all .sprow").all_inner_texts()]
+    check(tops == ["1 castle cassle ✗", "2 colour color ✓", "3 library now"], "every word in test order (18 Dec: was newest first), ✓ for the accepted spelling, the last still to come %s" % tops)
     o = overflow(t); check(not o, "the watching screen fits the iPad %s" % o); t.screenshot(path=os.path.join(HERE, "shots", "watch-spelling-ipad.png"))
     # leak: what the teacher's screen sent to the student's page before the review
     sent = ev(t, "() => window.__msgs")
@@ -56,7 +56,7 @@ with sync_playwright() as p:
         L = (m.get("st") or {}).get("log") or []
         return all(x in own for x in L) and "✓" not in json.dumps(m, ensure_ascii=False) and "✗" not in json.dumps(m, ensure_ascii=False)
     check(all(logs_ok(m) for m in sent), "leak check: nothing the teacher's screen sent before the review has a mark the student's page didn't make itself (%d messages)" % len(sent))
-    s.fill("#spIn", "libary"); s.click("[data-a=sp-submit]"); t.wait_for_timeout(900)
+    s.wait_for_timeout(300); s.fill("#spIn", "libary"); s.click("[data-a=sp-submit]"); t.wait_for_timeout(900)
     check(s.locator(".sprow").count() == 3 and t.locator("[data-a=sp-flip]").count() == 3, "the review screen as before on both sides")
     t.click("[data-a=finish-ask]"); t.click("[data-a=discard]"); t.wait_for_timeout(500)
     # ---- Tower Defence: the still map on the teacher's status screen

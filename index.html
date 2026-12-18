@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-nJFTi1naQpHYDguXDjEjxIEd7HHykrM372UsAiyW3R8='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vWW2dUgLqtCgw0HG9WH1f9fY+GKgZEu3SN9+e3cG/d4='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -344,6 +344,18 @@ button.check[aria-pressed=true]{border-color:var(--ok)}
 .sprow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:18px;cursor:pointer}
 .sp-watch .sp-say{color:var(--text);overflow-wrap:anywhere}.sp-draft{margin:0;font-size:22px;min-height:1.4em;overflow-wrap:anywhere}.sp-typed{font:800 clamp(24px,4vw,34px)/1.2 "Baloo 2",sans-serif}
 .sprow.sp-ro{cursor:default}
+.sp-all{max-width:640px;overflow-y:auto;overscroll-behavior:contain;padding:2px;scroll-padding-top:8px}
+.sprow.spg{grid-template-columns:2.2em minmax(0,1fr) minmax(0,1fr) 1.4em;min-height:48px;flex:0 0 auto}
+.sprow.spg .sp-typed{font:inherit;font-weight:800}
+.sp-watch .sp-gohint{margin:-6px 0 -8px;font-size:15px}
+.sprow.spg .n{color:var(--muted);font-weight:700;text-align:right}.sprow.spg .t{overflow-wrap:anywhere}.sprow.spg .w{overflow-wrap:anywhere}
+.sprow.spg.cur{border-color:var(--c-spelling);box-shadow:0 0 0 2px var(--c-spelling) inset;background:color-mix(in srgb,var(--c-spelling) 12%,var(--surface))}
+.sprow.spg.todo .w,.sprow.spg.todo .n{color:var(--muted);font-weight:600}
+.spgo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;justify-content:flex-end;padding:8px 10px;border-radius:12px;background:var(--surface);border:2px dashed var(--c-spelling);flex:0 0 auto}
+.spgo span{flex:1 1 12em;text-align:left;font-weight:700}.spgo small{font-weight:400;color:var(--muted)}.spgo .btn{min-height:44px;min-width:76px}
+.sp-pickl{max-height:min(50vh,420px);margin:10px 0 4px}
+.sp-msg{margin:0;min-height:1.3em;color:var(--no);font-weight:700}
+.spin.shake{animation:shake .45s}
 @media (max-width:520px){.sprow{font-size:16px;padding:8px 10px;gap:6px}.sp-draft{font-size:18px}}
 .sprow .w{font-weight:800}.sprow.ok .m{color:var(--ok);font-weight:800}.sprow.no .m{color:var(--no);font-weight:800}.sprow.no .t{color:var(--no)}
 .cover{padding:22px;border:3px dashed var(--line);border-radius:18px;text-align:center;max-width:520px;width:100%}
@@ -431,7 +443,7 @@ button.cell:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 .hist .when{font-size:15px;color:var(--muted)}
 .hist pre{white-space:pre-wrap;font:inherit;font-size:16px;margin:6px 0 0}
 
-@media (prefers-reduced-motion:reduce){.ball.drop,.cell.on.fresh::after,.balloon.pop,.slots.shake{animation:none}}
+@media (prefers-reduced-motion:reduce){.ball.drop,.cell.on.fresh::after,.balloon.pop,.slots.shake,.spin.shake{animation:none}}
 
 /* print */
 #print{display:none}
@@ -1245,7 +1257,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "2a488fb629";   /* build id, stamped by dev/build.py */
+var APP_B = "cfe21faec6";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -1309,7 +1321,7 @@ function prefersReduced(){ return window.matchMedia && window.matchMedia("(prefe
 
 /* Undo. A restored state keeps the current live revision (+1 when it goes out), so the other screen takes it
    instead of treating it as old. After a judging tap (Good / Not yet …) a 3-second toast offers ↶ for that tap only. */
-function judgeTap(a){ if(a === "sp-flip" || a === "qz-say") return false; if(["ch-mark", "bg-res", "tb-out"].indexOf(a) !== -1) return true; return Object.keys(LIVE_TEACH).some(function(k){ return LIVE_TEACH[k].indexOf(a) !== -1; }); }
+function judgeTap(a){ if(a === "sp-flip" || a === "qz-say" || a.indexOf("sp-go") === 0 || a === "sp-pick") return false; if(["ch-mark", "bg-res", "tb-out"].indexOf(a) !== -1) return true; return Object.keys(LIVE_TEACH).some(function(k){ return LIVE_TEACH[k].indexOf(a) !== -1; }); }
 var UNDO_TOAST = {};
 function undoMove(run){
   var T = run && TYPES[run.type];
@@ -1324,9 +1336,9 @@ function undoToast(run, snap, el){
   dropUndoToast(); var o = document.querySelector(".toast"); if(o) o.remove();
   var what = String((el && el.textContent) || "").replace(/\s+/g, " ").trim().slice(0, 40);
   var t = document.createElement("div"); t.className = "toast undo"; t.setAttribute("role", "status");
-  t.innerHTML = '<span>' + esc(what ? "Marked: " + what : "Marked") + '</span><button data-a="undo-toast" aria-label="Undo" title="Undo">↶</button>';
+  t.innerHTML = '<span>' + esc(el && el.plain ? what : what ? "Marked: " + what : "Marked") + '</span><button data-a="undo-toast" aria-label="Undo" title="Undo">↶</button>';
   document.body.appendChild(t);
-  UNDO_TOAST = { run:run, snap:snap, timer: setTimeout(function(){ if(UNDO_TOAST.snap === snap) dropUndoToast(); }, 3000) };
+  UNDO_TOAST = { run:run, snap:snap, keep: !!(el && el.keep), timer: setTimeout(function(){ if(UNDO_TOAST.snap === snap) dropUndoToast(); }, 3000) };
 }
 function toast(msg){
   var t = document.querySelector(".toast"); if(t) t.remove();
@@ -3084,22 +3096,100 @@ function spCheck(item, typed){
   var hit = item.alts.filter(function(a){ return spNorm(a).toLowerCase() === low; })[0];
   return { ok: !!hit && !!t, caps: !!hit && spNorm(hit) !== t };
 }
+/* One answer per word (18 Dec). A word's place in the test is its position in s.order; it has an answer when s.log has an
+   entry for it. After a submit the test goes to the next word with no answer, looking forward from this one and then
+   round from the start, and ends only when every word has one. The teacher can send the student to any word (spGoto):
+   its answer, if it had one, is cleared (kept in s.redone for the record, never counted or marked). */
+function spPos(s, ii){ return s.order.indexOf(ii); }
+function spAnsAt(s, pos){ var ii = s.order[pos]; for(var k = 0; k < s.log.length; k++) if(s.log[k].ii === ii) return k; return -1; }
+function spNextFrom(s, pos){
+  var n = s.order.length;
+  for(var d = 1; d < n; d++){ var q = (pos + d) % n; if(spAnsAt(s, q) === -1) return q; }
+  return -1;
+}
+function spGoto(s, pos){
+  if(typeof pos !== "number" || pos % 1 || pos < 0 || pos >= s.order.length) return false;
+  if(s.phase !== "type" && s.phase !== "shown") return false;
+  var k = spAnsAt(s, pos);
+  if(k !== -1){ var x = s.log.splice(k, 1)[0]; (s.redone = s.redone || []).push({ i:pos + 1, w:x.w, was:x.typed }); }
+  s.i = pos; s.phase = "type"; s.draft = "";
+  return true;
+}
+/* The end of the test: the review lists the words in the test's order, whatever order they were answered in. */
+function spToReview(s){ s.phase = "review"; s.log.sort(function(a, b){ return spPos(s, a.ii) - spPos(s, b.ii); }); }
 /* The teacher's screen while the student types on their own device (liveMirror): the word to say (and its accepted
-   spellings), what they're typing now, and the words done so far with ✓ / ✗, newest first. Marked here even in "At
-   the end" mode: worked out on this screen from the state it already has; the student's screen shows no marks until
-   the review, and nothing new is sent to it (5 Dec). No input box here: the student is the one typing. */
+   spellings), what they're typing now, and every word of the test, numbered in the order the student gets them: done
+   (what they typed, ✓ / ✗), the current one (highlighted, with the draft) and those still to come (grey). Marked here
+   even in "At the end" mode: worked out on this screen from the state it already has; the student's screen shows no
+   marks until the review (5 Dec). Tap a row → "Go to word N?" → Go: the student's screen gets only the number (18 Dec).
+   No input box here: the student is the one typing. */
+var SP_GO = -1, SP_LIST = { key:"", i:-1, top:0 };
+function spRowsHtml(run, live){
+  var s = run.st, nm = esc(run.student ? String(run.student).split(/\s+/)[0] : "Your student");
+  return s.order.map(function(ii, pos){
+    var it = s.items[ii] || { w:"", alts:[] }, k = spAnsAt(s, pos), x = k === -1 ? null : s.log[k], cur = pos === s.i;
+    var cls = "sprow spg" + (cur ? " cur" : "") + (x ? "" : cur ? "" : " todo"), mark = "", t = "";
+    if(x){ var ok = x.override ? x.ok : spCheck(it, x.typed).ok; cls += ok ? " ok" : " no"; mark = ok ? "✓" : "✗"; t = x.typed ? esc(x.typed) : '<span class="muted">(blank)</span>'; }
+    else if(cur && live){ var d = s.phase === "type" ? String(s.draft || "") : ""; t = d ? '<b class="sp-typed">' + esc(d) + '</b>' : '<span class="muted">now</span>'; }
+    var row = '<button class="' + cls + '" data-a="sp-go" data-n="' + pos + '"' + (SP_GO === pos ? ' aria-expanded="true"' : "") + (cur && !x ? ' aria-current="step"' : "") + '>' +
+      '<span class="n">' + (pos + 1) + '</span><span class="w">' + esc(it.w) + '</span><span class="t">' + t + '</span><span class="m"' + (mark ? ' aria-label="' + (mark === "✓" ? "right" : "wrong") + '"' : "") + '>' + mark + '</span></button>';
+    if(SP_GO === pos) row += '<div class="spgo" role="group" aria-label="Go to word ' + (pos + 1) + '"><span>Go to word ' + (pos + 1) + '?' + (x ? ' <small>Clears “' + esc(x.typed || "blank") + '”.</small>' : "") + '</span>' +
+      '<button class="btn" data-a="sp-go-ok" data-n="' + pos + '">Go</button><button class="btn ghost" data-a="sp-go-no">Cancel</button></div>';
+    return row;
+  }).join("");
+}
 function spWatchView(run){
   var s = run.st, nm = esc(run.student ? String(run.student).split(/\s+/)[0] : "Your student"), it = s.items[s.order[s.i]] || { w:"", alts:[] };
-  var d = s.phase === "type" ? String(s.draft || "") : "";
-  var rows = s.log.map(function(x){ var c = spCheck(s.items[x.ii] || { alts:[x.w] }, x.typed), ok = x.override ? x.ok : c.ok;
-    return '<div class="sprow sp-ro ' + (ok ? "ok" : "no") + '"><span class="w">' + esc(x.w) + '</span><span class="t">' + (x.typed ? esc(x.typed) : '<span class="muted">(blank)</span>') + '</span><span class="m" aria-label="' + (ok ? "right" : "wrong") + '">' + (ok ? "✓" : "✗") + '</span></div>'; }).reverse().join("");
-  var now = s.phase === "shown" ? '<p class="sp-draft">' + nm + ' sees: <b>' + (s.log.length && s.log[s.log.length - 1].ok ? "Right!" : "Not quite") + '</b></p>' :
+  var d = s.phase === "type" ? String(s.draft || "") : "", lastX = s.log.length ? s.log[s.log.length - 1] : null;
+  var now = s.phase === "shown" ? '<p class="sp-draft">' + nm + ' sees: <b>' + (lastX && lastX.ok ? "Right!" : "Not quite") + '</b></p>' :
     '<p class="sp-draft" aria-live="polite">' + (d ? '<b class="sp-typed">' + esc(d) + '</b> <span class="muted">(typing…)</span>' : '<span class="muted">(nothing yet)</span>') + '</p>';
-  return '<section class="center sp-watch"><div class="progress">Word ' + (s.i + 1) + ' of ' + s.order.length + (s.feedback === "each" ? "" : " · a real test: " + nm + "’s screen shows no marks until the end") + '</div>' +
+  return '<section class="center sp-watch"><div class="progress">Word ' + (s.i + 1) + ' of ' + s.order.length + ' · ' + s.log.length + ' done' + (s.feedback === "each" ? "" : " · a real test: " + nm + "’s screen shows no marks until the end") + '</div>' +
     '<div class="spword sp-say">' + esc(it.alts.length > 1 ? it.alts.join(" / ") : it.w) + '</div>' + now +
-    (rows ? '<div class="splist sp-done" aria-label="Words done, newest first">' + rows + '</div>' : '<p class="muted" style="margin:0">' + nm + ' is typing on their own screen. Their words appear here as they go.</p>') + '</section>';
+    '<p class="hint sp-gohint">Tap a word to send ' + nm + ' back (or on) to it.</p>' +
+    '<div class="splist sp-all" id="spAll" aria-label="Every word in the test">' + spRowsHtml(run, "mirror") + '</div></section>';
 }
-var SP_DRAFT = 0;
+/* After drawing the list: the current word near the top when it changes; otherwise the list stays where the teacher
+   scrolled it (a draft arrives every 300 ms). The list scrolls on its own, in the room left on the screen. */
+function spListAfter(run){
+  var L = $("spAll"); if(!L) return;
+  var r = L.getBoundingClientRect(), room = Math.floor(window.innerHeight - r.top - 56);
+  L.style.maxHeight = Math.max(window.innerWidth < 600 ? 260 : 200, room) + "px";
+  var key = run.gameId + "|" + (run.liveGen || ""), cur = L.querySelector(".cur"), ex = L.querySelector(".spgo");
+  /* the current word near the top, with the word before it (usually the slip) just above it */
+  if(SP_LIST.key !== key || SP_LIST.i !== run.st.i){ SP_LIST.key = key; SP_LIST.i = run.st.i; if(cur){ var pv = cur.previousElementSibling, up = pv ? pv.getBoundingClientRect().height + 14 : 8; L.scrollTop = Math.max(0, L.scrollTop + cur.getBoundingClientRect().top - L.getBoundingClientRect().top - up); } }
+  else L.scrollTop = SP_LIST.top;
+  /* "Go to word N?" open: it and its word in view (the word first, if both don't fit) */
+  if(ex){ var er = ex.getBoundingClientRect(), lr = L.getBoundingClientRect(), rr = ex.previousElementSibling.getBoundingClientRect(); if(er.bottom > lr.bottom) L.scrollTop += Math.min(er.bottom - lr.bottom + 6, rr.top - lr.top - 4); else if(rr.top < lr.top) L.scrollTop -= lr.top - rr.top + 4; }
+  SP_LIST.top = L.scrollTop;
+  L.addEventListener("scroll", function(){ SP_LIST.top = L.scrollTop; }, { passive:true });
+}
+/* The go-to tap on the teacher's screen. Watching (the student's screen connected): only the number goes to the
+   student's page ({ t:"goto", i }); the student's screen moves and sends its state back as usual. Undo puts back
+   this screen's state from before the jump, which the student's screen then takes. On one screen: a move like any. */
+function spGoTap(run, a, el){
+  var s = run.st, pos = el ? +el.getAttribute("data-n") : -1;
+  if(a === "sp-go"){ if(s.phase !== "type" && s.phase !== "shown") return false; SP_GO = SP_GO === pos ? -1 : pos; render(); return false; }
+  if(a === "sp-go-no"){ SP_GO = -1; render(); return false; }
+  SP_GO = -1;
+  if(!liveMirror(run)){ UI.spPick = false; UI.settingsOpen = false; return spGoto(s, pos) ? "jump" : false; }
+  if(pos < 0 || pos >= s.order.length || pos % 1 || (s.phase !== "type" && s.phase !== "shown")){ render(); return false; }
+  var snap = JSON.stringify(s);
+  liveSend({ t:"goto", g:run.gameId, gen:run.liveGen, i:pos });
+  UNDO.push(snap); if(UNDO.length > 40) UNDO.shift();
+  render(); undoToast(run, snap, { textContent:"Sent to word " + (pos + 1), plain:true, keep:true });
+  return false;
+}
+/* The student's page: a go-to from the teacher's screen. The message carries the word's number and nothing else. */
+function spGotoIn(run, m){
+  var s = run.st; if(m.i >= s.order.length) return;
+  var snap = JSON.stringify(s);
+  if(!spGoto(s, m.i)) return;
+  SP_SUB = 0; UNDO.push(snap); if(UNDO.length > 40) UNDO.shift();
+  saveRun(); if(UI.view === "play") render();
+}
+var SP_DRAFT = 0, SP_SUB = 0;   /* SP_SUB: when the last answer went in (a second Enter within 1 s is a slip) */
+/* An empty box never submits: the box shakes and says so. */
+function spBlank(){ var i = $("spIn"), h = $("spMsg"); if(h) h.textContent = "Type the word first."; if(i){ i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake"); try{ i.focus({ preventScroll:true }); }catch(e){} } }
 /* The score above the word: practice only. A real test shows just "Word 7 of 8" (8 Dec: a big "7/8 written", one behind
    that line, read as a score and confused the students). */
 function spBoard(s){
@@ -3138,7 +3228,7 @@ TYPES.spelling = {
         '<button class="btn big-btn" data-a="finish">Finish</button></section>';
     }
     if(liveMirror(run)) return spWatchView(run);
-    var last = s.i >= s.order.length - 1, x = s.log[s.log.length - 1];
+    var last = spNextFrom(s, s.i) === -1, x = s.log[s.log.length - 1];
     var prog = '<div class="progress">Word ' + (s.i + 1) + ' of ' + s.order.length + '</div>';
     if(s.phase === "shown"){
       return '<section class="center">' + spBoard(s) + prog + '<div class="verdict ' + (x.ok ? "ok" : "no") + '">' + (x.ok ? "Right!" : "Not quite") + '</div>' +
@@ -3147,32 +3237,45 @@ TYPES.spelling = {
     }
     return '<section class="center">' + spBoard(s) + prog + '<p class="notice">Listen, then type the word.</p>' +
       '<input type="text" id="spIn" class="spin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the word" value="' + esc(s.draft || "") + '">' +
+      '<p class="sp-msg" id="spMsg" role="status"></p>' +
       '<button class="btn big-btn" data-a="sp-submit">' + (s.feedback === "each" ? "Check" : (last ? "Done" : "Next word")) + '</button>' +
       (SMODE ? "" : '<p class="hint" style="text-align:center">Online: type what ' + esc(who) + ' wrote or spelled out.</p>') + '</section>';
   },
+  mirrorAfter: function(run){ spListAfter(run); },
   after: function(run){
+    var pl = $("spPickL"), pc = pl && pl.querySelector(".cur"); if(pc && !pl.getAttribute("data-s")){ pl.setAttribute("data-s", "1"); pl.scrollTop = Math.max(0, pc.offsetTop - pl.offsetTop - 8); }
     var inp = $("spIn"); if(!inp) return;
+    if(UI.settingsOpen) return;
     try{ inp.focus({ preventScroll:true }); }catch(e){ inp.focus(); }
     /* the student's own screen: what they're typing goes to the teacher's screen, at most every 300 ms */
-    inp.addEventListener("input", function(){ run.st.draft = inp.value.slice(0, 80); if(SMODE && !SP_DRAFT) SP_DRAFT = setTimeout(function(){ SP_DRAFT = 0; if(UI.run === run && run.st.phase === "type") liveOut(); }, 300); });
+    inp.addEventListener("input", function(){ var mg = $("spMsg"); if(mg && mg.textContent) mg.textContent = ""; run.st.draft = inp.value.slice(0, 80); if(SMODE && !SP_DRAFT) SP_DRAFT = setTimeout(function(){ SP_DRAFT = 0; if(UI.run === run && run.st.phase === "type") liveOut(); }, 300); });
     inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); var b = document.querySelector('[data-a="sp-submit"]'); if(b) b.click(); } });
   },
   act: function(run, a, el){
     var s = run.st;
     if(a === "sp-submit"){
       if(s.phase !== "type") return false;
+      /* A double Enter (18 Dec): the second, within 1 s, is ignored; a blank box never submits. */
+      if(Date.now() - SP_SUB < 1000) return false;
       var inp = $("spIn"), typed = spNorm(inp ? inp.value : s.draft), it = s.items[s.order[s.i]], c = spCheck(it, typed);
+      if(!typed){ spBlank(); return false; }
+      SP_SUB = Date.now();
+      var had = spAnsAt(s, s.i); if(had !== -1) s.log.splice(had, 1);   /* one answer per word */
       s.log.push({ ii:s.order[s.i], w:it.w, typed:typed, ok:c.ok, caps:c.caps, override:false }); s.draft = "";
-      if(s.feedback === "each") s.phase = "shown";
-      else if(s.i >= s.order.length - 1) s.phase = "review";
-      else s.i++;
+      if(s.feedback === "each"){ s.phase = "shown"; return true; }
+      var nx = spNextFrom(s, s.i);
+      if(nx === -1) spToReview(s); else s.i = nx;
       return true;
     }
     if(a === "sp-next"){
       if(s.phase !== "shown") return false;
-      if(s.i >= s.order.length - 1){ s.phase = "review"; return true; }
-      s.i++; s.phase = "type"; return true;
+      if(Date.now() - SP_SUB < 1000) return false;   /* practice: a double Enter mustn't skip past the mark */
+      var nx2 = spNextFrom(s, s.i);
+      if(nx2 === -1){ spToReview(s); return true; }
+      s.i = nx2; s.phase = "type"; return true;
     }
+    if(a === "sp-go" || a === "sp-go-ok" || a === "sp-go-no"){ if(SMODE) return false; var gr = spGoTap(run, a, el); return gr === "jump"; }
+    if(a === "sp-pick"){ if(SMODE || (s.phase !== "type" && s.phase !== "shown")) return false; UI.spPick = !UI.spPick; SP_GO = -1; render(); return false; }
     if(a === "sp-flip"){
       var x = s.log[+el.getAttribute("data-n")]; if(!x || (s.phase !== "review" && s.phase !== "end")) return false;
       x.ok = !x.ok; x.override = !x.override; return true;
@@ -6333,7 +6436,7 @@ function flContinue(p, type){
   var pp = clone(p), gid = "cont-" + x.id, g = (pp.games || []).filter(function(y){ return y.id === gid; })[0];
   if(!g){ g = { id:gid, type:type, title:(x.game && x.game.title) || x.title || t.label, block:(x.game && x.game.block) || "", options:clone((x.game && x.game.options) || {}), app:true, ed:nowIso() }; pp.games = (pp.games || []).concat([g]); touchPack(pp); PACKS = PACKS.map(function(y){ return y.id === pp.id ? pp : y; }); }
   if(UI.run && rkey(UI.run) !== pp.id + "|" + gid) parkRun(); if(UI.parked) delete UI.parked[pp.id + "|" + gid];
-  UNDO = []; UI.settingsOpen = false; UI.finishAsk = false; UI.flAsk = false; BS_PEEK = false; TY_VIEW = ""; TY_EDIT = false; TY_PLED = false; TD_SEL = -1; TD_SHUF = 0;
+  UNDO = []; UI.settingsOpen = false; UI.spPick = false; SP_GO = -1; SP_SUB = 0; UI.finishAsk = false; UI.flAsk = false; BS_PEEK = false; TY_VIEW = ""; TY_EDIT = false; TY_PLED = false; TD_SEL = -1; TD_SHUF = 0;
   var st = clone(x.st), base = { picks:(st.log || []).length, log:(st.log || []).length };
   st.base = base; if("reveal" in st) st.reveal = null; if(t.onContinue) t.onContinue(st);
   UI.clsPlay = false; liveTakeOver();
@@ -6643,7 +6746,36 @@ function missedWords(p){
   });
   return out;
 }
-function bankWords(p, scope){ if(scope === "missed") return missedWords(p); if(scope === "stuck") return stuckWords(p); return bankWords0(p, scope); }
+/* "Spelling test" as a word source (18 Dec): each Spelling Test in the lesson (from the plan or made in the app), its words
+   in the test's order; and, once it has been played, the words marked ✗ in its latest result (after any changed marks).
+   Scopes "sp:<game id>" and "spm:<game id>". A word keeps its accepted spellings (alt: "colour / color") for the games that
+   take them (Spelling Test, Type the Answer); Hangman and Anagrams play the first. The clue comes from this lesson's word
+   bank when the same word is there; otherwise none (Sam can type one in the editor). Never one made from the word. */
+function spTests(p){ return (p && p.games || []).filter(function(g){ return g.type === "spelling" && g.id && parseSpelling(g.block).length; }); }
+function spTestMissed(p, g){
+  var r = RESULTS.filter(function(x){ return x.packId === p.id && x.gameId === g.id; }).sort(function(a, b){ return String(b.at).localeCompare(String(a.at)); })[0];
+  if(!r) return null;
+  var miss = {}; (r.items || []).forEach(function(x){ if(x && x.ok === false && x.item) miss[String(x.item).toLowerCase()] = 1; });
+  return miss;
+}
+function spScopeWords(p, scope){
+  var m = /^(spm?):(.+)$/.exec(scope || ""); if(!m || !p) return [];
+  var g = spTests(p).filter(function(x){ return x.id === m[2]; })[0]; if(!g) return [];
+  var bank = {}; parseBank(p.bank).forEach(function(b){ bank[b.w.toLowerCase()] = b; });
+  var miss = m[1] === "spm" ? spTestMissed(p, g) : null; if(m[1] === "spm" && !miss) return [];
+  return parseSpelling(g.block).filter(function(it){ return !miss || miss[it.w.toLowerCase()]; }).map(function(it){
+    var b = null; it.alts.forEach(function(a){ if(!b) b = bank[a.toLowerCase()] || null; });
+    var c = b ? b.c || "" : ""; if(c && clueLeaks(it.w, c)) c = "";
+    return { w:it.w, alt: it.alts.length > 1 ? it.alts.join(" / ") : "", c:c, ex: b && b.w.toLowerCase() === it.w.toLowerCase() ? b.ex || "" : "" };
+  });
+}
+function spScopeLabel(p, scope, n){
+  var m = /^(spm?):(.+)$/.exec(scope || ""), ts = spTests(p), g = m && ts.filter(function(x){ return x.id === m[2]; })[0]; if(!g) return "";
+  var nm = ts.length > 1 ? (g.title || "Spelling test") : "Spelling test";
+  return nm + (m[1] === "spm" ? ": missed" : "") + (n == null ? "" : " (" + n + ")");
+}
+var SP_PRESEL = ["hangman", "anagrams", "typeit"];   /* the Spelling tile's modes that open on the test's words */
+function bankWords(p, scope){ if(/^spm?:/.test(scope || "")) return spScopeWords(p, scope); if(scope === "missed") return missedWords(p); if(scope === "stuck") return stuckWords(p); return bankWords0(p, scope); }
 /* "Keeps coming up" (student folder → Progress) as a Quick game source: words only (quiz answers included),
    clue from the word bank where there is one, otherwise the clue or question it was missed on, unless that gives it away. */
 function stuckWords0(d){ return d.stuck.filter(function(o){ return o.word || o.q; }); }
@@ -6662,9 +6794,9 @@ function qClueEq(ws){ return ws.map(function(b){ return bankPrompt(b) + " = " + 
 var QUICK = [
   { k:"hangman", t:"hangman", label:"Hangman", min:3, block:qWordClue },
   { k:"anagrams", t:"anagrams", label:"Anagrams", min:3, block:qWordClue },
-  { k:"spelling", t:"spelling", label:"Spelling Test", min:3, block:qWordClue },
+  { k:"spelling", t:"spelling", label:"Spelling Test", min:3, block:function(ws){ return ws.map(function(b){ return b.alt || b.w; }).join("\n"); } },
   { k:"cards", t:"cards", label:"Flash Cards", min:3, clue:true, block:qClueEq },
-  { k:"typeit", t:"typeit", label:"Type the Answer", min:3, clue:true, block:qClueEq },
+  { k:"typeit", t:"typeit", label:"Type the Answer", min:3, clue:true, block:function(ws){ return ws.map(function(b){ return bankPrompt(b) + " = " + (b.alt || b.w); }).join("\n"); } },
   { k:"match", t:"match", label:"Match Up", min:3, clue:true, block:function(ws){ return ws.map(function(b){ return b.w + " = " + bankPrompt(b); }).join("\n"); }, opts:function(){ return { mode:"match" }; } },
   { k:"pairs", t:"match", label:"Memory Pairs", min:3, clue:true, block:function(ws){ return ws.map(function(b){ return b.w + " = " + bankPrompt(b); }).join("\n"); }, opts:function(){ return { mode:"pairs" }; } },
   { k:"build", t:"build", label:"Sentence Builder", min:3, filter:function(b){ return b.ex && b.ex.split(/\s+/).length >= 3; }, need:"example sentences", block:function(ws){ return ws.map(function(b){ return b.ex; }).join("\n"); } },
@@ -6674,7 +6806,7 @@ var QUICK = [
   { k:"typhoon", t:"typhoon", label:"Typhoon", min:0, free:true, block:function(){ return ""; } },   /* no words: deals your default preset */
   { k:"td", t:"td", label:"Tower Defence", min:0, free:true, block:function(){ return ""; } }   /* no words: a break game */
 ];
-function qScopeName(qs){ return qs === "recent" ? "recent words" : qs === "missed" ? "missed words" : qs === "stuck" ? "words that keep coming up" : "today’s words"; }
+function qScopeName(qs){ return /^spm:/.test(qs || "") ? "spelling test misses" : /^sp:/.test(qs || "") ? "spelling test words" : qs === "recent" ? "recent words" : qs === "missed" ? "missed words" : qs === "stuck" ? "words that keep coming up" : "today’s words"; }
 
 /* ---------- tiles with modes, and the one "Add a game" picker (27 Nov) ----------
    Spelling and Matching are tiles over existing game kinds: a saved game keeps its own type (hangman, anagrams, typeit,
@@ -6724,15 +6856,23 @@ function rememberMode(p, gk, mk){
   STUDENTS[id] = o; STORE.saveStudent(o).catch(saveErr);
 }
 /* Words from: the existing sources, and the line listing the words. */
-function pickScope(p){
-  var mine = parseBank(p.bank), rp = bankPacks(p, "recent"), mw = missedWords(p), sw = stuckWords(p);
+function pickScope(p, mk){
+  var mine = parseBank(p.bank), rp = bankPacks(p, "recent"), mw = missedWords(p), sw = stuckWords(p), ts = spTests(p), chose = !!(UI.pick && UI.pick.ss);
+  if(chose && /^spm?:/.test(UI.qScope || "") && spScopeWords(p, UI.qScope).length) return UI.qScope;
+  /* pre-selected only when the game can start with it: Type the answer needs clues, which test words often lack */
+  if(!chose && ts.length && SP_PRESEL.indexOf(mk) !== -1){ var q0 = quickFor(mk), w0 = spScopeWords(p, "sp:" + ts[0].id), n0 = q0 && q0.clue ? w0.filter(function(b){ return bankPrompt(b); }).length : w0.length; if(!q0 || n0 >= q0.min) return "sp:" + ts[0].id; }
   return UI.qScope === "recent" && rp.length > 1 ? "recent" : UI.qScope === "missed" && mw.length ? "missed" : UI.qScope === "stuck" && sw.length ? "stuck" : mine.length ? "today" : mw.length ? "missed" : "today";
 }
-function pickWordsHtml(p, typeOwn){
-  var mine = parseBank(p.bank), rp = bankPacks(p, "recent"), mw = missedWords(p), sw = stuckWords(p), scope = pickScope(p), ws = bankWords(p, scope);
-  var btns = (mine.length ? '<button class="btn sm' + (scope === "today" ? "" : " ghost") + '" data-a="qscope" data-v="today">Today’s words (' + mine.length + ')</button>' : "") + (rp.length > 1 ? '<button class="btn sm' + (scope === "recent" ? "" : " ghost") + '" data-a="qscope" data-v="recent">Last ' + rp.length + ' lessons (' + bankWords(p, "recent").length + ')</button>' : "") + (mw.length ? '<button class="btn sm' + (scope === "missed" ? "" : " ghost") + '" data-a="qscope" data-v="missed" title="Words missed in the last ' + missedPacks(p).length + ' lessons">Missed lately (' + mw.length + ')</button>' : "") + (sw.length ? '<button class="btn sm' + (scope === "stuck" ? "" : " ghost") + '" data-a="qscope" data-v="stuck" title="From the student folder: missed in more than one lesson or game, and still missed last time">Keeps coming up (' + sw.length + ')</button>' : "") + (typeOwn || "");
+function pickWordsHtml(p, typeOwn, mk){
+  var mine = parseBank(p.bank), rp = bankPacks(p, "recent"), mw = missedWords(p), sw = stuckWords(p), scope = pickScope(p, mk), ws = bankWords(p, scope);
+  var spb = spTests(p).map(function(g){
+    var a = "sp:" + g.id, b = "spm:" + g.id, na = spScopeWords(p, a).length, nb = spScopeWords(p, b).length;
+    return '<button class="btn sm' + (scope === a ? "" : " ghost") + '" data-a="qscope" data-v="' + esc(a) + '">' + esc(spScopeLabel(p, a, na)) + '</button>' +
+      (nb ? '<button class="btn sm' + (scope === b ? "" : " ghost") + '" data-a="qscope" data-v="' + esc(b) + '" title="Marked ✗ in its latest result, after any changed marks">' + esc(spScopeLabel(p, b, nb)) + '</button>' : "");
+  }).join("");
+  var btns = spb + (mine.length ? '<button class="btn sm' + (scope === "today" ? "" : " ghost") + '" data-a="qscope" data-v="today">Today’s words (' + mine.length + ')</button>' : "") + (rp.length > 1 ? '<button class="btn sm' + (scope === "recent" ? "" : " ghost") + '" data-a="qscope" data-v="recent">Last ' + rp.length + ' lessons (' + bankWords(p, "recent").length + ')</button>' : "") + (mw.length ? '<button class="btn sm' + (scope === "missed" ? "" : " ghost") + '" data-a="qscope" data-v="missed" title="Words missed in the last ' + missedPacks(p).length + ' lessons">Missed lately (' + mw.length + ')</button>' : "") + (sw.length ? '<button class="btn sm' + (scope === "stuck" ? "" : " ghost") + '" data-a="qscope" data-v="stuck" title="From the student folder: missed in more than one lesson or game, and still missed last time">Keeps coming up (' + sw.length + ')</button>' : "") + (typeOwn || "");
   return '<div class="pk-words"><div class="row" style="align-items:center"><span class="muted" style="font-size:15px">Words from:</span>' + btns + '</div>' +
-    (ws.length ? '<p class="muted pk-line">' + (scope === "stuck" ? "Keeps coming up" : scope === "missed" ? "Warm-up" : scope === "recent" ? "This lesson and the " + (rp.length - 1 === 1 ? "one" : rp.length - 1) + " before" : "Today") + ' · ' + ws.length + ' words: ' + esc(trunc(ws.map(function(b){ return b.w; }).join(", "), 140)) + '</p>' : '<p class="muted pk-line">No word bank yet. The planner saves each lesson’s key words; you can add them below.</p>') + '</div>';
+    (ws.length ? '<p class="muted pk-line">' + (/^spm?:/.test(scope) ? esc(spScopeLabel(p, scope)) : scope === "stuck" ? "Keeps coming up" : scope === "missed" ? "Warm-up" : scope === "recent" ? "This lesson and the " + (rp.length - 1 === 1 ? "one" : rp.length - 1) + " before" : "Today") + ' · ' + ws.length + (ws.length === 1 ? ' word: ' : ' words: ') + esc(trunc(ws.map(function(b){ return b.alt || b.w; }).join(", "), 140)) + '</p>' : '<p class="muted pk-line">No word bank yet. The planner saves each lesson’s key words; you can add them below.</p>') + '</div>';
 }
 function pickBankHtml(p){
   var mine = parseBank(p.bank);
@@ -6741,7 +6881,7 @@ function pickBankHtml(p){
 /* How many words a quick recipe has to work with, and why it can't start ("" = it can). */
 function quickNeed(p, q){
   if(!q || q.free) return "";
-  var ws = bankWords(p, pickScope(p)), n = q.filter ? ws.filter(q.filter).length : q.clue ? ws.filter(function(b){ return bankPrompt(b); }).length : ws.length;
+  var ws = bankWords(p, pickScope(p, q.k)), n = q.filter ? ws.filter(q.filter).length : q.clue ? ws.filter(function(b){ return bankPrompt(b); }).length : ws.length;
   return n >= q.min ? "" : "Needs " + q.min + (q.need ? " " + q.need : " words" + (q.clue ? " with clues" : "")) + " (" + n + " now).";
 }
 function pickHtml(p){
@@ -6753,7 +6893,7 @@ function pickHtml(p){
     body = '<div class="pk-head"><button class="btn ghost sm ic" data-a="pick-back" aria-label="Back to the games" title="Back">‹</button>' + tileBall(pk.tile) + '<h3>' + esc(tileName(pk.tile)) + '</h3><button class="btn ghost sm ic pk-x" data-a="pick-close" aria-label="Close">✕</button></div>' +
       (G ? '<div class="pk-opt"><span class="legend">Mode</span><div class="row" role="radiogroup" aria-label="Mode">' + G.modes.map(function(x){ return '<button class="btn' + (x.k === mk ? "" : " ghost") + '" role="radio" aria-checked="' + (x.k === mk) + '" data-a="pick-mode" data-m="' + x.k + '">' + esc(x.label) + '</button>'; }).join("") + '</div></div>' : "") +
       (m && m.hard ? '<div class="pk-opt"><span class="legend">Difficulty</span><div class="row" role="radiogroup" aria-label="Difficulty"><button class="btn' + (pk.hard ? " ghost" : "") + '" role="radio" aria-checked="' + !pk.hard + '" data-a="pick-hard" data-v="0">Normal</button><button class="btn' + (pk.hard ? "" : " ghost") + '" role="radio" aria-checked="' + !!pk.hard + '" data-a="pick-hard" data-v="1" title="No free clues, fewer lives or tries">Hard mode</button></div></div>' : "") +
-      (q && q.free ? "" : '<div class="pk-opt"><span class="legend">Words</span>' + pickWordsHtml(p, '<button class="btn ghost sm" data-a="pick-own" data-t="' + ty + '"' + (m && m.opts ? ' data-m="' + m.k + '"' : "") + '>Type your own</button>') + '</div>') +
+      (q && q.free ? "" : '<div class="pk-opt"><span class="legend">Words</span>' + pickWordsHtml(p, '<button class="btn ghost sm" data-a="pick-own" data-t="' + ty + '"' + (m && m.opts ? ' data-m="' + m.k + '"' : "") + '>Type your own</button>', mk) + '</div>') +
       '<div class="row pk-go"><button class="btn big-btn" data-a="pick-go" data-m="' + mk + '"' + (need ? " disabled" : "") + '>▶ Start</button>' + (need ? '<span class="muted">' + esc(need) + '</span>' : "") +
       (q && q.free ? '<button class="btn ghost" data-a="pick-own" data-t="' + ty + '">Set it up first</button>' : "") + '</div>' + (q && q.free ? '<p class="muted pk-line">' + esc(ty === "typhoon" ? "Start deals your usual boxes (your first preset)." : ty === "td" ? "Start goes to the map and difficulty choice." : "") + '</p>' : pickBankHtml(p));
   } else {
@@ -6777,7 +6917,7 @@ function quickStart(qp, q, extra){
     var fpp = clone(qp); fpp.games = (fpp.games || []).concat([fg]); touchPack(fpp); PACKS = PACKS.map(function(x){ return x.id === fpp.id ? fpp : x; });
     UI.rsRet = UI.view === "sheet" ? fpp.id : null; UI.plRet = null; UI.clsPlay = true; UI.pick = null; startRun(fpp, Object.assign({}, fg, { _replay:false })); return true;
   }
-  var qs = UI.qScope === "recent" ? "recent" : UI.qScope === "missed" ? "missed" : UI.qScope === "stuck" && stuckWords(qp).length ? "stuck" : "today", qw = bankWords(qp, qs);
+  var qs = UI.pick ? pickScope(qp, q.k) : UI.qScope === "recent" ? "recent" : UI.qScope === "missed" ? "missed" : UI.qScope === "stuck" && stuckWords(qp).length ? "stuck" : "today", qw = bankWords(qp, qs);
   if(qs === "today" && !parseBank(qp.bank).length && missedWords(qp).length){ qs = "missed"; qw = bankWords(qp, qs); }
   if(q.filter) qw = qw.filter(q.filter); else if(q.clue) qw = qw.filter(function(b){ return bankPrompt(b); });
   if(qw.length < q.min){ toast(q.label + " needs at least " + q.min + (q.need ? " " + q.need : " words" + (q.clue ? " with clues" : "")) + "."); return false; }
@@ -6820,14 +6960,15 @@ function pickHandle(a, el){
   var p = getPack(UI.packId); if(!p) return false;
   if(a === "gpick"){ UI.pick = { step:"list" }; render(); return true; }
   if(a === "pick-close"){ UI.pick = null; render(); return true; }
-  if(a === "pick-back"){ UI.pick = { step:"list" }; render(); return true; }
+  if(a === "pick-back"){ UI.pick = { step:"list", ss: !!(UI.pick && UI.pick.ss) }; render(); return true; }
   if(a === "pick-arr"){ UI.pick = { step:"list", arr: !(UI.pick && UI.pick.arr) }; render(); return true; }
   if(a === "pick-tile"){
     var k = el.getAttribute("data-k");
     if(UI.pick && UI.pick.arr){ var mo = pickMore().slice(), i = mo.indexOf(k); if(i === -1) mo.push(k); else mo.splice(i, 1); tsetSave({ pickMore:mo }); render(); return true; }
-    if(GROUPS[k]){ UI.pick = { step:"opts", tile:k, mode:lastMode(p, k), hard:false }; render(); return true; }
+    var ss = !!(UI.pick && UI.pick.ss);
+    if(GROUPS[k]){ UI.pick = { step:"opts", tile:k, mode:lastMode(p, k), hard:false, ss:ss }; render(); return true; }
     var q = quickFor(k);
-    if(q){ UI.pick = { step:"opts", tile:k, hard:false }; render(); return true; }
+    if(q){ UI.pick = { step:"opts", tile:k, hard:false, ss:ss }; render(); return true; }
     UI.pick = null; handle("addgame", { getAttribute:function(){ return k; } }); return true;
   }
   if(a === "pick-mode"){ if(UI.pick){ UI.pick.mode = el.getAttribute("data-m"); var mm = modeByKey(UI.pick.tile, UI.pick.mode); if(!mm || !mm.hard) UI.pick.hard = false; } render(); return true; }
@@ -6987,6 +7128,9 @@ function viewPlay(){
   if(paused) return;
   if(UI.settingsOpen) $("app").insertAdjacentHTML("beforeend", '<div class="overlay" role="dialog" aria-modal="true" aria-label="Settings"><div class="pop setpop"><h3 style="margin-bottom:14px">Settings</h3>' +
     (SMODE ? "" : (function(){ var cu = t.canUndo ? t.canUndo(run) : UNDO.length; return '<button class="setopt" data-a="undo"' + (cu ? "" : " disabled") + '><b>↶ Undo last move</b><small>' + (cu ? (t.undo ? "Takes back the last build, upgrade or sale." : "Takes back the last answer or move, and its score.") : "Nothing to undo yet.") + '</small></button>'; })()) +
+    (SMODE || run.type !== "spelling" || liveMirror(run) || (run.st.phase !== "type" && run.st.phase !== "shown") ? "" :
+      '<button class="setopt" data-a="sp-pick" aria-expanded="' + !!UI.spPick + '"><b>↪ Go to word</b><small>Back to a word answered by mistake, or on past one they’re stuck on. Every word gets an answer before the end.</small></button>' +
+      (UI.spPick ? '<div class="splist sp-all sp-pickl" id="spPickL">' + spRowsHtml(run, "solo") + '</div>' : "")) +
     (SMODE ? "" : (function(){ var pk = getPack(run.packId) || {}, cur = pk.look || "", usual = lookById(studentLook(pk.student) || "bright").name; return '<span class="legend" style="margin-top:16px">Look — this lesson</span>' + [["", "Usual (" + usual + ")"]].concat(LOOKS.map(function(l){ return [l.id, l.name]; })).map(function(x){ return '<button class="setopt" data-a="set-look" data-v="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '"><b>' + esc(x[1]) + '</b></button>'; }).join("") + '<div class="hint">Colours and lives only — scores aren’t affected. Applies to every game in this lesson.</div>'; })()) +
     (function(){ var sh = t.settings ? t.settings(run) : ""; return sh ? '<h3 style="margin:18px 0 14px">' + esc(t.settingsTitle || "Display") + '</h3>' + sh : ""; })() +
     '<div class="row" style="margin-top:18px"><button class="btn" data-a="settings">Done</button></div></div></div>');
@@ -7123,7 +7267,7 @@ var LIVE_TURNS = ["snakes", "hilo", "bingo", "taboo", "typhoon", "battleships"];
 var LIVE_TYPES = ["bingo", "hangman", "anagrams", "cards", "typeit", "build", "spot", "match", "odd", "phon", "whack", "cross", "snakes", "hilo", "wheel", "slot", "dice", "quiz", "taboo", "auction", "spelling", "typhoon", "battleships", "td"];
 /* Solo games: the student plays and the teacher's screen watches. These taps are the teacher's own judging,
    so they stay on the teacher's screen (audit, Nov 2026). Everything else in a solo game is the student's. */
-var LIVE_TEACH = { cards:["fc-ok", "fc-no"], wheel:["wh-mark"], slot:["sl-mark"], quiz:["qz-said", "qz-say"], auction:["au-mark", "au-explain"], spelling:["sp-flip"],
+var LIVE_TEACH = { cards:["fc-ok", "fc-no"], wheel:["wh-mark"], slot:["sl-mark"], quiz:["qz-said", "qz-say"], auction:["au-mark", "au-explain"], spelling:["sp-flip", "sp-go", "sp-go-ok", "sp-go-no", "sp-pick"],
   typeit:["ty-accept"], match:["mp-good", "mp-not"], spot:["se-said", "se-accept"], odd:["od-why"], dice:["sd-mark"] };
 /* Taps that aren't moves in the game: always allowed on both screens. */
 var LIVE_FREE = ["lesson", "pause", "resume-run", "settings", "set-look", "undo", "undo-toast", "finish-ask", "finish-cancel", "finish", "discard", "live-override", "resume", "s-start", "fl-later", "fl-replace", "fl-cancel"];   /* fl-*: Finish later, teacher only (handle) */
@@ -7273,7 +7417,7 @@ function liveDrawable(run, st){
 }
 function liveApply(run, m){
   if(run.type === "td") run.sim = null;
-  run.st = clone(m.st); run.st._rev = m.rev; run.liveGen = m.gen; run.liveT0 = m.t0; if(UNDO_TOAST.snap) dropUndoToast();
+  run.st = clone(m.st); run.st._rev = m.rev; run.liveGen = m.gen; run.liveT0 = m.t0; if(UNDO_TOAST.snap && !UNDO_TOAST.keep) dropUndoToast();
   LIVE.sent = JSON.stringify(liveStrip(run.st));
   saveUI(); if(UI.view === "play") render();
 }
@@ -7341,8 +7485,17 @@ function liveRef(m){
   try{ t.view({ type:gg.g.type, packId:gg.p.id, gameId:gg.g.id, title:"", student:"", startedAt:nowIso(), st:ref, liveOverride:true }); }catch(e){}
   return ref;
 }
+/* The go-to (Spelling Test, 18 Dec): from the teacher's screen only, a word's number and nothing else. Any other field,
+   a number that isn't a whole number in range, or one sent from a student's page: dropped. */
+var GOTO_KEYS = ["t", "g", "gen", "i", "from", "r", "b"];
+function liveGotoOk(m){
+  if(m.r !== "t" || !idOk(m.g) || !idOk(m.gen)) return false;
+  if(typeof m.i !== "number" || !isFinite(m.i) || m.i % 1 !== 0 || m.i < 0 || m.i >= 500) return false;
+  return Object.keys(m).every(function(k){ return GOTO_KEYS.indexOf(k) !== -1; });
+}
 function liveMsgOk(m){
-  if(["hello", "st", "fin", "stop", "ack"].indexOf(m.t) === -1) return false;
+  if(["hello", "st", "fin", "stop", "ack", "goto"].indexOf(m.t) === -1) return false;
+  if(m.t === "goto") return typeof m.from === "string" && m.from.length <= 40 && (m.b === undefined || (typeof m.b === "string" && /^[0-9a-f]{0,16}$/.test(m.b))) && liveGotoOk(m);
   if(m.r !== undefined && m.r !== "s" && m.r !== "t") return false;
   if(m.secs !== undefined && (typeof m.secs !== "number" || !isFinite(m.secs) || m.secs < 0)) return false;
   if(m.g !== undefined && !idOk(m.g)) return false;
@@ -7380,6 +7533,10 @@ function liveRecv(m){
     return;
   }
   var run = UI.run;
+  if(m.t === "goto"){   /* only a student's page takes it, for the Spelling Test it is in now */
+    if(SMODE && run && run.type === "spelling" && run.gameId === m.g && run.liveGen === m.gen && !run.paused) spGotoIn(run, m);
+    return;
+  }
   if(m.t === "hello"){ if(run && liveOn(run)) liveOut(true); return; }
   if(m.t === "ack"){
     var lr = UI.lastResult;
@@ -9737,7 +9894,7 @@ function handle(a, el){
   }
   if(a === "day-prev" || a === "day-next"){ HOMEDAY = dayShift(HOMEDAY || today(), a === "day-prev" ? -1 : 1); if(HOMEDAY === today()) HOMEDAY = ""; render(); return; }   /* › goes past today too: tomorrow's planned lessons */
   if(a === "day-today"){ HOMEDAY = ""; render(); return; }
-  if(a === "qscope"){ UI.qScope = el.getAttribute("data-v"); saveUI(); render(); return; }
+  if(a === "qscope"){ UI.qScope = el.getAttribute("data-v"); if(UI.pick) UI.pick.ss = true; saveUI(); render(); return; }
   if(a === "pg-quick"){ var pgs = el.getAttribute("data-s"), pgp = packsByDate(PACKS.filter(function(x){ return (x.student || "") === pgs; }))[0]; if(!pgp) return; UI.qScope = "stuck"; UI.confirmDel = null; UI.rsGaps = false; UI.rsFinish = false; go("pack", { packId: pgp.id }); UI.pick = { step:"list" }; render(); return; }
   if(a === "bank-save"){ var bp = getPack(UI.packId), bt = $("bankIn"); if(!bp || !bt) return; var bpp = clone(bp); bpp.bank = bt.value.trim(); if(!bpp.bank) delete bpp.bank; touchPack(bpp); PACKS = PACKS.map(function(x){ return x.id === bpp.id ? bpp : x; }); render(); toast("Word bank saved: " + parseBank(bpp.bank).length + " words."); return; }
   if(a === "quick"){ var qp = getPack(UI.packId), q = QUICK.filter(function(x){ return x.k === el.getAttribute("data-q"); })[0]; if(qp && q) quickStart(qp, q); return; }
@@ -9815,7 +9972,7 @@ function handle(a, el){
   if(a === "undo"){ UI.settingsOpen = false; saveUI(); undoMove(run); return; }
   if(a === "undo-toast"){ var ut = document.querySelector(".toast.undo"); if(ut) ut.remove(); if(run && UNDO.length && UNDO[UNDO.length-1] === UNDO_TOAST.snap && run === UNDO_TOAST.run) undoMove(run); UNDO_TOAST = {}; return; }
   if(a === "showres"){ var rr = RESULTS.filter(function(x){ return x.id === el.getAttribute("data-r"); })[0]; if(rr){ UI.lastResult = { id:rr.id, summary:rr.summary, packId:rr.packId, gameId:rr.gameId, type:rr.type, score:rr.score || null, items:rr.items || [], activeSecs:rr.activeSecs || 0 }; go("done"); } return; }
-  if(a === "settings"){ UI.settingsOpen = !UI.settingsOpen; saveUI(); render(); return; }
+  if(a === "settings"){ UI.settingsOpen = !UI.settingsOpen; UI.spPick = false; SP_GO = -1; saveUI(); render(); return; }
   if(a === "set-look"){ var lpk = run && getPack(run.packId); if(lpk){ var pp = clone(lpk), lv = el.getAttribute("data-v"); if(lv) pp.look = lv; else delete pp.look; touchPack(pp); PACKS = PACKS.map(function(x){ return x.id === pp.id ? pp : x; }); } render(); return; }
   if(a === "pause" && run && TYPES[run.type] && TYPES[run.type].pause){ if(!run.paused && TYPES[run.type].pause(run)){ saveRun(); render(); } return; }
   if(a === "pause"){ if(run && !run.paused && !run.st.spinning){ run.act = clockMs(run); run.paused = true; run.st._animating = false; saveRun(); render(); } return; }
@@ -9831,7 +9988,7 @@ function handle(a, el){
       else if(B.length > nb) B[B.length-1].secs = lap(run);
       else if(LAP_START.indexOf(a) !== -1) lap(run);
       UNDO.push(snap); if(UNDO.length > 40) UNDO.shift(); saveRun(); render();
-      if(!SMODE && judgeTap(a)) undoToast(run, snap, el); else dropUndoToast(); }
+      if(!SMODE && judgeTap(a)) undoToast(run, snap, el); else if(!SMODE && a === "sp-go-ok") undoToast(run, snap, { textContent:"Back to word " + (run.st.i + 1), plain:true }); else dropUndoToast(); }
   }
 }
 document.addEventListener("click", function(e){

@@ -2,7 +2,9 @@
 Nothing may scroll or spill off screen. Screenshots go to dev/tests/shots/ (not committed).
 Also the class-link bar (#clsBar) on the lesson page and run sheet, from phone to wide desktop:  python3 fit.py clsbar
 The guest stripe and the Guests list (27 Nov), at the same sizes:  python3 fit.py guest
-The teacher watching a student on their own device (5 Dec): Spelling Test and Tower Defence (map):  python3 fit.py watch"""
+The teacher watching a student on their own device (5 Dec): Spelling Test and Tower Defence (map):  python3 fit.py watch
+(18 Dec) the Spelling Test watch screen lists every word of a 20-word test (tap one to send the student to it): the list scrolls
+on its own, the current word near its top, rows at least 44 px tall; phone portrait (Sam's screen in person) must fit too."""
 import os, sys
 from lg import *
 LONG = "internationalisation"
@@ -142,7 +144,7 @@ with sync_playwright() as p:
 # Watching (5 Dec): the teacher's screen while the student plays on their own device (class link).
     if not only or "watch" in only:
         wroom = "0123456789abcdef0123456789abcdef"
-        wg = [{"id":"w_sp", "type":"spelling", "title":"Spelling with a very long title for " + LONG, "block":LONG + "\nresponsibility\ncolour / color\nneighbourhood", "options":{"feedback":"end"}},
+        wg = [{"id":"w_sp", "type":"spelling", "title":"Spelling with a very long title for " + LONG, "block":LONG + "\nresponsibility\ncolour / color\nneighbourhood\n" + "\n".join(["castle", "uncomfortable", "photographer", "extraordinary", "temperature", "environment", "comfortable", "dangerous", "vegetables", "playground", "basketball", "strawberry", "helicopter", "thunderstorm", "earthquake", "dinosaur"]), "options":{"feedback":"end"}},
               {"id":"w_td", "type":"td", "title":"Tower Defence with a very long title for " + LONG, "block":"", "options":{"pick":False, "auto":False}}]
         wpack = {"id":"wfit", "student":"Maximilian-Alexander", "lp":3, "title":"WFit", "date":"2026-11-14", "updatedAt":"x", "games":wg, "liveRoom":wroom}
         for name, w, h in VIEWS:
@@ -152,10 +154,20 @@ with sync_playwright() as p:
             sp = student(ctx, url, errs); sp.wait_for_timeout(900)
             pg.click("[data-a=play][data-g=w_sp]"); sp.wait_for_selector("#spIn", timeout=6000)
             for word in ("internationalisatoin", "responsibilty"):
-                sp.fill("#spIn", word); sp.click("[data-a=sp-submit]"); sp.wait_for_timeout(250)
+                sp.fill("#spIn", word); sp.click("[data-a=sp-submit]"); sp.wait_for_timeout(1050)
             sp.fill("#spIn", "colourful and a very long thing typed by mistake"); sp.dispatch_event("#spIn", "input"); pg.wait_for_timeout(900)
             o = overflow(pg); pg.screenshot(path=os.path.join(HERE, "shots", "%s-watch-spelling.png" % name))
-            fit_check(name, pg.locator(".sp-watch .sprow").count() == 2 and not o, "%s watching Spelling Test (word, typing, words done) fits %s" % (name, o))
+            done2 = pg.locator(".sp-watch .sprow.ok, .sp-watch .sprow.no").count(); nrow = pg.locator(".sp-watch .sprow").count()
+            geo = pg.evaluate("""() => { const L = document.getElementById('spAll'), c = L.querySelector('.cur'), a = L.getBoundingClientRect(), r = c.getBoundingClientRect();
+                const hs = Array.from(L.querySelectorAll('.sprow')).map(x => x.getBoundingClientRect().height);
+                return { vis: r.top >= a.top - 1 && r.bottom <= a.bottom + 1 && a.bottom <= innerHeight + 1, top: Math.round(r.top - a.top), minh: Math.min(...hs), scrolls: L.scrollHeight > L.clientHeight, lh: Math.round(a.height) }; }""")
+            ok = done2 == 2 and nrow == 20 and not o and geo["vis"] and geo["top"] < 160 and geo["minh"] >= 44 and geo["lh"] >= 200
+            (check if name != "phonel" else lambda c, m: fit_check(name, c, m))(ok, "%s watching a 20-word Spelling Test (word, typing, the numbered list, current word in view near the top) fits %s %s" % (name, o, geo))
+            if name == "phone":   # Sam taps a word one-handed: the confirm is in view
+                pg.locator(".sp-watch .sprow").nth(0).click(); pg.wait_for_timeout(250)
+                cf = pg.evaluate("() => { const e = document.querySelector('.spgo [data-a=sp-go-ok]'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.top >= 0 && r.bottom <= innerHeight, Math.round(r.height)]; }")
+                check(cf and cf[0] and cf[1] >= 44, "phone: tap word 1 → “Go to word 1?” with a Go button in view, 44 px+ %s" % cf)
+                pg.screenshot(path=os.path.join(HERE, "shots", "phone-watch-spelling-goto.png")); pg.click("[data-a=sp-go-no]")
             pg.click("[data-a=finish-ask]"); pg.click("[data-a=discard]"); pg.wait_for_timeout(400)
             pg.click("[data-a=play][data-g=w_td]"); sp.wait_for_selector("#tdCv", timeout=6000); sp.wait_for_timeout(300)
             sp.evaluate("() => { const r = __T.UI.run; r.st.coins = 900; r.st.cleared = 9; r.st.towers = r.st.towers.map((x, i) => i % 3 ? null : { k:'basic', lv:1 + i % 3, spent:20 }); __T.UI.run.st = r.st; }")

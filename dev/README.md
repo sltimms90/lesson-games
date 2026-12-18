@@ -74,6 +74,17 @@ tabs in one browser can play a live game together). Nothing here talks to the re
     python3 watch.py                    # 5 Dec: watching the student live. Spelling Test: the word, what they type (≤ every 300 ms), words
                                         # done ✓ / ✗ on the teacher's side only, no input box while connected; Tower Defence: the still map
                                         # (towers and levels, enemy dots), no frame loop. fit.py watch: both at iPad/desktop/phone
+    python3 goto.py                     # 18 Dec: Spelling Test. A blank / spaces-only box never submits ("Type the word first."), a second
+                                        # submit within 1 s is ignored (also Enter on practice's mark); the teacher's watching screen lists every
+                                        # word (done ✓ / ✗, current + draft, still to come grey); tap → "Go to word N?" → Go: the student's screen
+                                        # jumps there, empty box; old answer cleared into st.redone; next = next word with no answer (forward,
+                                        # then round); ends when every word has one; Undo (toast / ⚙) takes a jump back; go-to message is a
+                                        # number only; one screen: ⚙ → Go to word; saved result one answer per word, summary unchanged in form.
+                                        # watch.py and fit.py watch (20 words, phone portrait must fit) cover the new list; hostile.py the message
+    python3 spsource.py                 # 18 Dec: "Spelling test (N)" in the picker's Words from (each Spelling Test in the lesson, its words in
+                                        # order, colour / color kept; pre-selected for Hangman / Anagrams / Type the answer; clue only from the
+                                        # lesson's word bank); "Spelling test: missed (N)" from its latest result after changed marks; by title
+                                        # when a lesson has two; no source without a test
                                         # (26 Nov, students' feedback) harder Easy/Normal/Hard; Lightning / Gold mine / Laser locked until
                                         # waves 5 / 8 / 12; the 7-tower menu still clear of the path
                                         # (26 Nov, cards round 2) Automatic on/off by difficulty and Sam's setting winning; the two-card offer
@@ -110,6 +121,21 @@ as before; `modeOf(g)` names a game's tile and mode, `rememberMode` keeps the la
 "Play as" adds a converted copy to the lesson (the saved game is never changed). `PICK_SECS` lays out the picker; any kind
 not listed lands in More games; `tset().pickMore` is the More games setting. `QUICK` recipes build a game from the chosen
 words (`quickStart`); a kind without one opens the editor.
+
+Spelling Test go-to (18 Dec): one answer per word. A word's place is its position in `st.order`; it's answered when `st.log`
+has an entry with its `ii` (`spAnsAt`). After a submit `spNextFrom` picks the next unanswered word (forward, then round from
+the start); none left → `spToReview`, which sorts the log into the test's order. `spGoto(st, pos)` moves to a word and
+clears its answer into `st.redone` ({ i: word number, w, was }), which the result keeps in `detail` but `summary` / `items`
+leave out. Watching (`liveMirror`): the teacher's tap sends only `{ t:"goto", g, gen, i }` (`liveGotoOk`: exactly those keys
+plus from / r / b, `r` must be "t", `i` a whole number 0–499; the student's page also checks it against the test's length and
+game number; the teacher's page never takes one). The student's page moves and sends its state back as usual. The teacher's
+Undo puts back its pre-jump copy, which the student's page takes like any teacher undo (`UNDO_TOAST.keep` stops the toast
+vanishing when the student's state comes back). One screen: ⚙ → Go to word (`UI.spPick`), the same rows (`spRowsHtml`).
+`SP_SUB` is the 1-second double-submit guard (reset on a go-to and on a new game).
+Word source scopes (`UI.qScope`): `sp:<game id>` / `spm:<game id>` (`spScopeWords`). `pickScope(p, mode)` pre-selects the
+first test for `SP_PRESEL` (hangman, anagrams, typeit) unless a source was tapped in this picker (`UI.pick.ss`). Words carry
+`alt` ("colour / color"), which only the Spelling Test and Type the Answer recipes use.
+`lg.overflow()` skips elements inside a box that scrolls on its own (the word list), so a 20-word list isn't "off-screen".
 
 Score pad: `SPAD` / `spadHtml` / `spadHandle`. Typing stays on the screen; + − = and ↺ 0 become the game's own act (`tp-padop`,
 `tp-add`, `td-coins` with a signed amount), so Undo and the live screens take them like any tap. Tower Defence grants may be

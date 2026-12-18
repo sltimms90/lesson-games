@@ -41,6 +41,27 @@ with sync_playwright() as p:
             pwn = t.evaluate("window.__pwn"); tags = t.locator("#app img[src='x']").count()
             check(pwn is None and tags == 0 and t.evaluate("__T.UI.view") == "play", "%s (%s poison, %s): teacher safe" % (g["type"], mode, r))
         t.click("[data-a=finish-ask]"); t.click("[data-a=discard]"); t.wait_for_timeout(400)
+    # Spelling Test go-to (18 Dec): a whole word number in range, from the teacher's screen, nothing else in the message.
+    t.click("[data-a=play][data-g=g_spelling]"); s.wait_for_function("() => __T.UI.run && __T.UI.run.gameId === 'g_spelling'", timeout=6000); t.wait_for_timeout(500)
+    GSEND = """(over) => { const run = __T.UI.run, L = __T.LIVE; const m = Object.assign({ t:'goto', g:run.gameId, gen:run.liveGen, i:1, from:'zzzz', r:'t' }, over);
+      Object.keys(m).forEach(k => { if (m[k] === '__drop') delete m[k]; }); L.chan.send({ type:'broadcast', event:'m', payload:m }); return 'sent'; }"""
+    def s_pos(): return s.evaluate("() => [__T.UI.run.st.i, __T.UI.run.st.phase, __T.UI.run.st.log.length]")
+    p0 = s_pos()
+    for over, what in (({"i":"1"}, "text"), ({"i":EVIL}, "markup"), ({"i":3}, "out of range (3 words)"), ({"i":-1}, "negative"), ({"i":1.5}, "not whole"),
+                       ({"i":1e9}, "huge"), ({"i":None}, "null"), ({"i":[1]}, "a list"), ({"i":"__drop"}, "no number"), ({"w":"responsibility"}, "word text with it"),
+                       ({"st":{"i":1}}, "a state with it"), ({"r":"s"}, "sent as a student"), ({"r":"__drop"}, "no side"), ({"gen":"other"}, "another game number"),
+                       ({"g":"g_hangman"}, "another game"), ({"g":EVIL}, "a bad id")):
+        t.evaluate(GSEND, over); s.wait_for_timeout(250)
+        check(s_pos() == p0 and s.evaluate("window.__pwn") is None, "spelling go-to %s: dropped by the student's page %s" % (what, s_pos()))
+    t.evaluate(GSEND, {}); s.wait_for_timeout(400)
+    check(s_pos()[0] == 1, "spelling go-to: a good one (word 2) is taken %s" % s_pos())
+    # from the student's page to the teacher's screen: never taken, whatever side it claims
+    t0 = t.evaluate("() => [__T.UI.run.st.i, __T.UI.run.st.log.length]")
+    for over in ({"i":0, "r":"s"}, {"i":0, "r":"t"}, {"i":2}):
+        s.evaluate(GSEND, over); t.wait_for_timeout(300)
+    t.wait_for_timeout(300)
+    check(t.evaluate("() => [__T.UI.run.st.i, __T.UI.run.st.log.length]") == t0 and s_pos()[0] == 1, "spelling go-to sent from the student's page: the teacher's screen ignores it, and so does the student's own page")
+    t.click("[data-a=finish-ask]"); t.click("[data-a=discard]"); t.wait_for_timeout(400)
     # Tower Defence, the other way: the teacher's fields arriving at the student's screen. Coins only as whole numbers
     # within the cap, each grant once; nothing else of the student's game is taken; a wrong kind drops the message.
     t.click("[data-a=play][data-g=g_td]"); s.wait_for_function("() => __T.UI.run && __T.UI.run.gameId === 'g_td'", timeout=6000); t.wait_for_timeout(400)

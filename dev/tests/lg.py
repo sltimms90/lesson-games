@@ -65,6 +65,8 @@ def overflow(pg):
         const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.position === 'fixed') return;
         if (r.right > W + 2 || r.bottom > H + 2 || r.left < -2) {
           if (e.closest('.overlay') || e.closest('svg')) return;
+          /* inside a box that scrolls on its own (the Spelling Test's word list, 18 Dec): reached by scrolling that box */
+          for (let a = e.parentElement; a && a.id !== 'app'; a = a.parentElement) { const ac = getComputedStyle(a); if ((ac.overflowY === 'auto' || ac.overflowY === 'scroll') && a.scrollHeight > a.clientHeight + 1) return; }
           out.push('off-screen <' + e.tagName.toLowerCase() + ' class=' + e.className + '> ' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' "' + (e.textContent||'').trim().slice(0,30) + '"');
         }
         if ((cs.overflowX === 'hidden' || cs.overflow === 'hidden') && cs.textOverflow !== 'ellipsis' && e.scrollWidth > e.clientWidth + 2 && !e.matches('.reel, .reel *, .wheelwrap, svg *'))
