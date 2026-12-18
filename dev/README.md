@@ -42,6 +42,7 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # the one playing the game ("live in another tab" + Use this tab on another game tab); lesson-page
                                         # tabs only listen (never jump into the game, class bar still right, Play hands the game over);
                                         # a tab that missed moves takes the student's board, never undoes it
+                                        # (18 Dec) each turn waits for the roll to land (log + 1, no animation), not a fixed 3.8 s
     python3 bonus1124.py                # quiz bonus round: shuffle ×0.7 faster each level (700/490/343/240 ms), Reduce Motion 450/360/300 ms;
                                         # new game back to level 1; student link + class link at level 3 same speed, b.pos matches; "Six cards" hint
     python3 openall.py                  # 25 Nov: 📂 Files → Open all (every valid material in order, then the notes doc, as tabs;
@@ -55,6 +56,9 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # class message, per-game link); fit: iPad board 3×3 / 6×6, phone master
                                         # (26 Nov) against the teacher: Teacher plays too; on Teacher's turn 🎲 Random box or Let them pick
                                         # for me; the turn highlight moves on after each pick; results name whose box it was
+                                        # (18 Dec) the tally on the teacher's face-down screen too (pad, +5/+10/+25/+50/−; not while
+                                        # swapped; the student's board stays read-only, same state and message fields, no unopened box);
+                                        # phone: face-down 6×6 with the tally fits, rows on one line, long names cut short, no box text broken
     python3 battleships.py              # 25 Nov: Battleships + Finish later. Placement rules, Ready gating, Let them fire / Extra shot /
                                         # Skip my turn, undo a shot, hit / sunk / win, leak test (teacher's unsunk ships), ⚙ Show outlines
                                         # (off after reload and Continue, never sent or saved, student screen unchanged), Finish later →

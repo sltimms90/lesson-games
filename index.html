@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-xOFjocK77PNepbw/QtBVxk0rxGOJ58Zq/Uxf1OMElMc='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-Lcuw0e2i0CH9Y4DE9UVCdH9EO8TlrICvHUiH+bhPpSg='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1050,6 +1050,7 @@ li > .pl-fold{margin:0;display:inline-block;vertical-align:top}
 .ty-box.m.done{opacity:.42}
 .ty-box.m i{position:absolute;top:2px;right:4px;font:800 14px/1 sans-serif;font-style:normal;color:var(--ok)}
 .ty-box.fresh{animation:tyPop .5s ease-out}
+.ty-box.long b{font-size:.8em}   /* codes of 4–6 characters (SWAP) stay on one line in a phone-sized box */
 .ty-box.ed{background:var(--surface);border:2px dashed var(--line);padding:0}
 .ty-box.ed.sel{border-color:var(--c-typhoon);border-style:solid}
 .ty-in{width:100%;height:100%;border:0;background:transparent;text-align:center;font:800 clamp(13px,calc(100cqi / var(--n) * .22),30px)/1 "Baloo 2",sans-serif;color:var(--ink);padding:0;min-width:0}
@@ -1081,7 +1082,7 @@ button.sc{cursor:pointer;border-bottom:2px dashed var(--line)}
 .ty-rc{font:700 22px/1 "Atkinson Hyperlegible",sans-serif;color:var(--muted)}
 .ty-rt{font:800 clamp(72px,16vw,140px)/1.05 "Baloo 2",sans-serif;color:var(--c-typhoon);overflow-wrap:anywhere;animation:tyPop .5s ease-out}
 .ty-rm{font:700 clamp(22px,4vw,32px)/1.2 "Baloo 2",sans-serif;color:var(--ink)}
-@media (max-width:560px){.ty-master .ty-tally{flex-direction:column;align-items:stretch}.ty-master .ty-p{justify-content:space-between}.ty-grid{gap:4px}.ty-box{border-radius:8px}}
+@media (max-width:560px){.ty-tally.set{flex-direction:column;align-items:stretch}.ty-tally.set .ty-p{justify-content:space-between;padding:6px 8px;gap:6px}.ty-tally.set .spad-q{flex-wrap:nowrap;margin-top:0;gap:3px}.ty-tally.set .spad-q .btn{flex:none}.ty-tally.set .ty-row{min-width:0;flex:1 1 auto}.ty-tally.set .ty-p .nm{min-width:0;flex:0 1 auto}.ty-grid{gap:4px}.ty-box{border-radius:8px}}
 @media (prefers-reduced-motion:reduce){.ty-box.fresh,.ty-rt{animation:none}}
 /* Battleships */
 .bs{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
@@ -1257,7 +1258,7 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "e25f66fe7e";   /* build id, stamped by dev/build.py */
+var APP_B = "d2c7651b0d";   /* build id, stamped by dev/build.py */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
@@ -5055,9 +5056,9 @@ function tyCells(run, role){
       if(master){
         var b = grid[i] || { t:"", m:"" }, mm = SMODE ? b.m : tyMeaning(b, codes);
         if(TY_EDIT && !SMODE && !o){ rows += '<div class="ty-box ed' + (TY_SEL === i ? " sel" : "") + '"><input class="ty-in" data-i="' + i + '" maxlength="6" value="' + esc(b.t) + '" aria-label="Box ' + c + '" autocomplete="off" spellcheck="false"></div>'; continue; }
-        rows += '<div class="ty-box m' + (o ? " done" : "") + (b.t ? "" : " blank") + fresh + '" title="' + esc(c + (mm ? ": " + mm : "")) + '"><b>' + (b.t ? esc(b.t) : "·") + '</b>' + (o ? '<i aria-label="opened">✓</i>' : "") + '</div>';
+        rows += '<div class="ty-box m' + (o ? " done" : "") + (b.t ? "" : " blank") + (String(b.t || "").length >= 4 ? " long" : "") + fresh + '" title="' + esc(c + (mm ? ": " + mm : "")) + '"><b>' + (b.t ? esc(b.t) : "·") + '</b>' + (o ? '<i aria-label="opened">✓</i>' : "") + '</div>';
       } else if(o){
-        rows += '<div class="ty-box open' + fresh + '"><b>' + (o.t ? esc(o.t) : "—") + '</b></div>';
+        rows += '<div class="ty-box open' + (String(o.t || "").length >= 4 ? " long" : "") + fresh + '"><b>' + (o.t ? esc(o.t) : "—") + '</b></div>';
       } else {
         var can = s.unlocked && !(SMODE && s.pick);
         rows += '<button class="ty-box shut' + (s.pick === c ? " picked" : "") + '" data-a="tp-pick" data-c="' + c + '"' + (can ? "" : " disabled") + ' aria-label="Box ' + c + '">' + c + '</button>';
@@ -5066,9 +5067,12 @@ function tyCells(run, role){
   }
   return '<div class="ty-grid" style="--n:' + n + '">' + head + rows + '</div>';
 }
+/* Who keeps the scores: the master side, and the teacher's own face-down screen too (18 Dec: Sam changes scores without
+   opening Teacher view, which shows every box). Never the student's board; while swapped the student keeps them. */
+function tyScorer(run){ return tyRole(run) === "master" || (!SMODE && !run.st.swapped); }
 function tyTally(run, master){
   var s = run.st;
-  return '<div class="ty-tally" role="group" aria-label="Scores">' + s.players.map(function(p, k){
+  return '<div class="ty-tally' + (master ? " set" : "") + '" role="group" aria-label="Scores">' + s.players.map(function(p, k){
     var now = s.turn === k ? " now" : "";
     if(!master) return '<div class="ty-p' + now + '"><span class="nm">' + esc(p.name) + '</span><b class="sc">' + p.score + '</b></div>';
     return '<div class="ty-p' + now + '"><div class="ty-row"><button class="nm" data-a="tp-turn" data-k="' + k + '" aria-pressed="' + (s.turn === k) + '" title="Whose turn">' + esc(p.name) + '</button><button class="sc" data-a="spad-open" data-k="' + k + '" aria-label="' + esc(p.name) + ': ' + p.score + '. Tap for the number pad">' + p.score + '</button></div>' + spadQuickHtml("tp-add", k, p.name) + '</div>';
@@ -5150,7 +5154,7 @@ TYPES.typhoon = {
     if(!master){
       var msg = s.swapped && !SMODE ? (s.unlocked ? "Your turn to pick a box!" : (run.student || "Your student") + " is the teacher now. Answer the question first!") : s.unlocked ? (SMODE && s.pick ? "Opening " + esc(s.pick) + "…" : tyTeacherTurn(s) ? "Pick a box for " + esc(tyTurnName(s)) + "!" : "Pick a box!") : tyTeacherTurn(s) ? esc(tyTurnName(s)) + "’s turn" : "Answer the question first!";
       var tools = SMODE ? "" : '<div class="ty-tools">' + (s.swapped ? '<button class="btn ghost sm" data-a="tp-swap">⇄ Swap back</button>' : (s.unlocked ? '<button class="btn ghost sm" data-a="tp-lock">Lock</button>' : '<button class="btn sm" data-a="tp-unlock">Let them pick</button>' + (tyTeacherTurn(s) ? '<button class="btn sm" data-a="tp-rand">🎲 Random box</button>' : "")) + '<button class="btn ghost sm" data-a="tp-view" data-v="master" title="Teacher view: shows what is in the boxes">Teacher view</button>') + '</div>';
-      return '<section class="ty ty-board"><p class="ty-msg' + (s.unlocked ? " go" : "") + '" role="status">' + msg + '</p>' + tyCells(run, "board") + tyLegendHtml(s) + tyTally(run, false) + tools + '</section>' + rev;
+      return '<section class="ty ty-board"><p class="ty-msg' + (s.unlocked ? " go" : "") + '" role="status">' + msg + '</p>' + tyCells(run, "board") + tyLegendHtml(s) + tyTally(run, tyScorer(run)) + tools + '</section>' + rev;
     }
     var live = !SMODE && liveLocked(run), who = s.turn >= 0 && s.players[s.turn] ? s.players[s.turn].name : "";
     var big = s.unlocked ? '<div class="ty-big"><p class="ty-msg go" role="status">' + (tyTeacherTurn(s) ? "Waiting for them to pick for " + esc(who) + "…" : "Waiting for a pick…") + '</p><button class="btn ghost sm" data-a="tp-lock">Lock again</button></div>' : (tyTeacherTurn(s) && !SMODE ? '<div class="ty-big"><p class="ty-msg" role="status">' + esc(who) + '’s turn</p><div class="row" style="justify-content:center"><button class="btn big-btn ty-unlock" data-a="tp-rand">🎲 Random box for me</button><button class="btn ghost big-btn" data-a="tp-unlock">Let them pick for me</button></div></div>' : '<div class="ty-big"><button class="btn big-btn ty-unlock" data-a="tp-unlock">Let them pick' + (who ? " · " + esc(who) : "") + '</button></div>');
@@ -5203,7 +5207,7 @@ TYPES.typhoon = {
       TY_EDIT = false; TY_PLED = false; TY_EDITP = -1; return true;
     }
     if(a === "tp-unlock" || a === "tp-lock"){ if(SMODE && !s.swapped) return false; if(!SMODE && s.swapped) return false; s.unlocked = a === "tp-unlock"; s.pick = ""; return true; }
-    if(!master) return false;
+    if(!master && !(tyScorer(run) && (a === "tp-turn" || a === "tp-add" || a === "tp-padop"))) return false;   /* the face-down tally (tyScorer) */
     if(a === "tp-step"){ var v = +el.getAttribute("data-v"); if([1, 5, 10].indexOf(v) === -1 || v === s.step) return false; s.step = v; return true; }
     if(a === "tp-turn"){ if(!p) return false; s.turn = s.turn === k ? -1 : k; return true; }
     if(a === "tp-score"){ if(!p) return false; p.score = tyClamp(p.score + (+el.getAttribute("data-d") < 0 ? -1 : 1) * s.step); return true; }
@@ -7110,7 +7114,7 @@ function viewPlay(){
     (SMODE && SMODE.cls ? "" : '<button class="btn ghost sm ic" data-a="finish-ask" aria-label="Finish or quit" title="Finish or quit">✕</button>') + '</header>' + (!SMODE && isTestPack(getPack(run.packId)) ? sbxStripe() : "") + (!SMODE ? gstStripe() : "") +
     '<main class="stage">' + (run.prev && !paused ? '<p class="lasttime">Last time: ' + esc(run.prev) + '</p>' : "") + (paused ? '<div class="pausebox"><h1>Paused</h1><p class="muted">The game and its timer are stopped, and paused time isn’t counted.</p><button class="btn big-btn" data-a="resume-run">Resume</button></div>' : (function(){ try{ return t.view(run); }catch(e){ run.broken = true; return '<p class="notice">Something went wrong drawing this game. Tap ✕ to save or quit it.</p>'; } })()) + '</main>';
   if(CLOCKT){ clearInterval(CLOCKT); CLOCKT = null; }
-  if(SPAD && run.type === "typhoon" && tyRole(run) !== "master") SPAD = null;
+  if(SPAD && run.type === "typhoon" && !tyScorer(run)) SPAD = null;
   if(SPAD){ var spd = paused ? "" : spadHtml(run); if(spd) $("app").insertAdjacentHTML("beforeend", spd); else SPAD = null; }
   if(!paused) CLOCKT = setInterval(function(){ var e = $("clock"); if(!e || UI.view !== "play" || UI.run !== run || run.paused){ clearInterval(CLOCKT); CLOCKT = null; return; } e.textContent = fmtClock(clockMs(run)); }, 1000);
   if(UI.finishAsk){
@@ -9743,8 +9747,8 @@ function spadHandle(a, el){
   var run = UI.run;
   if(a === "spad-neg"){ SPAD_NEG = !SPAD_NEG; render(); return true; }
   if(a === "spad-open"){
-    /* the master side only: Typhoon's master (the teacher, or the student while swapped), Tower Defence's teacher */
-    if(!run || UI.view !== "play" || (run.type === "typhoon" ? tyRole(run) !== "master" : run.type === "td" ? !!SMODE : true)) return true;
+    /* the scoring side only: Typhoon's master (the teacher, or the student while swapped) or the teacher's face-down screen (tyScorer), Tower Defence's teacher */
+    if(!run || UI.view !== "play" || (run.type === "typhoon" ? !tyScorer(run) : run.type === "td" ? !!SMODE : true)) return true;
     SPAD = { type:run.type, k:+el.getAttribute("data-k") || 0, v:"" }; render(); return true;
   }
   if(!SPAD) return a.indexOf("spad-") === 0;

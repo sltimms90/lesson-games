@@ -19,11 +19,16 @@ def same(a, b, t=6):
         time.sleep(0.25)
     return False
 def front(pg): pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(1200)
+# (18 Dec) a turn waits for the move itself, not a fixed 3.8 s: a roll takes up to 12 hops plus a snake or ladder, so a
+# fixed pause was sometimes too short on a slow machine. The checks after it (same(…, 3)) keep their own time limit.
+SETTLED = "(() => { const s = __T.UI.run && __T.UI.run.st; return !!s && (s.phase === 'roll' || s.phase === 'over') && !s._animating; })()"
 def turn(T, S):
+    T.wait_for_function(SETTLED, timeout=20000)   # the teacher's board has finished the last move before we read whose turn it is
     pg = S if T.evaluate("__T.UI.run.st.players[__T.UI.run.st.turn].name") == "Mia" else T
+    pg.wait_for_function(SETTLED, timeout=20000); n = pg.evaluate("__T.UI.run.st.log.length")
     b = pg.locator("[data-a=sn-roll]:not([disabled])"); ok = b.count() > 0
-    if ok: b.click()
-    pg.wait_for_timeout(3800); return ok
+    if ok: b.click(); pg.wait_for_function("__T.UI.run.st.log.length > %d && %s" % (n, SETTLED), timeout=20000)   # the roll has landed
+    return ok
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"]); ctx = b.new_context(viewport={"width":1180,"height":820}); errs = []
     A = teacher(ctx, db, errs); go_lesson(A, "Mia · LP9"); A.wait_for_timeout(400)
