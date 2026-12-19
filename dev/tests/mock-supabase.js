@@ -36,7 +36,35 @@
   };
   M.guestRls = function(t, r){ return GUEST_RLS[t].read(r); };
   function denied(){ return res({ data:null, error:{ message:"new row violates row-level security policy", code:"42501" } }); }
+  /* A slow network and Realtime (19 Dec, run sheet ticks): M.delay = ms before each query reaches the "server";
+     M.echo = ms after a write before its postgres_changes echo reaches this page; M.share = a name: pages with the same
+     name share one database (a write on one is applied on the others and echoed there too, like Sam's phone and iPad).
+     All off unless a test sets them. */
+  function echoRows(t, rows){
+    rows.forEach(function(r){ var row = JSON.parse(JSON.stringify(r));
+      setTimeout(function(){ M.handlers.forEach(function(h){ if(h.table === t) h.cb({ eventType:"UPDATE", new: JSON.parse(JSON.stringify(row)), old:{} }); }); }, M.echo || 0); });
+  }
+  var shareBc = null;
+  function shareChan(){
+    if(!M.share || shareBc) return shareBc;
+    shareBc = new BroadcastChannel("mockdb-" + M.share);
+    shareBc.onmessage = function(e){ var d = e.data; d.rows.forEach(function(r){ M.db[d.t][key(r)] = r; }); M.echoLog = (M.echoLog || []).concat([d.t]); echoRows(d.t, d.rows); };
+    return shareBc;
+  }
+  setTimeout(shareChan, 0);
   Query.prototype.run = function(){
+    var self = this, d = M.delay, wait = typeof d === "function" ? d(this) : d;
+    function after(r){
+      if(self.kind === "upsert" && !r.error && self.t !== "phaseb"){
+        if(M.echo != null) echoRows(self.t, self.rows);
+        var bc = shareChan(); if(bc) bc.postMessage({ t:self.t, rows: JSON.parse(JSON.stringify(self.rows)) });
+      }
+      return r;
+    }
+    if(!wait) return this.run0().then(after);
+    return new Promise(function(ok){ setTimeout(ok, wait); }).then(function(){ return self.run0(); }).then(after);
+  };
+  Query.prototype.run0 = function(){
     var t = M.db[this.t], self = this;
     var guest = !!(M.session && !M.teacher && M.guest), G = guest ? GUEST_RLS[this.t] : null;
     if(!M.session || (!M.teacher && !guest)) return res({ data:null, error:{ message:"permission denied", code:"42501" } });
@@ -71,6 +99,7 @@
     function err(m){ return res({ data:null, error:{ message:m, code:"P0001" } }); }
     if(M.hwDown){ return res({ data:null, error:{ message:"TypeError: Failed to fetch" } }); }
     if(!/^[0-9a-f]{32}$/.test(a.p_token || "")) return err("bad_link");
+    if(String(a.p_pack || "").indexOf("~sc-") === 0) return err("bad_link");   /* 19 Dec: showcase lessons take no homework */
     var r = a.p_result; if(!r || typeof r !== "object" || Array.isArray(r)) return err("bad_result");
     if(JSON.stringify(r).length > 65536) return err("too_big");
     var pk = M.db.packs[a.p_pack], d = pk && pk.data;
@@ -79,7 +108,12 @@
     if(!/^L?[a-z0-9]{6,20}$/.test(r.sid || "")) return err("bad_result");
     var id = a.p_pack + "_" + a.p_game + "_" + r.sid;
     if(M.db.results[id]) return res({ data:{ ok:true, "new":false }, error:null });
-    var sum = String(r.summary || ""), i = sum.indexOf(" — ");
+    /* 19 Dec: one line each (control characters → a space), items strings ≤ 150, summary ≤ 1,500 */
+    function clean(x, n){ x = String(x).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").trim(); return n ? x.slice(0, n) : x; }
+    var items = (Array.isArray(r.items) ? r.items : []).slice(0, 300).filter(function(o){ return o && typeof o === "object" && !Array.isArray(o); }).map(function(o){
+      var c = {}; Object.keys(o).forEach(function(k){ var v = o[k]; if(!/^[a-zA-Z]{1,12}$/.test(k)) return; if(typeof v === "string") c[k] = clean(v, 150); else if(v === null || typeof v === "number" || typeof v === "boolean") c[k] = v; }); return c; });
+    r.items = items;
+    var sum = typeof r.summary === "string" ? clean(r.summary, 1500) : "", i = sum.indexOf(" — ");
     sum = i !== -1 ? sum.slice(0, i) + " (homework, played 18 Nov 20:14)" + sum.slice(i) : "Homework, played 18 Nov 20:14" + (sum ? " — " + sum : "");
     var row = { id:id, data:{ id:id, packId:a.p_pack, student:d.student || "", lp:d.lp == null ? null : d.lp, gameId:a.p_game, type:g.type, title:(g.title || g.type) + " (homework)",
       at:new Date().toISOString(), summary:sum, score:r.score || null, items:r.items || [], activeSecs:r.activeSecs || 0, points:r.points == null ? null : r.points, homework:true, online:true } };

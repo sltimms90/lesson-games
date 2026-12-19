@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-dozPHaMurwhpjMlqZ9FEmaa72VzVj/gSWP1Y+z4ihPo='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-tIUbF0N45YN946PKwUMMx8Cw89ua5dNW8WS7qWYy2aI='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -338,11 +338,11 @@ button.check[aria-pressed=true]{border-color:var(--ok)}
 .score .n.au{color:var(--c-auction)}
 .score .n.sp{color:var(--c-spelling)}
 .lasttime{text-align:center;color:var(--muted);font-size:15px;margin:0 0 6px}
-.spin{font:800 clamp(28px,5vw,44px)/1.2 "Baloo 2",sans-serif;text-align:center;max-width:16ch;width:100%;padding:12px 16px;border:4px solid var(--c-spelling);border-radius:18px;background:var(--surface);color:var(--text)}
+.spin{font:800 clamp(28px,5vw,44px)/1.2 "Baloo 2",sans-serif;text-align:center;max-width:16ch;width:100%;padding:12px 16px;border:4px solid var(--c-spelling);border-radius:18px;background:var(--surface);color:var(--ink)}
 .spword{font:800 clamp(28px,5vw,44px)/1.2 "Baloo 2",sans-serif;color:var(--ok)}
 .splist{display:flex;flex-direction:column;gap:6px;width:100%;max-width:520px}
-.sprow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:18px;cursor:pointer}
-.sp-watch .sp-say{color:var(--text);overflow-wrap:anywhere}.sp-draft{margin:0;font-size:22px;min-height:1.4em;overflow-wrap:anywhere}.sp-typed{font:800 clamp(24px,4vw,34px)/1.2 "Baloo 2",sans-serif}
+.sprow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:18px;cursor:pointer}
+.sp-watch .sp-say{color:var(--ink);overflow-wrap:anywhere}.sp-draft{margin:0;font-size:22px;min-height:1.4em;overflow-wrap:anywhere}.sp-typed{font:800 clamp(24px,4vw,34px)/1.2 "Baloo 2",sans-serif}
 .sprow.sp-ro{cursor:default}
 .sp-all{max-width:640px;overflow-y:auto;overscroll-behavior:contain;padding:2px;scroll-padding-top:8px}
 .sprow.spg{grid-template-columns:2.2em minmax(0,1fr) minmax(0,1fr) 1.4em;min-height:48px;flex:0 0 auto}
@@ -499,6 +499,8 @@ button.cell:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
   --ball:#F2D16B; --ok:#8FD694; --no:#F2938A; --amber:#F2D16B;
   --c-bingo:#F2D16B; --c-hangman:#F1EFE4; --c-anagrams:#8FD694; --c-wheel:#C9B3F2; --c-slot:#F2D16B;
   --c-quiz:#8FD3DE; --c-taboo:#F2A6C8; --c-auction:#E3B98A; --c-spelling:#C9DE8A; --stamp:rgba(242,209,107,.22);
+  /* the 15 newer games (19 Dec): the dark theme's colours, made for dark backgrounds */
+  --c-cards:#E8875A; --c-typeit:#7F9CF0; --c-match:#4FC2A6; --c-whack:#D39A5E; --c-cross:#A79CF2; --c-snakes:#5FCB8E; --c-hilo:#7F9CF0; --c-typhoon:#4FB3D9; --c-battleships:#7F97B8; --c-td:#6CC25A; --pk:rgba(190,200,220,.30); --c-build:#E0B44A; --c-spot:#F0708A; --c-odd:#D47FB0; --c-dice:#F0A060; --c-phon:#6FAFD8;
   color-scheme:dark;
 }
 :root[data-look="chalk"] body{background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.05),transparent 40%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.04),transparent 45%),var(--bg)}
@@ -519,6 +521,8 @@ button.cell:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
   --ball:#FF8FC2; --ok:#7BD8B0; --no:#FF7FA8; --amber:#F5C66B;
   --c-bingo:#FF8FC2; --c-hangman:#FF8FC2; --c-anagrams:#7BD8B0; --c-wheel:#B79BF2; --c-slot:#F5C66B;
   --c-quiz:#7FD0E0; --c-taboo:#FF8FC2; --c-auction:#E0A77C; --c-spelling:#BFDB7A; --stamp:rgba(255,143,194,.22);
+  /* the 15 newer games (19 Dec): the dark theme's colours, made for dark backgrounds */
+  --c-cards:#E8875A; --c-typeit:#7F9CF0; --c-match:#4FC2A6; --c-whack:#D39A5E; --c-cross:#A79CF2; --c-snakes:#5FCB8E; --c-hilo:#7F9CF0; --c-typhoon:#4FB3D9; --c-battleships:#7F97B8; --c-td:#6CC25A; --pk:rgba(190,200,220,.30); --c-build:#E0B44A; --c-spot:#F0708A; --c-odd:#D47FB0; --c-dice:#F0A060; --c-phon:#6FAFD8;
   color-scheme:dark;
 }
 :root[data-look="bats"] body{background:radial-gradient(circle,rgba(255,255,255,.18) 1px,transparent 1.5px) 0 0/44px 44px,radial-gradient(circle,rgba(255,143,194,.12) 1px,transparent 1.5px) 22px 22px/44px 44px,var(--bg)}
@@ -528,6 +532,8 @@ button.cell:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
   --ball:#FF9A2E; --ok:#9BD46B; --no:#FF6B4A; --amber:#FFC24A;
   --c-bingo:#FF9A2E; --c-hangman:#FF9A2E; --c-anagrams:#9BD46B; --c-wheel:#B48CF0; --c-slot:#FFC24A;
   --c-quiz:#6FD0C6; --c-taboo:#FF8A6B; --c-auction:#E0A060; --c-spelling:#C2DE6E; --stamp:rgba(255,154,46,.22);
+  /* the 15 newer games (19 Dec): the dark theme's colours, made for dark backgrounds */
+  --c-cards:#E8875A; --c-typeit:#7F9CF0; --c-match:#4FC2A6; --c-whack:#D39A5E; --c-cross:#A79CF2; --c-snakes:#5FCB8E; --c-hilo:#7F9CF0; --c-typhoon:#4FB3D9; --c-battleships:#7F97B8; --c-td:#6CC25A; --pk:rgba(190,200,220,.30); --c-build:#E0B44A; --c-spot:#F0708A; --c-odd:#D47FB0; --c-dice:#F0A060; --c-phon:#6FAFD8;
   color-scheme:dark;
 }
 
@@ -721,6 +727,7 @@ button.cell:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 span.se-w{cursor:default}
 .se-w.no{border-color:var(--no);color:var(--no);text-decoration:line-through}
 .se-w.hit{border-color:var(--c-spot);background:var(--c-spot);color:#fff}
+.setpop .gameset{margin-bottom:10px} .setpop details.lookset{margin-top:16px;text-align:left} .setpop details.lookset > summary{cursor:pointer;min-height:44px;display:flex;align-items:center} .setpop .lookrow{display:flex;flex-wrap:wrap;gap:6px} .setpop .lookrow .setopt{flex:1 1 30%;margin:0}
 .se-key{font-size:17px;max-width:560px} .se-key summary{cursor:pointer}
 .se-fix{font:700 clamp(20px,3vw,26px)/1.3 "Atkinson Hyperlegible",sans-serif;color:var(--ok);max-width:40ch}
 .od-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,40vw),1fr));gap:14px;width:min(96vw,860px)}
@@ -1258,8 +1265,10 @@ var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishabl
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
 var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "b5f7cbf55d";   /* build id, stamped by dev/build.py */
-var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "spelling", "build", "spot", "odd", "phon", "bingo", "hilo"];
+var APP_B = "f1c242bfdd";   /* build id, stamped by dev/build.py */
+/* Spelling Test is off this list (19 Dec): it has no audio yet, so at home the student would see "Listen, then type the word" in
+   silence. Links already sent still open (the student page doesn't check this list). */
+var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "build", "spot", "odd", "phon", "bingo", "hilo"];
 SLINK_TYPES.push("td");
 if(SB_MODE) SLINK_TYPES.push("snakes", "taboo", "typhoon", "battleships");   /* these two need the live link: nothing to play alone */
 var SLINK_BASE = "https://sltimms90.github.io/lesson-games/";
@@ -1405,6 +1414,7 @@ function supabaseStore(sb){
     subs[t].forEach(function(f){ f(list, false); });
   }
   function load(t){
+    lastLoad = Date.now();
     var qy = sb.from(t).select("id,data");
     if(ORDER[t]) qy = qy.order("data->>" + ORDER[t], { ascending:false });
     return qy.limit(LIMIT[t]).then(function(r){
@@ -1412,7 +1422,8 @@ function supabaseStore(sb){
       var c = {}; r.data.forEach(function(x){ c[x.id] = row(x); }); cache[t] = c; emit(t);
     });
   }
-  function loadAll(){ Object.keys(subs).forEach(load); if(pb.subs.length) pbLoad(); }
+  var lastLoad = 0, chanUp = false;   /* the last full load, and whether Realtime is connected (19 Dec) */
+  function loadAll(){ lastLoad = Date.now(); Object.keys(subs).forEach(load); if(pb.subs.length) pbLoad(); }
   /* phaseb (Phase B done / not needed, one row per pack): its own columns, keyed by pack_id, not { id, data }. */
   var pb = { cache:null, subs:[] };
   function pbEmit(){ if(!pb.cache) return; var list = Object.keys(pb.cache).map(function(k){ return clone(pb.cache[k]); }); pb.subs.forEach(function(f){ f(list); }); }
@@ -1439,9 +1450,11 @@ function supabaseStore(sb){
     });
     chan = chan.on("postgres_changes", { event:"*", schema:"public", table:"phaseb" }, pbChange);
     var first = true;
-    chan.subscribe(function(st){ if(st === "SUBSCRIBED"){ if(!first) loadAll(); first = false; } });
+    chan.subscribe(function(st){ chanUp = st === "SUBSCRIBED"; if(st === "SUBSCRIBED"){ if(!first) loadAll(); first = false; } });
   }
-  document.addEventListener("visibilitychange", function(){ if(!document.hidden) loadAll(); });
+  /* Back to the tab: reload every table only if the last load was 30 s ago or more, or Realtime isn't connected (19 Dec:
+     a 2-second switch to Google Meet used to run 6 full-table SELECTs and several renders). */
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden && !(chanUp && Date.now() - lastLoad < 30000)) loadAll(); });
   window.addEventListener("online", loadAll);
   function watch(t){ return function(cb, err){
     (subs[t] = subs[t] || []).push(cb); (errs[t] = errs[t] || []).push(err || function(){});
@@ -1544,13 +1557,19 @@ async function connect(){
   try{ if(window.claude && typeof window.claude.use === "function") db = await window.claude.use("db"); }catch(e){ db = null; }
   startStore(db ? dbStore(db) : localStore(), db ? "account" : "local");
 }
+/* Signed out (19 Dec; guests use Sam's iPad): this device's plan copies, screen state (open lesson, half-played games) and
+   last email go too. */
+function signOutClear(){
+  try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf("lessonGames.plan.") === 0 || k === "lessonGames.ui.v2" || k === "lessonGames.lastEmail") localStorage.removeItem(k); }); }catch(e){}
+  UI = {}; AUTH.email = "";
+}
 async function connectSupabase(){
   try{ if(!window.supabase) await loadScript("supabase.js"); }catch(e){ STATUS = "error"; refresh(); return; }
   SB = window.supabase.createClient(SB_URL, SB_KEY, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storageKey:"lessonGames.auth" } });
   SB.auth.onAuthStateChange(function(ev, session){
     /* Signed out: drop what this page holds, and the next sign-in (another account, maybe a guest on Sam's iPad) starts the
        app afresh, so nothing the last account loaded is still in memory. */
-    if(ev === "SIGNED_OUT"){ AUTH.need = true; AUTH.sent = ""; AUTH.out = true; GUEST = false; RAW = { packs:[], results:[], students:[], boards:[], sheets:[], phaseb:[] }; scopeApply(); render(); }
+    if(ev === "SIGNED_OUT"){ AUTH.need = true; AUTH.sent = ""; AUTH.out = true; GUEST = false; RAW = { packs:[], results:[], students:[], boards:[], sheets:[], phaseb:[] }; scopeApply(); signOutClear(); render(); }
     else if(session && AUTH.need) setTimeout(function(){ afterSignIn(session); }, 0);
   });
   var r = await SB.auth.getSession();
@@ -1686,6 +1705,9 @@ function cellOn(grid, marks, c){ return grid[c] === -1 || marks.indexOf(grid[c])
 function hasLine(grid, marks, n){ return linesOf(n).some(function(l){ return l.every(function(c){ return cellOn(grid, marks, c); }); }); }
 function doneLines(grid, marks, n){ return linesOf(n).filter(function(l){ return l.every(function(c){ return cellOn(grid, marks, c); }); }); }
 function bgNeed(g){ return g.need || 1; }
+/* A student's screen in a live Bingo (class link, or a student link with the teacher there): Next call stays theirs (Sam: online
+   students call and mark their own cards); Show the word, Keep going and Finish are the teacher's (19 Dec). */
+function bgStuLive(run){ return !!(SMODE && (SMODE.cls || liveLocked(run))); }
 function bgLinesTxt(n){ return n === 1 ? "1 line" : n + " lines"; }
 function isFull(grid, marks){ return grid.every(function(x){ return x === -1 || marks.indexOf(x) !== -1; }); }
 /* "Cathy & Lily", "Cathy and Lily" and "Cathy, Lily" all mean two cards. */
@@ -1800,7 +1822,7 @@ TYPES.bingo = {
   view: function(run){
     var g = run.st, cur = g.current, item = cur ? g.items[cur.idx] : null, callHtml, claimsHtml = "", self = bgSelf(g), waiting = bgWaiting(g);
     if(!cur) callHtml = '<p class="notice">' + g.items.length + ' words in the bag. Tap First call to start.</p>';
-    else if(g.mode === "definition" && item.d) callHtml = '<div class="calldef">' + esc(item.d) + '</div>' + (cur.reveal ? '<div class="callword" style="font-size:clamp(28px,4vw,40px)">' + esc(item.w) + '</div>' : '<button class="btn ghost sm" data-a="bg-reveal">Show the word</button>');
+    else if(g.mode === "definition" && item.d) callHtml = '<div class="calldef">' + esc(item.d) + '</div>' + (cur.reveal ? '<div class="callword" style="font-size:clamp(28px,4vw,40px)">' + esc(item.w) + '</div>' : bgStuLive(run) ? "" : '<button class="btn ghost sm" data-a="bg-reveal">Show the word</button>');
     else callHtml = '<div class="callword">' + esc(item.w) + '</div>';
     var named = g.players.length > 1 || g.players[0] || bgShowTch(g);
     if(cur){
@@ -1828,7 +1850,7 @@ TYPES.bingo = {
     var banner = "";
     if(g.banner){
       var bk = g.banner.k, msg = (named ? esc(cardName(g, bk)) + ": " : "") + (g.banner.kind === "line" ? (bgNeed(g) > 1 ? bgLinesTxt(bgNeed(g)) : "a line") + " after " + g.lineAt[bk] : "a full card after " + g.fullAt[bk]) + " calls.";
-      banner = '<div class="overlay" role="dialog" aria-modal="true" aria-label="Bingo"><div class="pop"><div class="big">Bingo!</div><p>' + msg + '</p><div class="row"><button class="btn ghost" data-a="bg-keep">Keep going</button><button class="btn" data-a="finish">Finish</button></div></div></div>';
+      banner = '<div class="overlay" role="dialog" aria-modal="true" aria-label="Bingo"><div class="pop"><div class="big">Bingo!</div><p>' + msg + '</p>' + (bgStuLive(run) ? '<p class="muted">Your teacher decides what happens next.</p>' : '<div class="row"><button class="btn ghost" data-a="bg-keep">Keep going</button><button class="btn" data-a="finish">Finish</button></div>') + '</div></div>';
     }
     var callCol = '<section class="center callcol" aria-live="polite"><div class="ball' + (g.drop ? " drop" : "") + '"><span>' + (cur ? cur.n : "–") + '</span></div>' + callHtml + claimsHtml +
       '<button class="btn big-btn" data-a="bg-next"' + (waiting.length ? " disabled" : "") + '>' + label + '</button></section>';
@@ -1882,8 +1904,8 @@ TYPES.bingo = {
       if(bgSelf(g) && (cur.found || []).indexOf(kk) === -1) return false;
       bgResolve(g, kk, o); return true;
     }
-    if(a === "bg-reveal"){ cur.reveal = true; return true; }
-    if(a === "bg-keep"){ g.banner = null; return true; }
+    if(a === "bg-reveal"){ if(bgStuLive(run)) return false; cur.reveal = true; return true; }
+    if(a === "bg-keep"){ if(bgStuLive(run)) return false; g.banner = null; return true; }
     return false;
   },
   note: function(run, value){ var g = run.st, k = g.current && g.current.noteFor; if(k == null) return; var l = g.res[k].bad; if(l.length) l[l.length-1].note = value; var lg = (g.log || []).filter(function(x){ return x.o === "bad" && x.k === k; }).pop(); if(lg) lg.note = value; },
@@ -1988,7 +2010,7 @@ function livesHtml(s, left, used){
     return '<svg class="gallows" viewBox="0 0 190 216" role="img" aria-label="' + label + '">' + out + '</svg>';
   }
   if(kind === "balloons"){
-    var bl = ""; for(var b=0;b<s.lives;b++) bl += '<span class="balloon' + (b >= left ? " popped" : "") + (s.popped && b === left - 1 ? " pop" : "") + '"></span>';
+    var bl = ""; for(var b=0;b<s.lives;b++) bl += '<span class="balloon' + (b >= left ? " popped" : "") + (s.popped && b === left ? " pop" : "") + '"></span>';
     return '<div class="balloons" aria-label="' + label + '">' + bl + '</div>';
   }
   var h = ""; for(var k=0;k<s.lives;k++) h += '<span class="hmlife' + (k >= left ? " gone" : "") + (s.popped && k === left ? " fall" : "") + '">' + lifeSvg(kind, k) + '</span>';
@@ -2320,7 +2342,7 @@ TYPES.wheel = {
       right = '<div class="claims"><div class="claim"><div class="who">What did ' + esc(run.student || "she") + ' say? <span class="muted">(optional)</span></div><input type="text" data-note="wh" placeholder="I go to the park yesterday" value="' + esc(last ? last.note : "") + '"></div></div>' + spinBtn();
     } else right = segs.length ? spinBtn() : '<p class="notice">Every prompt has come up.</p><button class="btn big-btn" data-a="finish">Finish</button>';
     function spinBtn(){ return segs.length ? '<button class="btn big-btn" data-a="wh-spin">Spin</button>' : '<button class="btn big-btn" data-a="finish">Finish</button>'; }
-    var pick = (!s.spinning && s.current == null && segs.length) ? '<div class="section" style="width:100%;text-align:left"><h3 style="font-size:18px" class="muted">Or choose one</h3><div class="chips">' +
+    var pick = (!SMODE && !s.spinning && s.current == null && segs.length) ?   /* choosing by hand is the teacher's (19 Dec) */ '<div class="section" style="width:100%;text-align:left"><h3 style="font-size:18px" class="muted">Or choose one</h3><div class="chips">' +
       segs.map(function(i){ return '<button class="chip" data-a="wh-pick" data-i="' + esc(i) + '">' + esc(trunc(wheelLabel(s, i), 40)) + '</button>'; }).join("") + '</div></div>' : "";
     return '<div class="wheel-layout"><div class="center"><div class="wheelbox"><span class="pointer"></span>' + wheelSvg(s) + '</div></div>' +
       '<section class="center" aria-live="polite"><div class="progress">' + s.log.length + ' of ' + s.prompts.length + ' used</div>' + right + pick + '</section></div>';
@@ -2334,7 +2356,8 @@ TYPES.wheel = {
       w.style.transition = "transform " + dur + "ms cubic-bezier(.12,.75,.16,1)";
       w.style.transform = "rotate(" + s.rot + "deg)";
     }); });
-    setTimeout(function(){ s.spinning = false; s._animating = false; s.rotFrom = s.rot; s.current = s.target; s.picked = false; saveRun(); render(); }, dur + 120);
+    /* the spin lands in the state either way; the screen redraws only if this game is still the one on it (19 Dec) */
+    setTimeout(function(){ s.spinning = false; s._animating = false; s.rotFrom = s.rot; s.current = s.target; s.picked = false; if(UI.view === "play" && UI.run === run && run.st === s){ saveRun(); render(); } }, dur + 120);
   },
   act: function(run, a, el){
     var s = run.st;
@@ -2348,7 +2371,7 @@ TYPES.wheel = {
       var target = base + 360*5 + ((360 - ((center + jitter) % 360)) % 360);
       s.rotFrom = s.rot; s.rot = target; s.target = segs[k]; s.spinning = true; return true;
     }
-    if(a === "wh-pick"){ if(s.spinning) return false; s.noteFor = null; s.current = +el.getAttribute("data-i"); s.picked = true; return true; }
+    if(a === "wh-pick"){ if(SMODE || s.spinning) return false; s.noteFor = null; s.current = +el.getAttribute("data-i"); s.picked = true; return true; }
     if(a === "wh-mark"){
       if(s.current == null) return false;
       var m = el.getAttribute("data-m");
@@ -2565,7 +2588,7 @@ function qzBonusView(run){
   var s = run.st, b = s.bonus, down = b.stage === "shuffle" || b.stage === "pick" || (b.stage === "reveal" && !b.revealed);
   var cards = b.cards.map(function(c, k){
     var cls = "bcard" + (down ? " down" : "") + (b.revealed ? (k === b.picked ? " picked" : " other") : "");
-    return '<button class="' + cls + '" id="bc' + k + '" style="' + bPos(b.pos[k]) + ';transition:' + qzBonusTrans(b.n) + '" data-a="qz-pick" data-k="' + k + '"' + (b.stage === "pick" ? "" : " disabled") + ' aria-label="Card ' + (b.pos[k] + 1) + '"><span class="in">' + qzCardFace(c) + '<span class="b">?</span></span></button>';
+    return '<button class="' + cls + '" id="bc' + k + '" style="' + bPos(+b.pos[k]) + ';transition:' + qzBonusTrans(b.n) + '" data-a="qz-pick" data-k="' + k + '"' + (b.stage === "pick" ? "" : " disabled") + ' aria-label="Card ' + (Number(b.pos[k]) + 1) + '"><span class="in">' + qzCardFace(c) + '<span class="b">?</span></span></button>';
   }).join("");
   var msg = b.stage === "show" ? "Remember the cards!" : b.stage === "pick" ? "Pick a card" : b.stage === "reveal" ? (b.revealed ? qzCardLabel(b.cards[b.picked]) + "!" + (b.cards[b.picked].life ? " Tap it before you answer." : "") : "…") : "Shuffling…";
   return '<section class="center">' + qzBoard(s) + '<h2 class="bonus-h">Bonus round' + ((b.n || 1) > 1 ? " · level " + b.n : "") + '</h2><p class="covermsg" aria-live="polite">' + esc(msg) + '</p><div class="bwrap">' + cards + '</div>' +
@@ -3223,10 +3246,11 @@ TYPES.spelling = {
     if(s.phase === "review" || s.phase === "end"){
       var right = s.log.filter(function(x){ return x.ok; }).length;
       var rows = s.log.map(function(x, n){
-        return '<button class="sprow ' + (x.ok ? "ok" : "no") + '" data-a="sp-flip" data-n="' + n + '" title="Tap to change the mark"><span class="w">' + esc(x.w) + '</span><span class="t">' + (x.typed ? esc(x.typed) : '<span class="muted">(blank)</span>') + '</span><span class="m">' + (x.ok ? "✓" : "✗") + (x.override ? " *" : "") + '</span></button>';
+        var tg = SMODE ? "div" : "button";   /* a student's screen shows the marks; only the teacher changes them (19 Dec) */
+        return '<' + tg + ' class="sprow ' + (x.ok ? "ok" : "no") + '"' + (SMODE ? "" : ' data-a="sp-flip" data-n="' + n + '" title="Tap to change the mark"') + '><span class="w">' + esc(x.w) + '</span><span class="t">' + (x.typed ? esc(x.typed) : '<span class="muted">(blank)</span>') + '</span><span class="m">' + (x.ok ? "✓" : "✗") + (x.override ? " *" : "") + '</span></' + tg + '>';
       }).join("");
       return '<section class="center">' + '<div class="verdict ok">' + right + ' of ' + s.log.length + ' right</div>' +
-        '<div class="splist">' + rows + '</div><p class="hint" style="text-align:center">Tap a word to change its mark (e.g. a typo you accept). Changed marks show *.</p>' +
+        '<div class="splist">' + rows + '</div>' + (SMODE ? "" : '<p class="hint" style="text-align:center">Tap a word to change its mark (e.g. a typo you accept). Changed marks show *.</p>') +
         '<button class="btn big-btn" data-a="finish">Finish</button></section>';
     }
     if(liveMirror(run)) return spWatchView(run);
@@ -3279,7 +3303,7 @@ TYPES.spelling = {
     if(a === "sp-go" || a === "sp-go-ok" || a === "sp-go-no"){ if(SMODE) return false; var gr = spGoTap(run, a, el); return gr === "jump"; }
     if(a === "sp-pick"){ if(SMODE || (s.phase !== "type" && s.phase !== "shown")) return false; UI.spPick = !UI.spPick; SP_GO = -1; render(); return false; }
     if(a === "sp-flip"){
-      var x = s.log[+el.getAttribute("data-n")]; if(!x || (s.phase !== "review" && s.phase !== "end")) return false;
+      var x = s.log[+el.getAttribute("data-n")]; if(SMODE || !x || (s.phase !== "review" && s.phase !== "end")) return false;
       x.ok = !x.ok; x.override = !x.override; return true;
     }
     return false;
@@ -3394,6 +3418,7 @@ TYPES.cards = {
 /* ------------------------------ TYPE THE ANSWER ------------------------------ */
 /* "prompt = answer" per line; "/" separates accepted answers. */
 function tyAlts(b){ return String(b || "").split("/").map(function(x){ return x.trim(); }).filter(Boolean); }
+var TY_SUB = 0;   /* Type the Answer: when the last answer went in */
 function tyNorm(t, caps){ var x = String(t || "").replace(/[’‘`´]/g, "'").replace(/\s+/g, " ").trim().replace(/[.!?]+$/, ""); return caps ? x : x.toLowerCase(); }
 TYPES.typeit = {
   label: "Type the Answer", letter: "⌨",
@@ -3424,11 +3449,11 @@ TYPES.typeit = {
     if(s.phase === "shown"){
       return '<section class="center">' + board + top + '<div class="tyq">' + esc(it.f) + '</div><div class="verdict ' + (x.ok ? "ok" : "no") + '">' + (x.ok ? "Right!" : "Not quite") + '</div>' +
         (x.ok ? '<div class="spword">' + esc(x.typed) + '</div>' : '<div class="aufix"><span class="was">' + (x.typed ? esc(x.typed) : "—") + '</span><span class="now">' + esc(tyAlts(it.b).join(" / ")) + '</span></div>') +
-        '<div class="row" style="justify-content:center"><button class="btn big-btn" data-a="ty-next">Next</button>' + (x.ok ? "" : '<button class="btn ghost" data-a="ty-accept">Accept it anyway</button>') + '</div></section>';
+        '<div class="row" style="justify-content:center"><button class="btn big-btn" data-a="ty-next">Next</button>' + (x.ok || SMODE ? "" : '<button class="btn ghost" data-a="ty-accept">Accept it anyway</button>') + '</div></section>';
     }
     return '<section class="center">' + board + top + '<div class="tyq">' + esc(it.f) + '</div>' +
       '<input type="text" id="tyIn" class="tyin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the answer" value="' + esc(s.draft || "") + '">' +
-      '<button class="btn big-btn" data-a="ty-check">Check</button>' + (SMODE ? "" : '<p class="hint" style="text-align:center">Online: type what ' + esc(run.student || "the student") + ' says.</p>') + '</section>';
+      '<p class="sp-msg" id="tyMsg" role="status"></p><button class="btn big-btn" data-a="ty-check">Check</button>' + (SMODE ? "" : '<p class="hint" style="text-align:center">Online: type what ' + esc(run.student || "the student") + ' says.</p>') + '</section>';
   },
   after: function(run){
     var inp = $("tyIn"); if(!inp) return;
@@ -3442,15 +3467,19 @@ TYPES.typeit = {
     if(a === "ty-check"){
       if(s.phase !== "type") return false;
       var inp = $("tyIn"), typed = String(inp ? inp.value : s.draft).replace(/\s+/g, " ").trim();
+      /* as in the Spelling Test (19 Dec): a blank box never submits, and a second Enter within 1 s is a slip */
+      if(Date.now() - TY_SUB < 1000) return false;
+      if(!typed){ var tm = $("tyMsg"); if(tm) tm.textContent = "Type the answer first."; if(inp){ inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); try{ inp.focus({ preventScroll:true }); }catch(e){} } return false; }
+      TY_SUB = Date.now();
       var ok = !!typed && tyAlts(it.b).some(function(al){ return tyNorm(al, s.caps) === tyNorm(typed, s.caps); });
       s.log.push({ ii:ii, f:it.f, b:it.b, typed:typed, ok:ok, override:false }); s.draft = ""; s.phase = "shown"; return true;
     }
     if(a === "ty-accept"){
-      var x = s.log[s.log.length - 1]; if(s.phase !== "shown" || !x || x.ok) return false;
+      var x = s.log[s.log.length - 1]; if(SMODE || s.phase !== "shown" || !x || x.ok) return false;   /* the teacher's call only (19 Dec) */
       x.ok = true; x.override = true; return true;
     }
     if(a === "ty-next"){
-      if(s.phase !== "shown") return false;
+      if(s.phase !== "shown" || Date.now() - TY_SUB < 1000) return false;
       var last = s.log[s.log.length - 1];
       s.q.shift(); if(!last.ok && s.repeat) s.q.push(ii);
       s.phase = "type"; return true;
@@ -3473,12 +3502,12 @@ TYPES.typeit = {
   items: function(run){
     var s = run.st;
     return qSummaryRows(s).map(function(r){
-      var it = s.items[r.ii], firstTry = r.tries[0], note = [];
+      var it = s.items[r.ii], note = [];
       var wrongs = r.tries.filter(function(x){ return !x.ok; }).map(function(x){ return "“" + (x.typed || "blank") + "”"; });
       if(wrongs.length) note.push("wrote " + wrongs.join(", "));
       if(r.tries.some(function(x){ return x.override; })) note.push("teacher’s call");
       note.push("answer: " + tyAlts(it.b).join(" / "));
-      return { item:it.f, result: r.first ? "first try" : r.ever ? "right on try " + (r.tries.map(function(x){ return x.ok; }).indexOf(true) + 1) : "not right yet", ok:r.first && !firstTry.override, note:note.join(" · "), secs:r.secs };
+      return { item:it.f, result: r.first ? "first try" : r.ever ? "right on try " + (r.tries.map(function(x){ return x.ok; }).indexOf(true) + 1) : "not right yet", ok:r.first, note:note.join(" · "), secs:r.secs };   /* accepted by the teacher: right (19 Dec), noted as the teacher's call */
     });
   }
 };
@@ -3550,7 +3579,7 @@ TYPES.match = {
       var fix = s.checked && filled && t !== i && !s.retry ? '<span class="mu-fix">✓ ' + esc(s.pairs[i].b) + '</span>' : "";
       return '<div class="mu-row"><div class="mu-l">' + esc(s.pairs[i].f) + '</div><button class="' + cls + '" data-a="mu-slot" data-i="' + i + '">' + (filled ? esc(s.pairs[t].b) : '<span class="muted">Tap a tile, then here</span>') + fix + '</button></div>';
     }).join("");
-    var tiles = pg.tiles.filter(function(t){ return !placedTiles[t]; }).map(function(t){ return '<button class="mu-tile' + (s.sel === t ? " sel" : "") + '" data-a="mu-tile" data-i="' + t + '">' + esc(s.pairs[t].b) + '</button>'; }).join("");
+    var tiles = pg.tiles.filter(function(t){ return !placedTiles[t]; }).map(function(t){ return '<button class="mu-tile' + (s.sel === t ? " sel" : "") + '" data-a="mu-tile" data-i="' + esc(t) + '">' + esc(s.pairs[t].b) + '</button>'; }).join("");
     var all = pg.rows.every(function(i){ return s.place[i] != null; }), wrong = pg.rows.filter(function(i){ return s.place[i] !== i; }).length, last = s.p >= s.pages.length - 1;
     var btn = !s.checked ? '<button class="btn big-btn" data-a="mu-check"' + (all ? "" : " disabled") + '>Check</button>'
       : (wrong && s.retry ? '<button class="btn big-btn" data-a="mu-again">Try the wrong ones again</button><button class="btn ghost" data-a="mu-next">' + (last ? "See the results" : "Next page") + '</button>'
@@ -3615,11 +3644,11 @@ function muSortView(run){
   var boxes = s.groups.map(function(g, gi){
     var inside = s.use.filter(function(i){ return s.place[i] === gi; }).map(function(i){
       var cls = "so-item" + (s.checked ? (s.items[i].g === gi ? " ok" : " no") : "");
-      return '<button class="' + cls + '" data-a="so-out" data-i="' + i + '">' + esc(s.items[i].f) + '</button>';
+      return '<button class="' + cls + '" data-a="so-out" data-i="' + esc(i) + '">' + esc(s.items[i].f) + '</button>';
     }).join("");
-    return '<div class="so-box' + (s.sel != null && !s.checked ? " target" : "") + '" data-a="so-box" data-i="' + gi + '" role="button" tabindex="0"><h4>' + esc(g) + '</h4>' + inside + '</div>';
+    return '<div class="so-box' + (s.sel != null && !s.checked ? " target" : "") + '" data-a="so-box" data-i="' + esc(gi) + '" role="button" tabindex="0"><h4>' + esc(g) + '</h4>' + inside + '</div>';
   }).join("");
-  var tiles = s.tiles.filter(function(t){ return !placed[t]; }).map(function(t){ return '<button class="mu-tile' + (s.sel === t ? " sel" : "") + '" data-a="mu-tile" data-i="' + t + '">' + esc(s.items[t].f) + '</button>'; }).join("");
+  var tiles = s.tiles.filter(function(t){ return !placed[t]; }).map(function(t){ return '<button class="mu-tile' + (s.sel === t ? " sel" : "") + '" data-a="mu-tile" data-i="' + esc(t) + '">' + esc(s.items[t].f) + '</button>'; }).join("");
   var all = s.use.every(function(i){ return s.place[i] != null; }), wrong = s.use.filter(function(i){ return s.place[i] !== s.items[i].g; }).length;
   var fixes = s.checked && wrong && !s.retry ? '<p class="hint">Should be: ' + s.use.filter(function(i){ return s.place[i] !== s.items[i].g; }).map(function(i){ return esc(s.items[i].f) + " → " + esc(s.groups[s.items[i].g]); }).join(" · ") + '</p>' : "";
   var btn = !s.checked ? '<button class="btn big-btn" data-a="mu-check"' + (all ? "" : " disabled") + '>Check</button>' : (wrong && s.retry ? '<button class="btn big-btn" data-a="mu-again">Try the wrong ones again</button><button class="btn ghost" data-a="finish">See the results</button>' : '<button class="btn big-btn" data-a="finish">See the results</button>');
@@ -3695,7 +3724,8 @@ function parseWhack(text){
   });
   return rounds.filter(function(r){ return r.hit.length; });
 }
-function whStat(s, w, correct){ var k = w.toLowerCase(); if(!s.stats[k]) s.stats[k] = { w:w, correct:correct, shown:0, hit:0, missed:0 }; return s.stats[k]; }
+/* One tally per word per round (19 Dec): a word let go in round 1 and hit in round 2 is right in round 2. */
+function whStat(s, w, correct, r){ r = r == null ? s.r : r; var k = r + ":" + w.toLowerCase(); if(!s.stats[k]) s.stats[k] = { w:w, correct:correct, r:r, shown:0, hit:0, missed:0 }; return s.stats[k]; }
 TYPES.whack = {
   label: "Whack-a-Mole", letter: "W",
   blurb: "Moles pop up with words; the student taps only the right ones before they hide. Records every wrong tap and every right mole missed.",
@@ -3714,7 +3744,7 @@ TYPES.whack = {
     var o = game.options || {}, rounds = parseWhack(game.block);
     if(game._only){ var set = {}; game._only.forEach(function(w){ set[itemKey(w)] = 1; }); rounds = rounds.map(function(r){ var h = r.hit.filter(function(w){ return set[itemKey(w)]; }); return { prompt:r.prompt, hit: h.length ? h : r.hit, miss:r.miss }; }); }
     var st = { rounds:rounds, r:0, phase:"ready", time:(+o.time || 60) * 1000, speed:whLevel(o.speed), left:0, score:0, stats:{}, roundLog:[], log:[] };
-    rounds.forEach(function(r){ r.hit.forEach(function(w){ whStat(st, w, true); }); r.miss.forEach(function(w){ whStat(st, w, false); }); });
+    rounds.forEach(function(r, ri){ r.hit.forEach(function(w){ whStat(st, w, true, ri); }); r.miss.forEach(function(w){ whStat(st, w, false, ri); }); });
     return st;
   },
   view: function(run){
@@ -3738,7 +3768,8 @@ TYPES.whack = {
     var id = Math.random(), boardEl = $("whBoard"); s.loopId = id;
     /* Ramp: one word at a time at first, then more as the round goes on (Easy tops out at two). */
     var lv = whLevel(s.speed), up = WH_UP[lv], top = lv === 2 ? 2 : 3, holes = [], lastT = Date.now(), nextSpawn = 300, rd = s.rounds[s.r];
-    var rl = { hit:0, wrong:0, missed:0 };
+    if(!s.rl || s.rl.r !== s.r) s.rl = { r:s.r, hit:0, wrong:0, missed:0 };   /* in the state, so a pause / resume keeps the round's tally (19 Dec) */
+    var rl = s.rl;
     function alive(){ return UI.view === "play" && UI.run === run && run.st === s && !run.paused && s.phase === "play" && s.loopId === id && document.body.contains(boardEl); }
     function el(k){ return boardEl.querySelector('[data-k="' + k + '"]'); }
     function show(k, w, correct){ var m = el(k); holes[k] = { w:w, correct:correct, until: up, hit:false }; m.className = "wh-mole up"; m.firstChild.textContent = w; whStat(s, w, correct).shown++; }
@@ -3760,8 +3791,8 @@ TYPES.whack = {
       s.left -= dt; var bar = $("whBar"); if(bar) bar.style.width = Math.max(0, 100 * s.left / s.time) + "%";
       for(var k=0;k<9;k++){ var x = holes[k]; if(!x) continue; x.until -= dt; if(x.until <= 0){ if(x.correct && !x.hit){ whStat(s, x.w, true).missed++; rl.missed++; } hide(k); } }
       if(s.left <= 0){
-        s.phase = "roundend"; s.roundLog.push(rl);
         for(var j=0;j<9;j++) if(holes[j] && holes[j].correct && !holes[j].hit){ whStat(s, holes[j].w, true).missed++; rl.missed++; }
+        s.phase = "roundend"; s.roundLog.push({ hit:rl.hit, wrong:rl.wrong, missed:rl.missed }); delete s.rl;
         s.log.push({ round:s.r, hit:rl.hit, wrong:rl.wrong, missed:rl.missed });
         saveRun(); render(); return;
       }
@@ -3785,7 +3816,8 @@ TYPES.whack = {
     return false;
   },
   summary: function(run){
-    var s = run.st, parts = [], L = Object.keys(s.stats).map(function(k){ return s.stats[k]; });
+    var s = run.st, parts = [], by = {}, L = [];
+    Object.keys(s.stats).forEach(function(k){ var x = s.stats[k], key = (x.correct ? "+" : "-") + x.w.toLowerCase(); if(!by[key]){ by[key] = { w:x.w, correct:x.correct, hit:0, missed:0 }; L.push(by[key]); } by[key].hit += x.hit; by[key].missed += x.missed; });   /* the summary adds a word's rounds up */
     var wrong = L.filter(function(x){ return !x.correct && x.hit; }).map(function(x){ return x.w + (x.hit > 1 ? " ×" + x.hit : ""); });
     if(wrong.length) parts.push("tapped by mistake: " + wrong.join(", "));
     var missed = L.filter(function(x){ return x.correct && x.missed; }).map(function(x){ return x.w + (x.missed > 1 ? " ×" + x.missed : ""); });
@@ -3796,10 +3828,11 @@ TYPES.whack = {
   },
   score: function(run){ var s = run.st, hits = s.roundLog.reduce(function(a, r){ return a + r.hit; }, 0), wrong = s.roundLog.reduce(function(a, r){ return a + r.wrong; }, 0); return { total:s.score, max:null, text: s.score + " points · " + hits + " hits · " + wrong + " wrong taps" }; },
   items: function(run){
-    var s = run.st;
+    var s = run.st, multi = s.rounds.length > 1;
     return Object.keys(s.stats).map(function(k){ return s.stats[k]; }).filter(function(x){ return x.shown; }).map(function(x){
-      if(x.correct) return { item:x.w, result: x.missed ? (x.hit ? "hit " + x.hit + ", let go " + x.missed : "let go " + x.missed) : "hit " + x.hit, ok: x.hit > 0 && !x.missed, note:"a right answer · appeared " + x.shown };
-      return { item:x.w, result: x.hit ? "tapped by mistake" + (x.hit > 1 ? " ×" + x.hit : "") : "left alone", ok: !x.hit, note:"a wrong answer · appeared " + x.shown };
+      var rn = multi && x.r != null ? " · round " + (x.r + 1) : "";
+      if(x.correct) return { item:x.w, result: x.missed ? (x.hit ? "hit " + x.hit + ", let go " + x.missed : "let go " + x.missed) : "hit " + x.hit, ok: x.hit > 0 && !x.missed, note:"a right answer · appeared " + x.shown + rn };
+      return { item:x.w, result: x.hit ? "tapped by mistake" + (x.hit > 1 ? " ×" + x.hit : "") : "left alone", ok: !x.hit, note:"a wrong answer · appeared " + x.shown + rn };
     });
   }
 };
@@ -3875,11 +3908,16 @@ TYPES.cross = {
   placeholder: "a room where you cook = kitchen\nyou sleep in this room = bedroom\nyou wash your hands in this = sink\na soft seat for two or three people = sofa",
   defaults: function(){ return { showWrong:false }; },
   optionsHtml: function(o){ return '<div class="hint" id="cwCount"></div><div class="field"><label class="check"><input type="checkbox" id="cwShow"' + (o.showWrong ? " checked" : "") + '><span><b>Show the answer when a word is wrong</b><br><span class="muted">Off: a wrong word is marked red and the student can try again.</span></span></label></div>'; },
-  wireOptions: function(){ function upd(){ var st = cwSetup({ block:$("gBlock").value }), n = st.pairs.length, out = st.lay ? st.lay.left.length : 0; $("cwCount").textContent = n ? n + (n === 1 ? " word" : " words") + (out ? " · " + out + " won’t fit in the grid: " + st.lay.left.map(function(i){ return st.pairs[i].ans; }).join(", ") : "") : ""; } $("gBlock").addEventListener("input", upd); upd(); },
+  wireOptions: function(){ function upd(){ var st = cwSetup({ block:$("gBlock").value }), n = st.pairs.length, out = st.lay ? st.lay.left.length : 0; $("cwCount").textContent = n ? n + (n === 1 ? " word" : " words") + (out ? " · " + out + " won’t fit in the grid: " + st.lay.left.map(function(i){ return st.pairs[i].ans; }).join(", ") : "") : ""; } var tm = null; $("gBlock").addEventListener("input", function(){ clearTimeout(tm); tm = setTimeout(upd, 250); }); upd(); },   /* the layout (up to 60 tries) waits for a pause in typing (19 Dec) */
   readOptions: function(){ return { showWrong: $("cwShow").checked }; },
   validate: function(block){ var st = cwSetup({ block:block }); if(st.pairs.length < 2) return "Add at least two clues: clue = answer."; if(st.pairs.some(function(x){ return !x.ans; })) return "Every line needs an answer."; return null; },
   start: function(game){
     var st = cwSetup(game), o = game.options || {};
+    if(game._only){   /* Retry the misses (19 Dec): a crossword of the missed words only */
+      var want = {}; game._only.forEach(function(w){ want[itemKey(w)] = 1; });
+      var keep = st.pairs.filter(function(x){ return want[itemKey(x.ans)]; });
+      if(keep.length) st = { pairs:keep, lay:cwBuild(keep, hash(game.block)) };
+    }
     return { pairs:st.pairs, lay:st.lay, entry:{}, state:{}, sel:0, showWrong:!!o.showWrong, draft:"", log:[], warn:"" };
   },
   view: function(run){
@@ -3887,7 +3925,7 @@ TYPES.cross = {
     if(window.innerWidth >= 900 && window.innerWidth / window.innerHeight >= 1.25) cs = Math.max(20, Math.min(46, Math.floor(600 / lay.cols), Math.floor((window.innerHeight - 190) / lay.rows) - 2));
     var shown = {};
     Object.keys(s.entry).sort(function(a, b){ return (s.entry[a].t || 0) - (s.entry[b].t || 0); }).forEach(function(wi){ var wd = lay.words[wi], e = s.entry[wi].v; for(var i=0;i<e.length;i++) shown[(wd.r + (wd.dir === "d" ? i : 0)) + "," + (wd.c + (wd.dir === "a" ? i : 0))] = { ch:e[i], wi:+wi }; });
-    lay.words.forEach(function(wd, wi){ if(s.state[wi] === "ok"){ var a = s.pairs[wd.k].a; for(var i=0;i<a.length;i++) shown[(wd.r + (wd.dir === "d" ? i : 0)) + "," + (wd.c + (wd.dir === "a" ? i : 0))] = { ch:a[i], wi:wi }; } });
+    lay.words.forEach(function(wd, wi){ if(s.state[wi] === "ok" || s.state[wi] === "shown"){ var a = s.pairs[wd.k].a;   /* shown: the answer, not the wrong letters (19 Dec) */ for(var i=0;i<a.length;i++) shown[(wd.r + (wd.dir === "d" ? i : 0)) + "," + (wd.c + (wd.dir === "a" ? i : 0))] = { ch:a[i], wi:wi }; } });
     var selCells = {}, sw = lay.words[s.sel]; if(sw){ for(var q=0;q<s.pairs[sw.k].a.length;q++) selCells[(sw.r + (sw.dir === "d" ? q : 0)) + "," + (sw.c + (sw.dir === "a" ? q : 0))] = 1; }
     var cells = "";
     for(var R=0; R<lay.rows; R++) for(var C=0; C<lay.cols; C++){
@@ -4569,7 +4607,7 @@ TYPES.spot = {
       }
       if(s.fix === "say"){
         return '<section class="center">' + board + top + lead + words(false) + '<div class="bd-hint">How should it be? (Say it)</div>' +
-          '<details class="se-key"><summary class="muted">Answer for you</summary>' + esc(it.fixes.join("  /  ")) + '</details>' +
+          (SMODE ? "" : '<details class="se-key"><summary class="muted">Answer for you</summary>' + esc(it.fixes.join("  /  ")) + '</details>') +   /* never on a student page (19 Dec) */
           '<div class="row" style="justify-content:center"><button class="btn ok big-btn" data-a="se-said" data-m="good">Fixed it</button><button class="btn no big-btn" data-a="se-said" data-m="work">Not quite</button></div></section>';
       }
     }
@@ -4610,7 +4648,8 @@ TYPES.spot = {
     if(a === "se-check"){
       if(s.phase !== "fix" || s.fix !== "type") return false;
       var inp = $("seIn"), typed = String(inp ? inp.value : (s.draft || "")).replace(/\s+/g, " ").trim();
-      var fixed = it.fixes.some(function(f){ var r = seRegion(it.w, f); return seNorm(typed) === seNorm(r.want) || seNorm(typed) === seNorm(f); });
+      /* case-blind (the box doesn't capitalise), unless the mistake is only the case: "i went to taipei" → "I went to Taipei" (19 Dec) */
+      var fixed = it.fixes.some(function(f){ var r = seRegion(it.w, f), cs = tyNorm(it.w) === tyNorm(f), n = function(x){ return cs ? seNorm(x) : seNorm(x).toLowerCase(); }; return n(typed) === n(r.want) || n(typed) === n(f); });
       done({ found:!s.shown, fixed:fixed, ok:!s.shown && !s.taps.length && fixed, typed:typed }); return true;
     }
     if(a === "se-said"){
@@ -4706,7 +4745,7 @@ TYPES.odd = {
     if(s.phase === "pick") return '<section class="center">' + board + top + '<div class="bd-hint">Which one doesn’t belong?</div>' + tiles + (s.taps.length ? '<p class="notice">Not that one — try again.</p>' : "") + '</section>';
     if(s.phase === "why"){
       return '<section class="center">' + board + top + '<div class="verdict ok">' + (s.taps.length ? "Got it!" : "Right first tap!") + '</div>' + tiles + '<div class="bd-hint">Why doesn’t it belong?</div>' +
-        (it.why ? '<details class="se-key"><summary class="muted">Answer for you</summary>' + esc(it.why) + '</details>' : "") +
+        (it.why && !SMODE ? '<details class="se-key"><summary class="muted">Answer for you</summary>' + esc(it.why) + '</details>' : "") +
         '<div class="row" style="justify-content:center"><button class="btn ok" data-a="od-why" data-m="good">Good reason</button><button class="btn no" data-a="od-why" data-m="work">Needs work</button><button class="btn ghost" data-a="od-why" data-m="skip">Skip</button></div></section>';
     }
     var x = s.log[s.log.length - 1];
@@ -4944,8 +4983,6 @@ TYPES.bingo.items = function(run){
   var g = run.st, multi = g.players.length > 1;
   return (g.log || []).map(function(x){ return { item:g.items[x.idx].w, who: multi ? cardName(g, x.k) : "", result: x.o === "ok" ? (g.claim ? "good sentence" : "found") : x.o === "bad" ? "not right yet" : "didn’t find", ok: x.o === "ok", note:(x.note ? "“" + x.note + "”" : "") + (x.first && x.first.length ? (x.note ? " · " : "") + "tapped " + x.first.map(function(w){ return "“" + w + "”"; }).join(", ") + " first" : ""), secs:x.secs }; });
 };
-TYPES.hangman.score = function(run){ var s = run.st, n = s.log.filter(function(x){ return x.solved; }).length; return { total:n, max:s.log.length, text:n + "/" + s.log.length + " words solved" }; };
-TYPES.hangman.items = function(run){ return run.st.log.map(function(x){ return { item:x.w, result: x.solved ? "solved" : x.shown ? "shown" : "not solved", ok:x.solved, note: (x.wrong.length ? "wrong: " + x.wrong.join(" ").toUpperCase() : "") + (x.clue ? (x.wrong.length ? " · " : "") + (x.bought ? "clue bought (1 life)" : "clue used") : ""), secs:x.secs }; }); };
 TYPES.anagrams.score = function(run){ var s = run.st, n = s.log.filter(function(x){ return x.solved && x.tries === 1; }).length, pts = s.points != null && s.total != null; return { total: pts ? s.total : n, max: pts ? s.points * s.log.length : s.log.length, right:n, asked:s.log.length, text: (pts ? s.total + " points · " : "") + n + "/" + s.log.length + " first try" }; };
 TYPES.anagrams.items = function(run){ return run.st.log.map(function(x){ return { item:x.w, result: !x.solved ? "shown" : x.tries === 1 ? "first try" : x.tries + " tries", ok: x.solved && x.tries === 1, note: (x.wrongs.length ? "tried: " + x.wrongs.join(", ") : "") + (x.bought ? (x.wrongs.length ? " · " : "") + "clue bought" : ""), points:x.pts, secs:x.secs }; }); };
 TYPES.wheel.score = function(run){ var s = run.st, n = s.log.filter(function(x){ return x.mark === "good"; }).length; return { total:n, max:s.log.length, text:n + "/" + s.log.length + " good answers" }; };
@@ -5153,7 +5190,7 @@ TYPES.typhoon = {
   view: function(run){
     var s = run.st, role = tyRole(run), master = role === "master", rev = tyRevealHtml(run);
     if(!master){
-      var msg = s.swapped && !SMODE ? (s.unlocked ? "Your turn to pick a box!" : (run.student || "Your student") + " is the teacher now. Answer the question first!") : s.unlocked ? (SMODE && s.pick ? "Opening " + esc(s.pick) + "…" : tyTeacherTurn(s) ? "Pick a box for " + esc(tyTurnName(s)) + "!" : "Pick a box!") : tyTeacherTurn(s) ? esc(tyTurnName(s)) + "’s turn" : "Answer the question first!";
+      var msg = s.swapped && !SMODE ? (s.unlocked ? "Your turn to pick a box!" : esc(run.student || "Your student") + " is the teacher now. Answer the question first!") : s.unlocked ? (SMODE && s.pick ? "Opening " + esc(s.pick) + "…" : tyTeacherTurn(s) ? "Pick a box for " + esc(tyTurnName(s)) + "!" : "Pick a box!") : tyTeacherTurn(s) ? esc(tyTurnName(s)) + "’s turn" : "Answer the question first!";
       var tools = SMODE ? "" : '<div class="ty-tools">' + (s.swapped ? '<button class="btn ghost sm" data-a="tp-swap">⇄ Swap back</button>' : (s.unlocked ? '<button class="btn ghost sm" data-a="tp-lock">Lock</button>' : '<button class="btn sm" data-a="tp-unlock">Let them pick</button>' + (tyTeacherTurn(s) ? '<button class="btn sm" data-a="tp-rand">🎲 Random box</button>' : "")) + '<button class="btn ghost sm" data-a="tp-view" data-v="master" title="Teacher view: shows what is in the boxes">Teacher view</button>') + '</div>';
       return '<section class="ty ty-board"><p class="ty-msg' + (s.unlocked ? " go" : "") + '" role="status">' + msg + '</p>' + tyCells(run, "board") + tyLegendHtml(s) + tyTally(run, tyScorer(run)) + tools + '</section>' + rev;
     }
@@ -5339,7 +5376,10 @@ function bsMsgHtml(s){
 /* One grid. kind: "fleet" (my ships + the other side's shots), "shots" (my shots on their sea), "place". */
 function bsGridHtml(run, kind){
   var s = run.st, n = s.n, teacher = !SMODE, myFleet, theirShots, myShots, sunkCells = {}, peek = {};
-  if(kind === "fleet" || kind === "place"){
+  /* "sfire" (19 Dec): one screen, the student's shot taken on the teacher's screen. The student's shots at the teacher's
+     sea, the teacher's ships drawn only once sunk: what the student's own screen would show, nothing more. */
+  if(kind === "sfire"){ myShots = s.sShots; s.tSunk.forEach(function(sh){ sh.forEach(function(c){ sunkCells[c] = 1; }); }); }
+  else if(kind === "fleet" || kind === "place"){
     myFleet = kind === "place" ? bsCellsOf((run.hid && run.hid.draft) || [], s.fleet, n) : teacher ? (run.hid && run.hid.fleet) || [] : s.sFleet || bsCellsOf((run.hid && run.hid.draft) || [], s.fleet, n);
     theirShots = kind === "place" ? {} : teacher ? s.sShots : s.tShots;
     var mySunk = teacher ? s.tSunk.map(function(c){ return bsShipAt(myFleet, c[0]); }) : s.sSunk;
@@ -5349,17 +5389,17 @@ function bsGridHtml(run, kind){
     if(teacher){ s.sSunk.forEach(function(k){ ((s.sFleet || [])[k] || []).forEach(function(c){ sunkCells[c] = 1; }); }); if(BS_PEEK && s.sFleet) s.sFleet.forEach(function(sh, k){ if(s.sSunk.indexOf(k) === -1) sh.forEach(function(c, j){ peek[c] = sh.length === 1 ? "pk one" : j === 0 ? "pk " + (sh[1] - sh[0] === 1 ? "h0" : "v0") : j === sh.length - 1 ? "pk " + (sh[1] - sh[0] === 1 ? "h1" : "v1") : "pk " + (sh[1] - sh[0] === 1 ? "hm" : "vm"); }); }); }
     else s.tSunk.forEach(function(sh){ sh.forEach(function(c){ sunkCells[c] = 1; }); });
   }
-  var canFire = kind === "shots" && s.phase === "play" && (teacher ? s.turn === "t" : s.turn === "s" && s.unlocked && s.pick < 0);
+  var canFire = kind === "sfire" ? s.phase === "play" && s.turn === "s" && s.unlocked : kind === "shots" && s.phase === "play" && (teacher ? s.turn === "t" : s.turn === "s" && s.unlocked && s.pick < 0);
   var head = '<div class="bs-h"></div>' + Array.apply(null, { length:n }).map(function(_, k){ return '<div class="bs-h">' + (k + 1) + '</div>'; }).join(""), rows = "";
   for(var r = 0; r < n; r++){
     rows += '<div class="bs-h">' + "ABCDEFGHIJ".charAt(r) + '</div>';
     for(var c = 0; c < n; c++){
       var i = r * n + c, cls = "bs-c", lab = bsCoord(i, n), tag = "div", extra = "";
-      if(kind === "shots"){
+      if(kind === "shots" || kind === "sfire"){
         var v = myShots[String(i)];
         if(sunkCells[i]) cls += " ship sunk"; else if(peek[i]) cls += " " + peek[i];
         if(v === 1) cls += " hit"; else if(v === 0) cls += " miss";
-        if(canFire && v == null){ tag = "button"; extra = ' data-a="bs-fire" data-c="' + i + '"'; }
+        if(canFire && v == null){ tag = "button"; extra = ' data-a="' + (kind === "sfire" ? "bs-sfire" : "bs-fire") + '" data-c="' + i + '"'; }
         if(s.pick === i) cls += " picked";
       } else {
         var k = bsShipAt(myFleet, i), w = theirShots[String(i)];
@@ -5418,6 +5458,11 @@ TYPES.battleships = {
     else {
       var sn = esc(bsName(s, "s"));
       if(s.turn === "t"){ status = '<p class="bs-turn go" role="status">Your turn: tap a square on ' + sn + '’s sea.</p>'; btns = '<button class="btn ghost sm" data-a="bs-skip">Skip my turn</button><button class="btn ghost sm" data-a="bs-extra">Extra shot for ' + sn + '</button>'; }
+      else if(s.unlocked && !liveLocked(run)){   /* one screen (19 Dec): no student screen to fire from, so they tap here */
+        var tn = esc(bsName(s, "t"));
+        return '<section class="bs bs-play">' + bsMsgHtml(s) + '<p class="bs-turn go" role="status">' + sn + '’s shot: tap a square on ' + tn + '’s sea.</p><div class="row bs-btns"><button class="btn ghost sm" data-a="bs-lock">Lock again</button></div>' +
+          '<div class="bs-two tab-shots"><div class="bs-side bs-shots"><h4>' + tn + '’s sea <small>' + s.tSunk.length + "/" + s.fleet.length + ' sunk</small></h4>' + bsGridHtml(run, "sfire") + '</div></div></section>';
+      }
       else if(s.unlocked){ status = '<p class="bs-turn" role="status">' + sn + '’s turn: waiting for their shot…</p>'; btns = '<button class="btn ghost sm" data-a="bs-lock">Lock again</button>'; }
       else { status = '<p class="bs-turn" role="status">' + sn + '’s turn.</p>'; btns = '<button class="btn big-btn bs-go" data-a="bs-let">Let them fire</button>'; }
     }
@@ -5494,6 +5539,10 @@ TYPES.battleships = {
       return true;
     }
     if(SMODE) return false;
+    if(a === "bs-sfire"){
+      if(s.turn !== "s" || !s.unlocked || liveLocked(run) || !bsFire(run, "s", +el.getAttribute("data-c"))) return false;
+      s.unlocked = false; s.pick = -1; if(!s.winner) s.turn = "t"; return true;
+    }
     if(a === "bs-let"){ if(s.turn !== "s" || s.unlocked) return false; s.unlocked = true; s.pick = -1; return true; }
     if(a === "bs-lock"){ if(!s.unlocked) return false; s.unlocked = false; s.pick = -1; return true; }
     if(a === "bs-extra"){ s.turn = "s"; s.unlocked = true; s.pick = -1; return true; }
@@ -6358,6 +6407,7 @@ TYPES.td = {
     var fin = run.partial ? "" : s.phase === "over" ? (s.won ? "Won: all " + TD_WAVES + " waves" : "Game over at wave " + s.wave) : (last >= 1 ? "Stopped at wave " + last : "Stopped before wave 1");
     return hd + ": " + (fin ? fin + " · " : "") + parts.join(", ");
   },
+  played: function(run){ var s = tdClean(run.st); return s.cleared > 0 || s.kills > 0 || s.phase === "wave" || s.phase === "over"; },
   score: function(run){ var s = tdClean(run.st); return { total:null, max:null, text: s.phase === "over" ? (s.won ? "Won! All " + TD_WAVES + " waves" : "Game over at wave " + s.wave) : "Wave " + (s.phase === "wave" ? s.wave : s.cleared) + " · " + s.lives + " lives" }; },
   items: function(run){
     var s = tdClean(run.st);
@@ -7104,6 +7154,7 @@ function viewGameEdit(){
   if(t.wireOptions) t.wireOptions();
 }
 
+function stuSettings(run){ var t = TYPES[run.type]; try{ return !!(t.settings && t.settings(run)); }catch(e){ return false; } }
 function viewPlay(){
   var run = UI.run; if(!run){ go("home"); return; }
   var t = TYPES[run.type], paused = !!run.paused;
@@ -7111,7 +7162,7 @@ function viewPlay(){
     (SMODE ? "" : '<span class="lp" title="Lesson points so far">★ ' + fmtPts(lessonPoints(run.packId, { gameId:run.gameId, points: gamePoints(run.type, run.st, t.score ? t.score(run) : null) })) + '</span>') +
     (paused || SMODE || CH_TYPES.indexOf(run.type) === -1 ? "" : '<button class="btn ghost sm ic" data-a="challenge" aria-label="Challenge" title="Challenge: a quick language task before play carries on"' + (run.st.ch || run.st.phase === "over" || run.st.winner ? " disabled" : "") + '>⚡</button>') +
     (paused || (t.noPause && t.noPause(run)) ? "" : '<button class="btn ghost sm ic" data-a="pause" aria-label="Pause" title="Pause"' + (run.st.spinning ? " disabled" : "") + '>❚❚</button>') +
-    (paused ? "" : '<button class="btn ghost sm ic" data-a="settings" aria-label="Settings" title="Settings">⚙</button>') +
+    (paused || (SMODE && !stuSettings(run)) ? "" : '<button class="btn ghost sm ic" data-a="settings" aria-label="Settings" title="Settings">⚙</button>') +   /* a student's ⚙ only when there's something in it (19 Dec) */
     (SMODE && SMODE.cls ? "" : '<button class="btn ghost sm ic" data-a="finish-ask" aria-label="Finish or quit" title="Finish or quit">✕</button>') + '</header>' + (!SMODE && isTestPack(getPack(run.packId)) ? sbxStripe() : "") + (!SMODE ? gstStripe() : "") +
     '<main class="stage">' + (run.prev && !paused ? '<p class="lasttime">Last time: ' + esc(run.prev) + '</p>' : "") + (paused ? '<div class="pausebox"><h1>Paused</h1><p class="muted">The game and its timer are stopped, and paused time isn’t counted.</p><button class="btn big-btn" data-a="resume-run">Resume</button></div>' : (function(){ try{ return t.view(run); }catch(e){ run.broken = true; return '<p class="notice">Something went wrong drawing this game. Tap ✕ to save or quit it.</p>'; } })()) + '</main>';
   if(CLOCKT){ clearInterval(CLOCKT); CLOCKT = null; }
@@ -7119,7 +7170,7 @@ function viewPlay(){
   if(SPAD){ var spd = paused ? "" : spadHtml(run); if(spd) $("app").insertAdjacentHTML("beforeend", spd); else SPAD = null; }
   if(!paused) CLOCKT = setInterval(function(){ var e = $("clock"); if(!e || UI.view !== "play" || UI.run !== run || run.paused){ clearInterval(CLOCKT); CLOCKT = null; return; } e.textContent = fmtClock(clockMs(run)); }, 1000);
   if(UI.finishAsk){
-    var played = (run.st.log || []).length + (run.st.bonusLog || []).length;
+    var played = t.played ? t.played(run) : (run.st.log || []).length + (run.st.bonusLog || []).length;   /* TD keeps no log (19 Dec) */
     $("app").insertAdjacentHTML("beforeend", '<div class="overlay" role="dialog" aria-modal="true" aria-label="Finish"><div class="pop setpop"><h3 style="margin-bottom:10px">Finish this game?</h3>' +
       '<p class="muted" style="margin-top:0">' + (SMODE ? "Finish shows your score and a message to send your teacher." : played ? "Save keeps the results for the after-class report. Quit throws this play away, as if it never happened." : "Nothing has been scored yet, so saving would record a score of 0. Quit throws this play away, as if it never happened.") + '</p>' +
       (function(){ /* Finish later: Typhoon / Battleships carry on next lesson */
@@ -7132,12 +7183,13 @@ function viewPlay(){
   }
   if(paused) return;
   if(UI.settingsOpen) $("app").insertAdjacentHTML("beforeend", '<div class="overlay" role="dialog" aria-modal="true" aria-label="Settings"><div class="pop setpop"><h3 style="margin-bottom:14px">Settings</h3>' +
+    /* 19 Dec: the game's own controls (Teacher view, Show outlines, Tower Defence…) and Undo first; the Looks folded at the bottom */
+    (function(){ var sh = t.settings ? t.settings(run) : ""; return sh ? '<div class="gameset">' + (t.settingsTitle ? '<h3 style="margin:0 0 12px">' + esc(t.settingsTitle) + '</h3>' : "") + sh + '</div>' : ""; })() +
     (SMODE ? "" : (function(){ var cu = t.canUndo ? t.canUndo(run) : UNDO.length; return '<button class="setopt" data-a="undo"' + (cu ? "" : " disabled") + '><b>↶ Undo last move</b><small>' + (cu ? (t.undo ? "Takes back the last build, upgrade or sale." : "Takes back the last answer or move, and its score.") : "Nothing to undo yet.") + '</small></button>'; })()) +
     (SMODE || run.type !== "spelling" || liveMirror(run) || (run.st.phase !== "type" && run.st.phase !== "shown") ? "" :
       '<button class="setopt" data-a="sp-pick" aria-expanded="' + !!UI.spPick + '"><b>↪ Go to word</b><small>Back to a word answered by mistake, or on past one they’re stuck on. Every word gets an answer before the end.</small></button>' +
       (UI.spPick ? '<div class="splist sp-all sp-pickl" id="spPickL">' + spRowsHtml(run, "solo") + '</div>' : "")) +
-    (SMODE ? "" : (function(){ var pk = getPack(run.packId) || {}, cur = pk.look || "", usual = lookById(studentLook(pk.student) || "bright").name; return '<span class="legend" style="margin-top:16px">Look — this lesson</span>' + [["", "Usual (" + usual + ")"]].concat(LOOKS.map(function(l){ return [l.id, l.name]; })).map(function(x){ return '<button class="setopt" data-a="set-look" data-v="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '"><b>' + esc(x[1]) + '</b></button>'; }).join("") + '<div class="hint">Colours and lives only — scores aren’t affected. Applies to every game in this lesson.</div>'; })()) +
-    (function(){ var sh = t.settings ? t.settings(run) : ""; return sh ? '<h3 style="margin:18px 0 14px">' + esc(t.settingsTitle || "Display") + '</h3>' + sh : ""; })() +
+    (SMODE ? "" : (function(){ var pk = getPack(run.packId) || {}, cur = pk.look || "", usual = lookById(studentLook(pk.student) || "bright").name, curName = cur ? lookById(cur).name : "Usual (" + usual + ")"; return '<details class="lookset"><summary class="legend">Look — this lesson: ' + esc(curName) + '</summary><div class="lookrow">' + [["", "Usual (" + usual + ")"]].concat(LOOKS.map(function(l){ return [l.id, l.name]; })).map(function(x){ return '<button class="setopt" data-a="set-look" data-v="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '"><b>' + esc(x[1]) + '</b></button>'; }).join("") + '</div><div class="hint">Colours and lives only — scores aren’t affected. Applies to every game in this lesson.</div></details>'; })()) +
     '<div class="row" style="margin-top:18px"><button class="btn" data-a="settings">Done</button></div></div></div>');
   var note = document.querySelector("[data-note]");
   if(note) note.addEventListener("input", function(){ t.note(run, note.value.trim()); saveRun(); });
@@ -8021,12 +8073,14 @@ function fmtPts(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g
    packs/<id>.runsheet  the rs_build spec, saved by the planning chat at Gate 5 (app lines may carry
                         "game": "g2"). The paper PDF is built from the same spec.
    sheets/<packId>      { id, packId, student, lp, date, updatedAt, marks {key: value}, finished, finishedAt,
-                          rows [ {block, type, label, mark} ], gaps [labels], summary (plain text) }
+                          rows [ {block, type, label, mark} ], gaps [labels], summary (plain text),
+                          mt {key: ms} when each mark was last changed (19 Dec; a cleared mark keeps its time) }
    Marks: "y" ran / "n" didn't run / missing = not marked (asked at Phase B). Keys come from the block label
    and the line's own text, so a re-saved plan keeps the marks on lines that didn't change.
    students/<slug>.runsheet  no longer read (was "online" | "always"); every lesson with a run sheet opens on it.
    ===================================================================== */
 var SHEETS = {}, RS_LOCAL = {}, RS_DIRTY = {}, RS_TIMER = null, RS_SAVING = 0, RS_PEND = false, RS_TICK = null;
+var RS_VER = {}, RS_BASE = {}, RS_MT = 0;   /* edits made here (count), the server copy last merged, the last edit time (19 Dec) */
 var RS_PLAN = ["no", "too long", "instructions", "level", "materials"];
 
 /* An online lesson: the run sheet's format says so, or a class link is connected, or this is the student's own device.
@@ -8081,24 +8135,49 @@ function rsLayout(spec){
 }
 function rsEnd(spec){ var t = rsHm(spec.start) || 0; spec.blocks.forEach(function(b){ t += +b.mins || 0; }); return t; }
 
-/* working copy: the saved doc, or local edits not yet saved */
+/* Working copy: the saved doc merged with edits made here. Ticks never undo themselves (19 Dec): each mark carries the
+   time it was last changed (mt), and when a server copy arrives (a save's Realtime echo, a refetch, the other device)
+   each mark keeps whichever change is newer. A copy older than what is on screen can't untick anything, and the phone
+   and the iPad ticking different boxes within a second both keep both. If this device has a change the server copy
+   lacks, it saves again. Marks with no time (sheets saved before 19 Dec) take the server's value. */
+function rsStamp(){ var t = Date.now(); RS_MT = t > RS_MT ? t : RS_MT + 1; return RS_MT; }
+function rsMerge(srv, loc){
+  var out = clone(srv), lm = loc.marks || {}, lt = loc.mt || {}, ahead = false;
+  out.marks = out.marks && typeof out.marks === "object" ? out.marks : {}; out.mt = out.mt && typeof out.mt === "object" ? out.mt : {};
+  Object.keys(lt).forEach(function(k){
+    if(!((+lt[k] || 0) > (+out.mt[k] || 0))) return;
+    out.mt[k] = lt[k]; ahead = true;
+    if(lm[k] == null) delete out.marks[k]; else out.marks[k] = clone(lm[k]);
+  });
+  if(loc.finished && !out.finished){ out.finished = true; out.finishedAt = loc.finishedAt || null; ahead = true; }
+  return { doc: out, ahead: ahead };
+}
 function rsDoc(pid){
-  if(!RS_DIRTY[pid] || !RS_LOCAL[pid]){ var s = SHEETS[pid]; RS_LOCAL[pid] = s ? clone(s) : { id: pid, packId: pid, marks: {} }; if(!RS_LOCAL[pid].marks) RS_LOCAL[pid].marks = {}; }
-  return RS_LOCAL[pid];
+  var s = SHEETS[pid], l = RS_LOCAL[pid];
+  if(!l){ l = RS_LOCAL[pid] = s ? clone(s) : { id: pid, packId: pid, marks: {} }; RS_BASE[pid] = s; }
+  else if(s && RS_BASE[pid] !== s){
+    RS_BASE[pid] = s; var m = rsMerge(s, l); l = RS_LOCAL[pid] = m.doc;
+    if(m.ahead){ RS_VER[pid] = (RS_VER[pid] || 0) + 1; RS_DIRTY[pid] = true; clearTimeout(RS_TIMER); RS_TIMER = setTimeout(function(){ rsFlush(pid); }, 700); }
+  }
+  if(!l.marks || typeof l.marks !== "object") l.marks = {};
+  if(!l.mt || typeof l.mt !== "object") l.mt = {};
+  return l;
 }
 function rsGet(pid, k){ var v = rsDoc(pid).marks[k]; return v == null ? "" : v; }
 function rsSet(pid, k, v){
   var d = rsDoc(pid);
   if(v == null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.length)) delete d.marks[k]; else d.marks[k] = v;
+  d.mt[k] = rsStamp(); RS_VER[pid] = (RS_VER[pid] || 0) + 1;
   RS_DIRTY[pid] = true; clearTimeout(RS_TIMER); RS_TIMER = setTimeout(function(){ rsFlush(pid); }, 700); rsPaintState();
 }
 function rsFlush(pid){
   clearTimeout(RS_TIMER); RS_TIMER = null;
   var p = getPack(pid);
   if(!RS_DIRTY[pid] || !p || !rsSpec(p) || !STORE) return Promise.resolve();
-  var out = rsBuildDoc(p, rsDoc(pid)); delete out._gapKeys;
-  RS_DIRTY[pid] = false; RS_SAVING++; SHEETS[pid] = clone(out); RS_LOCAL[pid] = clone(out); rsPaintState();
-  return STORE.saveSheet(out).then(function(){ RS_SAVING--; rsPaintState(); }, function(e){ RS_SAVING--; RS_DIRTY[pid] = true; rsPaintState(); saveErr(e); });
+  var out = rsBuildDoc(p, rsDoc(pid)), ver = RS_VER[pid] || 0; delete out._gapKeys;
+  /* still dirty until the save is confirmed, and after that only clean if nothing changed here meanwhile (19 Dec) */
+  RS_SAVING++; RS_LOCAL[pid] = clone(out); rsPaintState();
+  return STORE.saveSheet(out).then(function(){ RS_SAVING--; if((RS_VER[pid] || 0) === ver) RS_DIRTY[pid] = false; rsPaintState(); }, function(e){ RS_SAVING--; RS_DIRTY[pid] = true; rsPaintState(); saveErr(e); });
 }
 function rsFlushAll(){ Object.keys(RS_DIRTY).forEach(function(pid){ if(RS_DIRTY[pid]) rsFlush(pid); }); }
 
@@ -8192,7 +8271,7 @@ function rsBuildDoc(p, d){
   endRow("Other mistakes", "end.other", g("end.other"), false);
   L.push(""); L.push(gaps.length ? "UNMARKED — ask at Phase B: " + gaps.join(" · ") : "Everything is marked.");
   return { id: p.id, packId: p.id, student: p.student || spec.student || "", lp: p.lp || spec.lp || null, date: p.date || "", updatedAt: nowIso(),
-    marks: clone(M), finished: !!d.finished, finishedAt: d.finishedAt || null, rows: rows, gaps: gaps, summary: L.join("\n"), _gapKeys: gapKeys };
+    marks: clone(M), mt: clone(d.mt || {}), finished: !!d.finished, finishedAt: d.finishedAt || null, rows: rows, gaps: gaps, summary: L.join("\n"), _gapKeys: gapKeys };
 }
 
 /* ---------- screen ---------- */
@@ -8244,6 +8323,14 @@ function rsLine(p, x, G, gk, ja){
   if(t === "write") return '<div class="rs-ln"><span class="rs-lbl">' + esc(ln.label) + '</span>' + rsIn(pid, k, "", ln.label) + '</div>';
   return "";
 }
+function rsNowText(nowM, nowBlk, endM){ return "Now " + rsFmt(nowM) + (nowBlk ? " · " + esc(nowBlk.label) : nowM >= endM ? " · lesson time over" : ""); }
+function rsClock(){
+  var e = $("rsNow"), p = getPack(UI.packId), spec = rsSpec(p); if(UI.view !== "sheet" || !e || !spec) return;
+  var nowM = rsHm(rsNow()), endM = rsEnd(spec), nowBlk = null;
+  rsLayout(spec).forEach(function(b){ if(nowM >= b.start && nowM < b.start + b.mins) nowBlk = b; });
+  e.innerHTML = rsNowText(nowM, nowBlk, endM);
+  document.querySelectorAll("main.rs section.rs-blk").forEach(function(sec){ sec.classList.toggle("now", !!nowBlk && sec.id === nowBlk.key); });
+}
 function rsTyping(){ var a = document.activeElement; return !!(a && a.getAttribute && a.getAttribute("data-rsin")); }
 function rsPaintState(){
   var e = $("rsState"); if(!e || UI.view !== "sheet") return;
@@ -8286,7 +8373,7 @@ function viewSheet(){
   $("app").innerHTML = navBar("sheet", p, { cls:"rs-top", title: esc(packTitle(p)) + ' · run sheet', right: '<button class="btn sm' + (d.finished ? " ghost" : "") + '" data-a="rs-finish">' + (d.finished ? "Finished ✓" : "Finish") + '</button>' }) +
     '<main class="wrap rs"><p class="rs-meta">' + esc([spec.student || p.student, "LP" + (spec.lp || p.lp || ""), spec.date || fmtDate(p.date), spec.start, spec.length ? spec.length + " min" : "", spec.format].filter(Boolean).join(" · ")) + '</p>' + pbPrevHtml(p) +
     (spec.spine ? '<p class="rs-spine"><b>Spine:</b> ' + esc(spec.spine) + '</p>' : "") +
-    '<div class="rs-state"><span class="pill" id="rsState"><i></i></span>' + (isToday ? '<span class="pill">Now ' + rsNow() + (nowBlk ? " · " + esc(nowBlk.label) : nowM >= endM ? " · lesson time over" : "") + '</span>' : "") + '</div>' +
+    '<div class="rs-state"><span class="pill" id="rsState"><i></i></span>' + (isToday ? '<span class="pill" id="rsNow">' + rsNowText(nowM, nowBlk, endM) + '</span>' : "") + '</div>' +
     '<p class="muted" style="font-size:15px;margin:4px 0 0">Tap once for ✓ ran, again for ✗ didn’t run, again to clear. Nothing marked = asked at Phase B.</p>' +
     flHtml(p) + clsBarHtml(p) + resume + blocks + (spec.flex ? '<p class="rs-info"><b>If long:</b> ' + esc(spec.flex) + '</p>' : "") + end + '</main>';
   rsPaintState();
@@ -8299,8 +8386,9 @@ function viewSheet(){
   }
   /* keep the saved reading up to date when a game result arrives */
   var saved = SHEETS[pid];
-  if(saved && !RS_DIRTY[pid] && saved.summary !== info.summary){ RS_DIRTY[pid] = true; RS_LOCAL[pid] = clone(saved); clearTimeout(RS_TIMER); RS_TIMER = setTimeout(function(){ rsFlush(pid); }, 900); }
-  if(!RS_TICK) RS_TICK = setInterval(function(){ if(UI.view === "sheet" && !rsTyping() && !UI.rsFinish) render(); }, 30000);
+  if(saved && !RS_DIRTY[pid] && saved.summary !== info.summary){ RS_DIRTY[pid] = true; RS_VER[pid] = (RS_VER[pid] || 0) + 1; clearTimeout(RS_TIMER); RS_TIMER = setTimeout(function(){ rsFlush(pid); }, 900); }
+  /* every 30 s only the clock and the current block move (19 Dec): no redraw, so an open dialog or a half-typed line stays */
+  if(!RS_TICK) RS_TICK = setInterval(rsClock, 30000);
   if(UI.sheetAt){   /* from a plan heading's 📋: that step's line, else its block */
     var at = rsFindAt(UI.sheetAt); UI.sheetAt = null; saveUI();
     if(at){ SCROLL_PEND = false; at.scrollIntoView({ block:"start" }); at.classList.add("pl-hit"); setTimeout(function(){ at.classList.remove("pl-hit"); }, 1600); return; }
@@ -8381,7 +8469,7 @@ function rsHandle(a, el){
   if(a === "rs-gaps"){ UI.rsFinish = false; UI.rsGaps = true; render(); var f = document.querySelector(".rs-ln.gap,.rs-pg.gap"); if(f) f.scrollIntoView({ block: "center" }); return; }
   if(a === "rs-done"){
     if(!rsGet(pid, "end.fin")) rsSet(pid, "end.fin", rsNow());
-    var dd = rsDoc(pid); RS_DIRTY[pid] = true; dd.finished = true; dd.finishedAt = nowIso();
+    var dd = rsDoc(pid); RS_DIRTY[pid] = true; RS_VER[pid] = (RS_VER[pid] || 0) + 1; dd.finished = true; dd.finishedAt = nowIso();
     UI.rsFinish = false; UI.rsGaps = false;
     rsFlush(pid).then(function(){ toast(STATUS === "account" ? "Run sheet saved for the after-class report." : "Run sheet saved on this device."); });
     render(); return;
@@ -8799,6 +8887,8 @@ function rsFindAt(at){
   return e;
 }
 /* Open a lesson game the way the run sheet's Play does; ret = where its Back goes ("sheet" or "plan"). */
+/* Hard mode ticked in setup (Hangman, Anagrams): Play starts hard, from the lesson page, the run sheet / plan and a homework link (19 Dec) */
+function hardStart(gm){ return !!(gm && (gm.options || {}).hard && (gm.type === "hangman" || gm.type === "anagrams")); }
 function playLessonGame(p, gid, ret){
   var gm = (p.games || []).filter(function(x){ return x.id === gid; })[0]; if(!gm || !TYPES[gm.type]) return;
   var bad = TYPES[gm.type].validate(gm.block, Object.assign({}, TYPES[gm.type].defaults(p), gm.options || {}));
@@ -8806,7 +8896,7 @@ function playLessonGame(p, gid, ret){
   if(UI.view === "sheet") rsFlush(p.id);
   UI.rsRet = ret === "sheet" ? p.id : null; UI.plRet = ret === "plan" ? p.id : null; UI.clsPlay = true;
   if(findRun(p.id, gm.id)){ resumeRun(p.id + "|" + gm.id); return; }
-  startRun(p, Object.assign({}, gm, { options: Object.assign({}, TYPES[gm.type].defaults(p), gm.options || {}), _replay: resultsFor(p.id, gm.id).length > 0 }));
+  startRun(p, Object.assign({}, gm, { options: Object.assign({}, TYPES[gm.type].defaults(p), gm.options || {}), _replay: resultsFor(p.id, gm.id).length > 0, _challenge: hardStart(gm) }));
 }
 function plWhen(iso){ try{ var d = new Date(iso); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" }) : fmtWhen(iso); }catch(e){ return ""; } }
 function viewPlan(){
@@ -9912,7 +10002,7 @@ function handle(a, el){
     var pk2 = getPack(UI.packId), gm = (pk2.games || []).filter(function(x){ return x.id === el.getAttribute("data-g"); })[0];
     var bad = TYPES[gm.type].validate(gm.block, Object.assign({}, TYPES[gm.type].defaults(pk2), gm.options || {}));
     if(bad){ toast("This game needs fixing first: " + bad); return; }
-    gm = Object.assign({}, gm, { options: Object.assign({}, TYPES[gm.type].defaults(pk2), gm.options || {}), _replay: resultsFor(pk2.id, gm.id).length > 0, _challenge: a === "play-ch" || (a === "play" && !!(gm.options || {}).hard && (gm.type === "hangman" || gm.type === "anagrams")) });   /* Hard mode ticked in setup: Play starts hard; ⋯ › Play in normal mode (play-nm) doesn't */
+    gm = Object.assign({}, gm, { options: Object.assign({}, TYPES[gm.type].defaults(pk2), gm.options || {}), _replay: resultsFor(pk2.id, gm.id).length > 0, _challenge: a === "play-ch" || (a === "play" && hardStart(gm)) });   /* Hard mode ticked in setup: Play starts hard; ⋯ › Play in normal mode (play-nm) doesn't */
     startRun(pk2, gm); return;
   }
   if(a === "retry"){
@@ -9947,7 +10037,7 @@ function handle(a, el){
   if(a === "copyres"){ copyText($("res").value).then(function(ok){ $("copied").textContent = ok ? "Copied." : "Copying is blocked here. Select the text and copy it."; if(!ok){ $("res").focus(); $("res").select(); } }); return; }
   if(a === "backlesson"){ var blp = UI.lastResult ? UI.lastResult.packId : UI.packId; go(lessonView(blp), { packId: blp }); return; }
   if(a === "hw-retry"){ hwSubmit(); return; }
-  if(a === "s-start"){ if(SMODE && SMODE.cls) return; if(SMODE && UI.view === "sdone") UI.liveFresh = true; if(SMODE){ startRun(PACKS[0], PACKS[0].games[0]); } return; }
+  if(a === "s-start"){ if(SMODE && SMODE.cls) return; if(SMODE && UI.view === "sdone") UI.liveFresh = true; if(SMODE){ var sg = PACKS[0].games[0]; startRun(PACKS[0], hardStart(sg) ? Object.assign({}, sg, { _challenge:true }) : sg); } return; }
   if(a === "slink"){ var spk = getPack(UI.packId), sg = (spk.games || []).filter(function(x){ return x.id === el.getAttribute("data-g"); })[0]; if(!sg) return;
     var se = TYPES[sg.type].validate(sg.block, Object.assign({}, TYPES[sg.type].defaults(spk), sg.options || {})); if(se){ toast(se); return; }
     UI.slink = { gid:sg.id, url:"" }; render();
@@ -10026,7 +10116,9 @@ document.addEventListener("visibilitychange", function(){
     var hk = TYPES[run.type] && TYPES[run.type].hide ? TYPES[run.type].hide(run) : "";   /* Tower Defence: a running wave pauses; otherwise only the clock stops */
     if(hk === "paused"){ tdSyncHold(run); saveRun(); if(UI.view === "play") render(); return; }
     run.act = clockMs(run);
-    if(hk !== "away" && run.st && !run.st.spinning){ run.paused = true; run.st._animating = false; } else run.away = true; /* mid-spin: stop the clock only */
+    /* The teacher's tab (19 Dec, Sam goes to Google Meet mid-lesson): the clock stops quietly, no Paused pop-up; ❚❚ still shows it.
+       Tower Defence's running wave still pauses (above). A student's page pauses as before. */
+    if(SMODE && hk !== "away" && run.st && !run.st.spinning){ run.paused = true; run.st._animating = false; } else run.away = true; /* mid-spin: stop the clock only */
     saveRun(); if(UI.view === "play") render();
   } else if(run.away){ run.away = false; run.resumedAt = Date.now(); saveRun(); }
 });

@@ -60,8 +60,9 @@ with sync_playwright() as p:
     s.reload(); s.wait_for_timeout(1200)
     check(s.evaluate("__T.UI.view") == "play" and s.evaluate("__T.UI.run && __T.UI.run.gameId") == "g2", "student reload resumes the same game")
     t.reload(); t.wait_for_timeout(1500)
-    check("Loading your lessons" not in t.inner_text("#app") and t.locator("[data-a=resume-run]").count() == 1, "teacher reload mid-game shows the game, not a stuck Loading screen")
-    t.click("[data-a=resume-run]"); t.wait_for_timeout(300)
+    # (19 Dec audit) hiding the teacher's tab no longer pauses it, so a reload comes back straight into the game (no Paused box)
+    check("Loading your lessons" not in t.inner_text("#app") and t.evaluate("__T.UI.view") == "play" and (t.locator("[data-a=resume-run]").count() == 1 or t.locator("[data-a=fc-flip], [data-a=fc-ok]").count() > 0), "teacher reload mid-game shows the game, not a stuck Loading screen")
+    if t.locator("[data-a=resume-run]").count(): t.click("[data-a=resume-run]"); t.wait_for_timeout(300)
     # 4. teacher quits -> student back to waiting
     t.click("[data-a=finish-ask]"); t.click("[data-a=discard]"); s.wait_for_timeout(500)
     check("Waiting for your teacher" in s.inner_text("#app"), "teacher's Quit takes the game off the student's screen")

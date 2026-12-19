@@ -1,0 +1,18 @@
+# Stops a blank-page deploy (19 Dec 2026): fails if index.html and app/index.html differ, or if the CSP hash in the page
+# doesn't match its inline script (the browser then refuses to run the app: commit aa3c78f fixed one of these).
+# The check itself is dev/check_build.py (no packages needed); dev/tests/build_check.py runs it with the other tests.
+name: Check build
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 dev/check_build.py

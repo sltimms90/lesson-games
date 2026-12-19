@@ -117,6 +117,11 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # (cards / list / misses / grid, several sections, RULE, NOTE, Chinese) → cards, rows and grids;
                                         # a line that won't parse → ⚠ plain text; a key without SHAPE, and an older plan, render exactly
                                         # as at 7a51701; folded, 44px toggles, HW Key; widths 1180 / 820 / 390 (shots/keys_*.png); no leak
+    python3 rs_sync.py                  # 19 Dec audit: run sheet ticks never undo themselves. Slow saves, ticks across a save, a refetch
+                                        # on coming back, a reload, typed feedback, phone + iPad on the same sheet (mock M.share), and
+                                        # the 30 s clock only moves the "Now" pill (no redraw)
+    python3 audit1219.py [section ...]  # 19 Dec audit fixes, one section each: bs td se hm hard wh cw spot ty sp stu tab out ui
+    python3 build_check.py              # dev/check_build.py (also the GitHub Action): index.html = app/index.html, CSP hash matches
 
 Build id: `build.py` also stamps `APP_B` (a hash of the script). Presence and every live message carry it. A class-link page
 that receives a game it can't take (`liveMsgOk` fails) from a different build reloads itself (once per build, once a minute,
@@ -183,6 +188,12 @@ swapped) and sends its own state back; the student's screen always takes the tea
 sends Typhoon only its size and the bonus meanings in use. Finish later keeps a game on the student's record
 (`students/<slug>.data.paused[<type>]`: state + hidden part), so backups, restore and the weekly snapshot carry it; no new
 table. The Typhoon bonus list and the Typhoon / Battleships presets are the teacher's settings, in the `students` row `~teacher`.
+
+Run sheet sync (19 Dec): each mark carries its edit time in the sheet doc (`mt[key]`). When the server copy changes,
+`rsDoc` merges it into the device copy mark by mark (`rsMerge`: the newer edit wins), and re-saves if this device has newer
+marks. The dirty flag clears only when the save that finished was the latest edit (`RS_VER`). The 30-second tick
+(`rsClock`) only updates the "Now" pill and highlight. `submit_homework.sql` has a rollback-only test,
+`dev/sql/submit_homework_test.sql` (ends "ALL PASS (n checks)").
 
 **After editing `app/index.html`, run `python3 dev/build.py`.** It stamps the Content-Security-Policy with the
 script's hash (otherwise the app won't run at all) and copies the app over `index.html`. Tests strip the CSP because

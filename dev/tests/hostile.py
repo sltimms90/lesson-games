@@ -147,6 +147,28 @@ with sync_playwright() as p:
         check(not bad and t.locator("[xssattr]").count() == 0, "%s: %d poisoned numbers for a game not on screen are dropped %s" % (g["type"], len(paths), bad[:3]))
     print("sent %d off-screen poisons" % sent)
     check(not [e for e in errs if "pwn" in e], "no errors from the poison %s" % errs[:3])
+    # (19 Dec audit) three views that put a state value or a name into markup without esc(): the Quiz bonus cards' positions,
+    # Match up · sort's indices, Typhoon's swapped message (the student's name). Poisoned state drawn straight on the teacher's screen.
+    import lg
+    lg.APP = lg.APP.replace("window.__T={", "window.__T={render:function(){render()},", 1)
+    c19 = b.new_context(viewport={"width":1180, "height":820}); e19 = []
+    g19 = [{"id":"q1", "type":"quiz", "title":"Quiz", "block":"2+2?\n*4\n5\n\n3+3?\n*6\n7", "options":{}},
+           {"id":"m1", "type":"match", "title":"Sort", "block":"Animals: cat, dog\nFood: rice, bread", "options":{"mode":"sort"}},
+           {"id":"y1", "type":"typhoon", "title":"Typhoon", "block":"", "options":{"size":3, "grid":[{"t":x, "m":""} for x in ["10", "20", "T", "x2", "50", "5", "25", "30", "40"]]}}]
+    t19 = teacher(c19, seed_db([{"id":"ev-lp1", "student":EVIL, "lp":1, "title":"Ev · LP1", "date":"2026-11-15", "updatedAt":"x", "games":g19}]), e19)
+    go_lesson(t19, "Ev · LP1", who="img src=x"); t19.wait_for_timeout(300)
+    if t19.evaluate("__T.UI.view") == "sheet": t19.click("[data-a=nav-games]"); t19.wait_for_timeout(300)
+    def poison19(gid, js, label):
+        t19.evaluate("() => { window.__pwn = null; }")
+        if t19.evaluate("__T.UI.view") == "play": t19.click("[data-a=lesson]"); t19.wait_for_timeout(300)
+        t19.click("[data-a=play][data-g=%s]" % gid); t19.wait_for_timeout(300)
+        t19.evaluate("([evil, eviln]) => { const s = __T.UI.run.st; " + js + "; __T.render(); }", [EVIL, EVILN]); t19.wait_for_timeout(400)
+        check(t19.evaluate("window.__pwn") is None and t19.locator("[onerror]").count() == 0, "%s: poisoned values stay text" % label)
+    poison19("q1", "s.phase = 'bonus'; s.bonus = { cards:[{v:10},{v:-5},{v:20},{v:5},{v:15},{v:-10}], pos:[eviln, eviln, eviln, eviln, eviln, eviln], stage:'pick', picked:null, revealed:false, n:1 }", "Quiz bonus card positions")
+    poison19("m1", "s.tiles = [eviln].concat(s.tiles); s.use = [eviln].concat(s.use); s.items[eviln] = { f:'x', g:0 }; s.place[eviln] = 0", "Match up · sort indices")
+    poison19("y1", "s.swapped = true; s.unlocked = false", "Typhoon swapped: the student's name")
+    check(not [e for e in e19 if "pwn" in e], "no errors from the poison %s" % e19[:3])
+    c19.close()
     # the real page, untouched: it runs under its CSP, and injected inline code is blocked
     raw = open(ROOT + "/index.html", encoding="utf-8").read()
     c = b.new_context(); pg = c.new_page(); perr = []; pg.on("pageerror", lambda e: perr.append(str(e)))

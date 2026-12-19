@@ -129,9 +129,10 @@ with sync_playwright() as p:
     t.set_viewport_size({"width":1180, "height":820})
     t.click("[data-a=backlesson]"); t.wait_for_timeout(300)
     t.click("[data-a=play][data-g=sp3]"); s.wait_for_selector("#spIn", timeout=6000); s.wait_for_timeout(500)
-    s.click("header [data-a=settings]"); s.wait_for_timeout(200)
+    has_gear = s.locator("header [data-a=settings]").count() > 0   # (19 Dec audit) no ⚙ on a student screen when it would be empty
+    if has_gear: s.click("header [data-a=settings]"); s.wait_for_timeout(200)
     check(s.locator("[data-a=sp-pick], #spPickL, [data-a=sp-go]").count() == 0, "student's screen: ⚙ has no Go to word, no word list anywhere")
-    s.click(".setpop [data-a=settings]"); s.wait_for_timeout(200)
+    if has_gear: s.click(".setpop [data-a=settings]"); s.wait_for_timeout(200)
     s.fill("#spIn", "aple"); s.press("#spIn", "Enter"); s.wait_for_timeout(150); s.keyboard.press("Enter"); s.wait_for_timeout(300)
     check(st(s)["phase"] == "shown" and "Not quite" in s.inner_text("#app"), "practice: a double Enter leaves “Not quite” on screen (the second Enter doesn't skip it)")
     ev(s, "() => { __T.spSub = 0; }"); s.keyboard.press("Enter"); s.wait_for_timeout(500)

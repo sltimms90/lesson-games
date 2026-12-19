@@ -56,7 +56,7 @@ with sync_playwright() as p:
     T.click("#clsBar [data-a=clink]"); T.wait_for_selector("#slinkUrl"); curl = T.input_value("#slinkUrl"); T.click("[data-a=clink-close]")
     S = student(ctx, curl, errs); S.wait_for_timeout(900)
     T.click("[data-a=play][data-g=g2]"); S.wait_for_selector(".sn-board", timeout=6000)
-    check(S.locator("[data-a=finish-ask]").count() == 0 and S.locator("[data-a=settings]").count() == 1, "class-link student has no ✕")
+    check(S.locator("[data-a=finish-ask]").count() == 0 and S.locator("[data-a=settings]").count() == 0, "class-link student has no ✕ (and no empty ⚙: Snakes has no student settings, 19 Dec audit)")
     check(T.locator("[data-a=finish-ask]").count() == 1, "teacher still has ✕")
     # Re-check 2: two teacher devices on the lesson page, a student plays a per-game link and saves: one result, not two
     T.click("[data-a=finish-ask]"); T.click("[data-a=discard]"); T.wait_for_timeout(300); S.close()
