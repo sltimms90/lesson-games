@@ -122,6 +122,9 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # the 30 s clock only moves the "Now" pill (no redraw)
     python3 audit1219.py [section ...]  # 19 Dec audit fixes, one section each: bs td se hm hard wh cw spot ty sp stu tab out ui
     python3 build_check.py              # dev/check_build.py (also the GitHub Action): index.html = app/index.html, CSP hash matches
+    python3 tdbest.py                   # 20 Dec: Tower Defence safety net (a copy back on the map choice offers "Carry on from wave N",
+                                        # live and in person; Start a new game; a real Start over gets no offer) and the connection
+                                        # log (⚙ → Copy connection log, teacher only; nothing written by the student's page; sign-out clears)
 
 Build id: `build.py` also stamps `APP_B` (a hash of the script). Presence and every live message carry it. A class-link page
 that receives a game it can't take (`liveMsgOk` fails) from a different build reloads itself (once per build, once a minute,
@@ -194,6 +197,13 @@ Run sheet sync (19 Dec): each mark carries its edit time in the sheet doc (`mt[k
 marks. The dirty flag clears only when the save that finished was the latest edit (`RS_VER`). The 30-second tick
 (`rsClock`) only updates the "Now" pill and highlight. `submit_homework.sql` has a rollback-only test,
 `dev/sql/submit_homework_test.sql` (ends "ALL PASS (n checks)").
+
+Tower Defence safety net (20 Dec, after LP580 where ▶ Resume showed the map choice on both screens; cause not found):
+`tdBestScan` (from `saveUI`, teacher's device only) keeps the furthest between-waves copy of each Tower Defence it holds in
+`lessonGames.tdBest.v1` (matched to the run's `startedAt`, 3 days). `tdBestFor` / `tdBestView`: a game back on `setup` offers
+it; `td-best` (use) puts it back as a new game number so the student's screen takes it. Connection log: `llog(ev, run, info)`
+writes `lessonGames.liveLog.v1` (last 300; time, event, type:game, game number, phase/cleared, detail), never on a student's
+page; ⚙ → Copy connection log (`llogText`). Both cleared by `signOutClear`.
 
 **After editing `app/index.html`, run `python3 dev/build.py`.** It stamps the Content-Security-Policy with the
 script's hash (otherwise the app won't run at all) and copies the app over `index.html`. Tests strip the CSP because
