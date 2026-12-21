@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kgLjXqMwDk34bDTfEmuOR3kkImXD01bkZHnF2zjhw98='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-N7WinlQqfscGFImwK3sG43/LZJZ4mCMzjSi9q2F2t8I='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1033,6 +1033,10 @@ li > .pl-fold{margin:0;display:inline-block;vertical-align:top}
 .clsbar.slim{padding:6px 10px;gap:6px 10px;font-size:15px}
 .clsbar > span{flex:1 1 16em;min-width:0}
 .clsbar > .btn{flex:none;margin-left:auto}
+.clsbar > .clsbar-r{display:flex;align-items:center;gap:6px 10px;flex:none;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.clsbar > .clsbar-r > .btn{flex:none}
+.seatst{font-size:14px;font-weight:600;white-space:nowrap;color:var(--muted)}
+.seatst.on{color:#1E8A5A}
 .daybar{margin:6px 0 10px;flex-wrap:wrap;gap:8px}
 .folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:12px}
 .folder{position:relative;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:4px 14px 14px 14px;padding:16px 14px 14px;display:flex;flex-direction:column;gap:4px;cursor:pointer;margin-top:10px}
@@ -1259,13 +1263,14 @@ var SB_MODE = /github\.io$/.test(location.hostname) && /\/app(\/|\/index\.html)?
 /* The teacher app's name: home heading and the browser tab (the repo and its address stay lesson-games). Student pages keep
    "Lesson Games": that's what students see and play. */
 var APP_NAME = "Lesson Desk";
-var STUDENT_PAGE = /^#[sc]=/.test(location.hash) || (/github\.io$/.test(location.hostname) && !SB_MODE);
+var STUDENT_PAGE = /^#[sci]=/.test(location.hash) || (/github\.io$/.test(location.hostname) && !SB_MODE);
 try{ document.title = STUDENT_PAGE ? "Lesson Games" : APP_NAME; }catch(e){}
 var SB_URL = "https://prglfopvovvxhzrejhzc.supabase.co", SB_KEY = "sb_publishable_iVsi1E8C4WNFXJAz6LfftQ_L4DBWJV0";
 var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email:"" }, SB = null;
-var LKEY = STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
+/* #i= is the iPad seat (22 Dec): its own key, so a class-link tab and the seat tab in one browser never share a screen state */
+var LKEY = /^#i=/.test(location.hash) ? "lessonGames.seat.v1" : STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "a67776a8e4";   /* build id, stamped by dev/build.py */
+var APP_B = "300b8a088c";   /* build id, stamped by dev/build.py */
 /* Spelling Test is off this list (19 Dec): it has no audio yet, so at home the student would see "Listen, then type the word" in
    silence. Links already sent still open (the student page doesn't check this list). */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "build", "spot", "odd", "phon", "bingo", "hilo"];
@@ -1569,7 +1574,7 @@ async function connectSupabase(){
   SB.auth.onAuthStateChange(function(ev, session){
     /* Signed out: drop what this page holds, and the next sign-in (another account, maybe a guest on Sam's iPad) starts the
        app afresh, so nothing the last account loaded is still in memory. */
-    if(ev === "SIGNED_OUT"){ AUTH.need = true; AUTH.sent = ""; AUTH.out = true; GUEST = false; RAW = { packs:[], results:[], students:[], boards:[], sheets:[], phaseb:[] }; scopeApply(); signOutClear(); render(); }
+    if(ev === "SIGNED_OUT"){ AUTH.need = true; AUTH.sent = ""; AUTH.out = true; GUEST = false; SEAT.rows = {}; SEAT.loaded = false; SEAT.open = false; RAW = { packs:[], results:[], students:[], boards:[], sheets:[], phaseb:[] }; scopeApply(); signOutClear(); render(); }
     else if(session && AUTH.need) setTimeout(function(){ afterSignIn(session); }, 0);
   });
   var r = await SB.auth.getSession();
@@ -1601,6 +1606,7 @@ function startStore(store, status){
   STORE.watchStudents(function(list){ RAW.students = list; scopeApply(); refresh(); }, function(){});
   STORE.watchBoards(function(list){ RAW.boards = list; scopeApply(); refresh(); }, function(){});
   STORE.watchSheets(function(list){ RAW.sheets = list; scopeApply(); LOADED.sheets = true; refresh(); }, function(){});
+  if(SB_MODE && STORE.kind === "supabase" && !GUEST) seatLoad().then(function(){ refresh(); }, function(){});   /* the iPad seat (22 Dec) */
   if(STORE.watchPhaseb) STORE.watchPhaseb(function(list){ RAW.phaseb = list; scopeApply(); LOADED.phaseb = true; refresh(); }, function(){});
   refresh();
 }
@@ -6605,6 +6611,7 @@ function sbHandle(a){
   return false;
 }
 function render(){
+  if(SMODE && SMODE.seat && (!SMODE.ready || SMODE.dead)) return viewSReady();   /* the iPad seat before its first answer, or replaced */
   if(SMODE && ["play", "sready", "sdone"].indexOf(UI.view) === -1) UI.view = "sready";
   applyLook();
   var v = UI.view;
@@ -6658,6 +6665,7 @@ function dataSection(){
   if(guestView()) return GUEST ? '<section class="section"><div class="row"><button class="btn ghost sm" data-a="sb-signout">Sign out</button></div></section>' : "";
   return '<section class="section"><h3>Your data</h3><div class="row">' +
     '<button class="btn ghost sm" data-a="backup">Download a backup</button>' +
+    (SB_MODE ? '<button class="btn ghost sm" data-a="seat-open">Student ' + esc(SEAT_NAME) + ' link</button>' : "") +
     (STORE && STORE.restore ? '<button class="btn ghost sm" data-a="restore">Restore from a backup file</button><input type="file" id="restoreFile" accept=".json,application/json" hidden>' : "") +
     (SB_MODE ? '<button class="btn ghost sm" data-a="sb-signout">Sign out</button>' : "") +
     '</div>' + (SB_MODE && AUTH.email ? '<p class="hint">Signed in as ' + esc(AUTH.email) + '</p>' : "") + '</section>';
@@ -6686,7 +6694,7 @@ function viewHome(){
     return '<li><button class="item" data-a="student" data-s="' + esc(k) + '"><span><b>' + esc(k || "No student") + '</b><small>' + g.length + (g.length === 1 ? " lesson" : " lessons") + (last ? " · latest " + esc(last.lp ? "LP" + last.lp + ", " : "") + esc(fmtDate(last.date)) : "") + '</small></span><span class="muted" aria-hidden="true">›</span></button></li>';
   }).join("") + '</ul></details>' : "";
   $("app").innerHTML = gstStripe() + '<div class="wrap"><div class="spread head"><h1>' + esc(APP_NAME) + '</h1><div class="row home-r">' + pbEntryHtml() + statusPill() + '</div></div>' + resume + dayBar + dayList + stuList + dataSection() +
-    (guestView() ? "" : '<div class="row sbx-entry"><button class="btn ghost sm" data-a="tst-open-page" title="Test students and the sandbox">🧪 Test</button></div>') + '</div>';
+    (guestView() ? "" : '<div class="row sbx-entry"><button class="btn ghost sm" data-a="tst-open-page" title="Test students and the sandbox">🧪 Test</button></div>') + '</div>' + (guestView() ? "" : seatOverlay());
   foldRestore();
   var rf = $("restoreFile"); if(rf) rf.addEventListener("change", function(){ restoreFile(rf.files && rf.files[0]); rf.value = ""; });
 }
@@ -7386,7 +7394,7 @@ function liveMirror(run){ return !SMODE && liveSolo(run) && liveSoloLocked(run) 
 /* A solo game is only shared once the other screen is in it (a message about it has arrived, or a class link is
    connected and will open it). A student link for a different game left open doesn't lock the teacher's iPad. */
 function liveSoloLocked(run){ return liveLocked(run); }
-var LIVE = { room:null, chan:null, sb:null, me:"", last:{}, heard:{}, peers:0, peerName:"", peerB:null, peerG:[], cls:false, applyingFin:false, sent:"", away:false };
+var LIVE = { room:null, chan:null, sb:null, me:"", last:{}, heard:{}, peers:0, peerName:"", peerB:null, peerG:[], cls:false, clsLink:false, seat:false, seatGone:0, psync:null, applyingFin:false, sent:"", away:false };
 (function(){ var a = new Uint8Array(9); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function(_, i){ a[i] = Math.random() * 256; }); LIVE.me = Array.prototype.map.call(a, function(x){ return ("0" + x.toString(16)).slice(-2); }).join(""); })();
 /* One live tab: with the teacher's app open in several tabs (games · run sheet · plan), every tab used to join the
    live game. They ignored each other (another of the teacher's own devices), so a tab that wasn't being played in
@@ -7397,7 +7405,7 @@ var LIVE = { room:null, chan:null, sb:null, me:"", last:{}, heard:{}, peers:0, p
 var LIVE_TABS = null;
 function liveAnnounce(){
   var ch = LIVE.chan; if(!ch || LIVE.away) return;
-  try{ ch.track({ role: SMODE ? "student" : "teacher", name: SMODE ? liveStudentName() : "Teacher", cls: !!(SMODE && SMODE.cls), b:APP_B, g: SMODE && !SMODE.cls && SMODE.d && SMODE.d.g && SMODE.d.g.id || "" }); }catch(e){}
+  try{ ch.track({ role: SMODE ? "student" : "teacher", name: SMODE ? liveStudentName() : "Teacher", cls: !!(SMODE && SMODE.cls), seat: !!(SMODE && SMODE.seat), b:APP_B, g: SMODE && !SMODE.cls && SMODE.d && SMODE.d.g && SMODE.d.g.id || "" }); }catch(e){}
   liveSend({ t:"hello" });
   var run = UI.run;
   if(run && liveOn(run)){
@@ -7444,13 +7452,14 @@ function liveEnsureRoom(p){
   return STORE.savePack(pp).then(function(){ return pp.liveRoom; });
 }
 function liveRoomFor(){
+  if(SMODE && SMODE.seat && (SMODE.dead || document.hidden)) return null;   /* the iPad seat: out of the room while it's not on screen (22 Dec) */
   if(SMODE) return SMODE.d.live && SMODE.d.live.r || null;
   if(!SB_MODE || !SB || !STORE || STORE.kind !== "supabase" || AUTH.need) return null;
   var pid = UI.view === "play" && UI.run ? UI.run.packId : UI.packId, p = pid && getPack(pid);
   return p && p.liveRoom || null;
 }
 function liveSync(){ var r = liveRoomFor(); if(r === LIVE.room) return; liveLeave(); if(r) liveJoin(r); }
-function liveLeave(){ if(LIVE.room) llog("leave", null, LIVE.away ? "listening tab" : ""); if(LIVE.room && !LIVE.away) liveMissMark(LIVE.room); if(LIVE.chan){ try{ LIVE.chan.unsubscribe(); if(LIVE.sb) LIVE.sb.removeChannel(LIVE.chan); }catch(e){} } LIVE.chan = null; LIVE.room = null; LIVE.peers = 0; LIVE.peerG = []; LIVE.last = {}; LIVE.heard = {}; livePaint(); }
+function liveLeave(){ if(LIVE.room) llog("leave", null, LIVE.away ? "listening tab" : ""); if(LIVE.room && !LIVE.away) liveMissMark(LIVE.room); if(LIVE.chan){ try{ LIVE.chan.unsubscribe(); if(LIVE.sb) LIVE.sb.removeChannel(LIVE.chan); }catch(e){} } LIVE.chan = null; LIVE.room = null; LIVE.psync = null; LIVE.peers = 0; LIVE.peerG = []; LIVE.seat = false; LIVE.seatGone = 0; LIVE.clsLink = false; LIVE.last = {}; LIVE.heard = {}; livePaint(); }
 function liveClient(){
   if(SB) return Promise.resolve(SB);
   if(LIVE.sb) return Promise.resolve(LIVE.sb);
@@ -7468,14 +7477,17 @@ function liveJoin(room){
     var ch = c.channel("lg-" + room, { config:{ broadcast:{ self:false }, presence:{ key:LIVE.me } } });
     LIVE.chan = ch;
     ch.on("broadcast", { event:"m" }, function(m){ if(LIVE.chan === ch) liveRecv(m.payload || {}); });
-    ch.on("presence", { event:"sync" }, function(){
+    function psync(){
       if(LIVE.chan !== ch) return;
       var ps = ch.presenceState(), want = SMODE ? "teacher" : "student";
-      var others = Object.keys(ps).filter(function(k){ return k !== LIVE.me && ((ps[k][0] || {}).role || "student") === want; });
+      /* SEAT_LOCAL: an iPad seat tab in this same browser is on Sam's own screen (the iPad used alone), not a student's device */
+      var others = Object.keys(ps).filter(function(k){ return k !== LIVE.me && !(!SMODE && SEAT_LOCAL[k]) && ((ps[k][0] || {}).role || "student") === want; });
       if(LIVE.peers !== others.length) llog("peers", null, others.length);
       LIVE.peers = others.length;
       LIVE.peerName = others.length ? ((ps[others[0]][0] || {}).name || "") : "";
       LIVE.cls = others.some(function(k){ return !!(ps[k][0] || {}).cls; });
+      LIVE.clsLink = others.some(function(k){ return !!(ps[k][0] || {}).cls && !(ps[k][0] || {}).seat; });
+      if(!SMODE) seatPresence(others.some(function(k){ return !!(ps[k][0] || {}).seat; }));
       /* the game each student link is for ("?": a page from before 5 Dec, which doesn't say) */
       LIVE.peerG = others.filter(function(k){ return !(ps[k][0] || {}).cls; }).map(function(k){ var g = (ps[k][0] || {}).g; return typeof g === "string" && idOk(g) ? g : "?"; });
       /* the other side's build (APP_B): "" for a page from before builds were stamped */
@@ -7483,7 +7495,9 @@ function liveJoin(room){
       LIVE.peerB = pb ? String((ps[pb][0] || {}).b || "").slice(0, 16) : null;
       if(SMODE && SMODE.cls && LIVE.peerB && LIVE.peerB !== APP_B && !(UI.view === "play" && UI.run)) clsReload(LIVE.peerB);
       if(UI.view === "play" && UI.run && !UI.run.st._animating) render(); else { livePaint(); clsPaint(); }
-    });
+    }
+    LIVE.psync = psync;
+    ch.on("presence", { event:"sync" }, psync);
     ch.subscribe(function(s){
       if(LIVE.chan === ch) llog("chan", null, s);
       if(LIVE.chan !== ch || s !== "SUBSCRIBED") return;
@@ -7637,6 +7651,7 @@ function liveRecv(m){
     return;
   }
   if(!SMODE && m.r === "t") return;   /* another of the teacher's own devices: not a student */
+  if(!SMODE && SEAT_LOCAL[m.from]) return;   /* an iPad seat tab in this browser: Sam's own screen, not the student's */
   if(SMODE && m.r === "s") return;    /* another student page */
   if(!SMODE && LIVE.away){   /* a listening tab: keep track of the newest copy of each game, nothing else */
     if((m.t === "fin" || m.t === "stop") && LIVE.last[m.g] && LIVE.last[m.g].gen === m.gen) delete LIVE.last[m.g];
@@ -7816,7 +7831,8 @@ function livePaint(){
   el.className = "livepill" + (on ? " on" : "") + (ov ? " ov" : "");
   var late = !SMODE && on && LIVE.cls && !run.peerIn && run.liveAt && Date.now() - run.liveAt > 6000;
   if(late){ el.innerHTML = '<span>○ ' + esc(LIVE.peerName || "The student") + '’s screen hasn’t opened this game yet. If it doesn’t appear, ask them to reload the class link.</span>'; return; }
-  el.innerHTML = '<span>' + esc(on ? "● " + (SMODE ? "Teacher" : (LIVE.peerName || "Student")) + " connected" : near && !SMODE ? "○ " + (LIVE.peerName || "Your student") + " is online, not in this game" : "○ Waiting for " + (SMODE ? "your teacher" : "the student") + "…") + '</span>' +
+  var held = on && !SMODE && !near;   /* the iPad seat dropped mid-game (liveSeatHeld) */
+  el.innerHTML = '<span>' + esc(held ? "○ The " + SEAT_NAME + " dropped out. Waiting for it to come back…" : on ? "● " + (SMODE ? "Teacher" : (LIVE.peerName || "Student")) + " connected" : near && !SMODE ? "○ " + (LIVE.peerName || "Your student") + " is online, not in this game" : "○ Waiting for " + (SMODE ? "your teacher" : "the student") + "…") + '</span>' +
     (SMODE || !on || run.type === "td" ? "" : '<button class="lo" data-a="live-override" aria-pressed="' + !!ov + '" aria-label="' + (ov ? "Back to taking turns" : "Override: take any turn and see everything") + '" title="' + (ov ? "Override on: you can take any turn and see every card. Tap to go back to turns." : "Override: take any turn and see every card") + '">' + (ov ? "🔓" : "🔒") + '</button>');
 }
 /* Turns: with both screens connected, each side only plays its own turns. The teacher's turns are the players
@@ -7828,7 +7844,10 @@ function liveTeacherSlot(s, k){
   return anyT ? snIsTeacher(ps[k] && ps[k].name) : k > 0;
 }
 function liveMine(s, k){ return SMODE ? !liveTeacherSlot(s, k) : liveTeacherSlot(s, k); }
-function liveLocked(run){ return liveOn(run) && LIVE.peers > 0 && (!!run.peerIn || (!SMODE && LIVE.cls)); }
+function liveLocked(run){ return liveOn(run) && (LIVE.peers > 0 || liveSeatHeld(run)) && (!!run.peerIn || (!SMODE && LIVE.cls)); }
+/* The iPad seat dropped out mid-game (asleep, Safari closed the tab): the teacher's screen stays as it was for SEAT_HOLD,
+   so the game doesn't jump to the one-screen view and back when the iPad wakes. The 🔒 override still works. */
+function liveSeatHeld(run){ return !SMODE && !!LIVE.seatGone && Date.now() - LIVE.seatGone < SEAT_HOLD && !!run && !!run.peerIn; }
 function liveMayAct(run, a){
   if(liveAwayRun(run)) return a === "live-here" || LIVE_FREE.indexOf(a) !== -1;
   if(ownedType(run.type)) return true;   /* each side only ever sees its own buttons; act() checks the side too */
@@ -7960,18 +7979,21 @@ function clsAdopt(m){
 }
 function clsLink(p){
   return liveEnsureRoom(p).then(function(r){
-    var nm = String(p.student || "").trim(), first = /&| and |,/.test(nm) ? nm : (nm.split(/\s+/)[0] || "");
-    return packData({ v:APP_V, r:r, n:first.slice(0, 40), k:lookFor(p) });
+    return packData({ v:APP_V, r:r, n:clsFirst(p), k:lookFor(p) });
   }).then(function(c){ return (UI.studentBase || SLINK_BASE) + "#c=" + c; });
 }
+/* The student's first name for a student's screen (a pair such as "Cathy & Lily" stays whole). */
+function clsFirst(p){ var nm = String(p && p.student || "").trim(); return (/&| and |,/.test(nm) ? nm : (nm.split(/\s+/)[0] || "")).slice(0, 40); }
 /* The lesson page's class-link bar: who's connected right now. */
 function clsBarHtml(p){
   if(!SB_MODE || !SB) return "";
-  var on = !!p.liveRoom && LIVE.room === p.liveRoom && LIVE.cls && LIVE.peers > 0, nm = LIVE.peerName || p.student || "Your student";
+  var here = !!p.liveRoom && LIVE.room === p.liveRoom, on = here && LIVE.clsLink && LIVE.peers > 0, nm = LIVE.peerName || p.student || "Your student";
   var btn = '<button class="btn sm' + (on ? " ghost" : "") + '" data-a="clink">Class link</button>';
+  /* the iPad seat's status (22 Dec): only once a seat link has been made */
+  if(seatAny()){ var son = here && LIVE.seat; btn = '<span class="clsbar-r"><span class="seatst' + (son ? " on" : "") + '" id="seatSt">' + (son ? "● " + esc(SEAT_NAME) + " connected" : "○ " + esc(SEAT_NAME) + " not connected") + '</span>' + btn + '</span>'; }
   /* An in-person lesson (run sheet format) with nobody on the link: one slim line, so the run sheet starts higher on a phone. */
   var sp = rsSpec(p);
-  if(!on && sp && !rsOnline(sp)) return '<div class="clsbar slim" id="clsBar" role="status"><span class="muted">In person · class link only if needed</span><button class="btn ghost sm" data-a="clink">Class link</button></div>';
+  if(!on && sp && !rsOnline(sp)) return '<div class="clsbar slim" id="clsBar" role="status"><span class="muted">In person · class link only if needed</span>' + btn.replace('"btn sm"', '"btn ghost sm"') + '</div>';
   var old = on && LIVE.peerB !== null && LIVE.peerB !== APP_B;
   return '<div class="clsbar' + (on ? " on" : "") + '" id="clsBar" role="status">' + (on ? '<span>● ' + esc(nm) + ' is on the class link. <span class="muted">Tap Play on any game to put it on ' + esc(nm) + '’s screen.</span>' + (old ? '<br><span class="clsold">' + esc(nm) + '’s page and yours are different versions of the app. If a game doesn’t appear on their screen, ask them to reload the page.</span>' : "") + '</span>' : !p.liveRoom ? '<span>Online class? <span class="muted">Send the class link once; then every game you start appears on the student’s screen.</span></span>' : '<span>○ Class link: nobody connected. <span class="muted">When the student opens it, they wait for your first game.</span></span>') + btn + '</div>';
 }
@@ -7987,6 +8009,180 @@ function clsPaint(){
   var p = getPack(UI.packId); if(!p) return;
   var w = document.createElement("div"); w.innerHTML = clsBarHtml(p); if(w.firstChild) el.replaceWith(w.firstChild);
 }
+/* ---------- the iPad seat (22 Dec): one fixed student link for Sam's own iPad ----------
+   In person Sam hands the student his iPad and runs the game from his phone. The seat is one link (#i=<token>: 43 random
+   characters and nothing else) that he bookmarks on the iPad once. It is the student's screen, exactly what the class
+   link shows, for whichever lesson was opened last on a signed-in teacher device (lesson page, run sheet, plan or one of
+   its games: seatTrack writes that lesson's live room, the student's first name and the look into the seat's row).
+   The seat page asks the database where to be (public.seat_follow(token) → { r, n, k }, nothing else) every SEAT_POLL
+   while it's on screen and when it comes back, and moves rooms by itself. From there on it IS a class-link page
+   (SMODE.cls): the same messages, checks (liveMsgOk / liveClean / liveDrawable) and drawing; nothing of its own.
+   Only the teacher reads or writes the seats table (RLS, private.is_teacher()); the token can only read those three
+   fields. Make a new link replaces the token: the old page's next ask is refused and it leaves the room.
+   The token is shown in the Student iPad link pop-up and nowhere else on the teacher's side: not in UI, localStorage,
+   the connection log, backups or any live message.
+   One seat for now ("ipad"); a second would be another id in SEAT_IDS (and its own row).
+   dev/sql/seats.sql (+ seats_test.sql); tests: dev/tests/seat.py, sandbox.py (every kind through the seat), hostile.py. */
+var SEAT_NAME = "iPad";   /* what the seat is called on screen: "Student iPad link", "iPad connected" */
+var SEAT_IDS = ["ipad"];
+var SEAT_POLL = 3000;     /* the seat page asks where to be this often, while on screen */
+var SEAT_HOLD = 90000;    /* the seat dropping out mid-game: the teacher's screen stays as it was this long (liveSeatHeld) */
+var SEAT = { rows:{}, loaded:false, at:{}, open:false, ask:false, busy:false, msg:"", timer:0, tok:"" };
+/* Seat tabs open in this browser (presence keys): Sam using the iPad alone, a teacher tab and the seat tab side by side.
+   The teacher's tab leaves those out of everything live, so the two tabs never play against each other. */
+var SEAT_LOCAL = {};
+(function(){
+  if(!window.BroadcastChannel) return;
+  var seatPage = /^#i=/.test(location.hash), bc;
+  if(STUDENT_PAGE && !seatPage) return;
+  try{ bc = new BroadcastChannel("lessonGames.seatTab"); }catch(e){ return; }
+  function post(t){ try{ bc.postMessage({ t:t, id:LIVE.me }); }catch(e){} }
+  if(seatPage){
+    bc.onmessage = function(e){ if((e.data || {}).t === "who") post("seat"); };
+    post("seat"); window.addEventListener("pagehide", function(){ post("gone"); }); window.addEventListener("pageshow", function(){ post("seat"); });
+    return;
+  }
+  bc.onmessage = function(e){
+    var d = e.data || {}; if(typeof d.id !== "string" || !/^[0-9a-f]{18}$/.test(d.id)) return;
+    if(d.t === "seat"){ if(SEAT_LOCAL[d.id]) return; SEAT_LOCAL[d.id] = 1; } else if(d.t === "gone"){ if(!SEAT_LOCAL[d.id]) return; delete SEAT_LOCAL[d.id]; } else return;
+    if(LIVE.psync) LIVE.psync();
+  };
+  post("who");
+})();
+
+/* --- teacher side --- */
+function seatTeacher(){ return SB_MODE && !STUDENT_PAGE && !SMODE && !!SB && !!STORE && STORE.kind === "supabase" && !AUTH.need && !GUEST; }
+function seatAny(){ return !SMODE && Object.keys(SEAT.rows).length > 0; }
+function seatLoad(){
+  if(!seatTeacher()) return Promise.resolve();
+  return SB.from("seats").select("id,token,pack_id,room,n,k").then(function(r){
+    if(r.error) throw r.error;
+    var o = {}; (r.data || []).forEach(function(x){ if(x && SEAT_IDS.indexOf(x.id) !== -1 && typeof x.token === "string") o[x.id] = x; });
+    SEAT.rows = o; SEAT.loaded = true;
+  });
+}
+function seatUrl(id){ var s = SEAT.rows[id]; return s && s.token ? (UI.studentBase || SLINK_BASE) + "#i=" + s.token : ""; }
+function seatNewToken(){ var a = new Uint8Array(32); crypto.getRandomValues(a); return btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function seatOk(r){ if(r && r.error) throw r.error; return r; }
+/* Make the link / Make a new link. Only the token changes, so the seat stays on its lesson. */
+function seatRemake(id){
+  var tok = seatNewToken(), had = !!SEAT.rows[id];
+  return (had ? SB.from("seats").update({ token:tok }).eq("id", id) : SB.from("seats").upsert({ id:id, token:tok })).then(seatOk)
+    .then(seatLoad).then(function(){ if(!SEAT.rows[id] || SEAT.rows[id].token !== tok) throw new Error("not saved"); delete SEAT.at[id]; seatTrack(); return had; });
+}
+/* The lesson on screen: a lesson page, its run sheet, its plan, or one of its games. */
+function seatPid(){ var v = UI.view; if(v === "play") return UI.run && UI.run.packId; return v === "pack" || v === "sheet" || v === "plan" ? UI.packId : null; }
+/* Called after every draw on a teacher's screen: opening a lesson here moves the seat to it. Only the tab on screen,
+   only when the lesson changes (back home and in again counts as opening it again). */
+function seatTrack(){
+  if(!seatTeacher() || !SEAT.loaded || document.hidden) return;
+  var pid = seatPid(), p = pid && getPack(pid);
+  if(!p){ if(!pid) SEAT.at = {}; return; }
+  SEAT_IDS.forEach(function(id){
+    if(!SEAT.rows[id] || SEAT.at[id] === p.id) return;
+    SEAT.at[id] = p.id;
+    liveEnsureRoom(p).then(function(room){
+      var o = { pack_id:p.id, room:room, n:clsFirst(p), k:lookFor(p) };
+      return SB.from("seats").update(o).eq("id", id).then(seatOk).then(function(){ var s = SEAT.rows[id]; if(s) Object.assign(s, o); llog("seat", null, "moved to this lesson"); });
+    }).catch(function(){ if(SEAT.at[id] === p.id) delete SEAT.at[id]; });
+  });
+}
+/* Presence: whether the seat is in this lesson's room. A seat that drops out starts the hold (liveSeatHeld). */
+function seatPresence(on){
+  if(LIVE.seat === on) return;
+  llog("seat", null, on ? "connected" : "gone");
+  if(LIVE.seat && !on){
+    var t = LIVE.seatGone = Date.now();
+    setTimeout(function(){ if(LIVE.seatGone !== t) return; if(UI.view === "play" && UI.run && !UI.run.st._animating) render(); else { livePaint(); clsPaint(); } }, SEAT_HOLD + 50);
+  }
+  if(on) LIVE.seatGone = 0;
+  LIVE.seat = on;
+}
+function seatOverlay(){
+  if(!SEAT.open) return "";
+  var id = SEAT_IDS[0], u = seatUrl(id), nm = esc(SEAT_NAME);
+  return '<div class="overlay" role="dialog" aria-modal="true" aria-label="Student ' + nm + ' link"><div class="pop setpop"><h3 style="margin-bottom:8px">Student ' + nm + ' link</h3>' +
+    '<p class="muted" style="margin-top:0">Open this once on the ' + nm + ' and bookmark it (Safari: Share → Add to Home Screen). It is always the student’s screen for the lesson you opened last here or on your phone: every game you play appears on it, just like the class link. Keep it to your own ' + nm + '.</p>' +
+    (!SEAT.loaded ? '<p class="notice">Loading…</p>' : u ? '<textarea id="seatUrl" readonly style="min-height:70px">' + esc(u) + '</textarea>' : '<p class="notice">No link yet.</p>') +
+    '<p class="ok-msg" id="seatMsg" role="status">' + esc(SEAT.msg) + '</p>' +
+    (SEAT.ask ? '<p class="notice">The old link stops working at once, also on an ' + nm + ' that has it open. Make a new one?</p><div class="row"><button class="btn" data-a="seat-new-go"' + (SEAT.busy ? " disabled" : "") + '>Make a new link</button><button class="btn ghost" data-a="seat-new-no">Cancel</button></div>'
+      : '<div class="row">' + (u ? '<button class="btn" data-a="seat-copy">Copy link</button>' : "") + (SEAT.loaded ? '<button class="btn' + (u ? " ghost" : "") + '" data-a="seat-new"' + (SEAT.busy ? " disabled" : "") + '>' + (u ? "Make a new link" : "Make the link") + '</button>' : "") + '<button class="btn ghost" data-a="seat-close">Close</button></div>') +
+    '</div></div>';
+}
+function seatHandle(a){
+  if(guestView() || !seatTeacher()) return true;
+  var id = SEAT_IDS[0];
+  if(a === "seat-open"){ SEAT.open = true; SEAT.ask = false; SEAT.msg = ""; render(); seatLoad().then(render, function(){ SEAT.msg = "Couldn’t load the link. Check the connection."; render(); }); return true; }
+  if(a === "seat-close"){ SEAT.open = false; SEAT.ask = false; SEAT.msg = ""; render(); return true; }
+  if(a === "seat-copy"){ var u = seatUrl(id); if(!u) return true; copyText(u).then(function(ok){ var c = $("seatMsg"); if(c) c.textContent = ok ? "Copied. Open it on the " + SEAT_NAME + " and bookmark it." : "Copying is blocked here. Select the link and copy it."; if(!ok){ $("seatUrl").focus(); $("seatUrl").select(); } }); return true; }
+  if(a === "seat-new-no"){ SEAT.ask = false; render(); return true; }
+  if(a === "seat-new" && SEAT.rows[id]){ SEAT.ask = true; SEAT.msg = ""; render(); return true; }
+  if(a === "seat-new" || a === "seat-new-go"){
+    if(SEAT.busy) return true;
+    SEAT.busy = true; SEAT.msg = ""; render();
+    seatRemake(id).then(function(had){ SEAT.busy = false; SEAT.ask = false; SEAT.msg = had ? "New link made. The old one has stopped working." : "Link made. Open it on the " + SEAT_NAME + " and bookmark it."; render(); },
+      function(e){ SEAT.busy = false; SEAT.msg = "Couldn’t make the link: " + ((e && e.message) || "check the connection"); render(); });
+    return true;
+  }
+  return false;
+}
+
+/* --- the seat's own page (#i=) --- */
+function seatStart(tok){
+  SEAT.tok = tok;
+  SMODE = { cls:true, seat:true, ready:false, key:"i", d:{ v:APP_V, n:"", k:"", live:{ r:null }, g:null, p:null } };
+  PACKS = [{ id:"class", student:"", look:"", games:[] }];
+  document.addEventListener("visibilitychange", seatVis);
+  window.addEventListener("pageshow", seatVis);
+  window.addEventListener("online", seatVis);
+  viewSReady();
+  seatPoll();
+}
+function seatVis(){
+  if(!SMODE || !SMODE.seat) return;
+  try{ liveSync(); }catch(e){}   /* hidden: out of the room; back: in again, and the teacher's screen sends the game as it is now */
+  if(document.hidden){ clearTimeout(SEAT.timer); SEAT.timer = 0; } else seatPoll();
+}
+function seatPoll(){
+  clearTimeout(SEAT.timer); SEAT.timer = 0;
+  if(!SMODE || !SMODE.seat || SMODE.dead || document.hidden) return;
+  var tok = SEAT.tok;
+  liveClient().then(function(c){ return c.rpc("seat_follow", { p_token:tok }); }).then(function(r){
+    if(r && r.error){ if(/bad_seat/.test(String(r.error.message || ""))) return seatDead(); throw r.error; }
+    SMODE.off = false; seatGot(r ? r.data : null);
+  }).catch(function(){ if(!SMODE.ready && !SMODE.off){ SMODE.off = true; viewSReady(); } }).then(function(){
+    if(SMODE.dead || document.hidden) return;
+    clearTimeout(SEAT.timer); SEAT.timer = setTimeout(seatPoll, SEAT_POLL);
+  });
+}
+/* Where the teacher is: { r: the lesson's live room (or null: no lesson yet), n: first name, k: look }. A new room: leave
+   the old lesson's game and wait in the new one; the class-link code does the rest. */
+function seatGot(d){
+  d = d && typeof d === "object" && !Array.isArray(d) ? d : {};
+  var r = typeof d.r === "string" && /^[0-9a-f]{32}$/.test(d.r) ? d.r : null;
+  var n = typeof d.n === "string" ? liveClean(d.n).slice(0, 40) : "", k = typeof d.k === "string" && /^[a-z0-9-]{1,30}$/.test(d.k) ? d.k : "";
+  var sd = SMODE.d, first = !SMODE.ready;
+  if(!first && r === sd.live.r){
+    if(n !== sd.n || k !== sd.k){ sd.n = n; sd.k = k; if(!sd.g) PACKS[0].look = k && k !== "bright" ? k : ""; if(UI.view !== "play") render(); }
+    return;
+  }
+  SMODE.ready = true; sd.n = n; sd.k = k; sd.live.r = r; sd.g = null; sd.p = null; sd.l = null;
+  SMODE.key = "i" + (r ? hash(r) : 0);
+  PACKS = [{ id:"class", student:"", look: k && k !== "bright" ? k : "", games:[] }];
+  /* a reload in the same lesson: carry on the game it was in, as a class link does */
+  if(first && UI.clsG && UI.clsG.key === SMODE.key && UI.clsG.gd && pubGame(UI.clsG.gd.g) && idOk(UI.clsG.p)) clsApply(UI.clsG.gd, UI.clsG.p); else UI.clsG = null;
+  if(UI.run && (UI.runKey !== SMODE.key || !sd.g || UI.run.gameId !== sd.g.id)){ UI.run = null; UNDO = []; UI.finishAsk = false; UI.settingsOpen = false; }
+  if(UI.view === "sdone" && UI.sKey !== SMODE.key) UI.view = "sready";
+  if(UI.view !== "sdone" && !(UI.view === "play" && UI.run)) UI.view = "sready";
+  if(UI.view === "sdone" && UI.lastResult && !UI.sCode) makeSCode(UI.lastResult);
+  saveUI(); render();
+}
+/* The token was replaced (Make a new link): leave the room, forget the game, and say so. */
+function seatDead(){
+  SMODE.dead = true; SMODE.ready = true; clearTimeout(SEAT.timer); SEAT.timer = 0;
+  SMODE.d.live.r = null; SMODE.d.g = null; UI.run = null; UNDO = []; UI.clsG = null; UI.lastResult = null; UI.view = "sready";
+  saveUI(); render();
+}
 function studentLinkData(p, g){
   var t = TYPES[g.type], o = Object.assign({}, t.defaults(p), g.options || {});
   if(g.type === "match") o.claim = false;
@@ -7996,6 +8192,10 @@ function studentLinkData(p, g){
 }
 function viewSReady(){
   var d = SMODE.d;
+  if(SMODE.seat && (SMODE.dead || !SMODE.ready)){
+    $("app").innerHTML = '<div class="wrap" style="text-align:center;padding-top:10vh"><h1 style="margin:0 0 6px">Lesson Games</h1>' + (SMODE.dead ? '<p class="notice" style="font-size:20px">This link has been replaced by a newer one. Ask your teacher for the new link.</p>' : '<p class="notice" style="font-size:22px">' + (SMODE.off ? "Can’t reach your teacher’s lessons yet. Check the Wi-Fi; this page keeps trying." : "Connecting…") + '</p>') + '</div>';
+    return;
+  }
   if(SMODE.cls){
     var res = UI.run ? '<div class="row" style="justify-content:center;margin-top:18px"><button class="btn big-btn" data-a="resume">Carry on playing</button></div>' : "";
     $("app").innerHTML = '<div class="wrap" style="text-align:center;padding-top:10vh"><h1 style="margin:0 0 6px">' + (d.n ? "Hi " + esc(d.n) + "!" : "Hi!") + '</h1><p class="notice" style="font-size:22px">Waiting for your teacher…</p><p class="muted">Keep this page open. Your games will appear here.</p>' + res + '</div>';
@@ -8029,6 +8229,8 @@ function viewSDone(){
 async function startStudent(){
   STATUS = "student"; LOADED.packs = true; LOADED.results = true;
   STORE = { saveResult:function(){ return Promise.resolve(); }, savePack:function(){ return Promise.resolve(); }, saveStudent:function(){ return Promise.resolve(); }, saveBoard:function(){ return Promise.resolve(); }, saveSheet:function(){ return Promise.resolve(); } };
+  var mi = location.hash.match(/^#i=([A-Za-z0-9_\-]{43})$/);
+  if(/^#i=/.test(location.hash)){ if(mi) seatStart(mi[1]); else $("app").innerHTML = '<div class="wrap" style="text-align:center;padding-top:12vh"><h2>Lesson Games</h2><p class="notice">This link looks broken. Ask your teacher for the link again.</p></div>'; return; }
   var mc = location.hash.match(/^#c=([A-Za-z0-9_\-]+)$/), m = location.hash.match(/^#s=([A-Za-z0-9_\-]+)$/);
   function msg(t){ $("app").innerHTML = '<div class="wrap" style="text-align:center;padding-top:12vh"><h2>Lesson Games</h2><p class="notice">' + esc(t) + '</p></div>'; }
   if(mc){
@@ -9988,6 +10190,7 @@ function handle(a, el){
   if(a === "live-override"){ if(UI.run){ UI.run.liveOverride = !UI.run.liveOverride; saveUI(); render(); } return; }
   if(a.indexOf("gst-") === 0 && !STUDENT_PAGE && !SMODE && gstHandle(a)) return;
   if(guestView() && (a === "backup" || a === "restore" || a.indexOf("tst-") === 0)) return;
+  if(a.indexOf("seat-") === 0 && !STUDENT_PAGE && !SMODE && seatHandle(a)) return;
   if(a === "backup"){ backupDownload(); return; }
   if(a === "restore"){ var fi = $("restoreFile"); if(fi) fi.click(); return; }
   if(a.indexOf("rs-") === 0){ rsHandle(a, el); return; }
@@ -10271,7 +10474,7 @@ var _render0 = render; render = function(){ if(UI.view !== "play") BS_PEEK = fal
   /* a pop-up (⚙ Settings…) redrawn after a tap keeps its own scroll place, instead of jumping back to its top (8 Dec) */
   var sp = document.querySelector(".overlay .setpop"), spY = sp ? sp.scrollTop : 0, spK = sp ? sp.parentNode.getAttribute("aria-label") : "";
   _render0();
-  var sp2 = spY ? document.querySelector(".overlay .setpop") : null; if(sp2 && sp2.parentNode.getAttribute("aria-label") === spK) sp2.scrollTop = spY; try{ liveSync(); livePaint(); liveLockPaint(); }catch(e){} try{ fitStage(); }catch(e){}
+  var sp2 = spY ? document.querySelector(".overlay .setpop") : null; if(sp2 && sp2.parentNode.getAttribute("aria-label") === spK) sp2.scrollTop = spY; try{ liveSync(); livePaint(); liveLockPaint(); }catch(e){} try{ seatTrack(); }catch(e){} try{ fitStage(); }catch(e){}
   /* a game too tall for the screen (it scrolls): redrawing it keeps the place, e.g. after each Bingo call on a phone (8 Dec) */
   if(y0 && UI.view === "play" && !window.scrollY && document.documentElement.scrollHeight > window.innerHeight + 1) window.scrollTo(0, y0); if(UI.view === "bgmine") try{ bgFitCells(); }catch(e){} };
 if(STUDENT_PAGE) startStudent(); else { render(); connect(); }

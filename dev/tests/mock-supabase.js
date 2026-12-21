@@ -2,7 +2,7 @@
 (function(){
   var M = window.__MOCK = window.__MOCK || {};
   M.db = M.db || {};
-  ["packs", "results", "students", "boards", "sheets", "phaseb"].forEach(function(t){ M.db[t] = M.db[t] || {}; });
+  ["packs", "results", "students", "boards", "sheets", "phaseb", "seats"].forEach(function(t){ M.db[t] = M.db[t] || {}; });
   /* phaseb rows are flat ({ pack_id, status, at, by, note }) and keyed by pack_id; the other tables are { id, data } */
   function key(r){ return r.id != null ? r.id : r.pack_id; }
   M.log = []; M.handlers = []; M.session = M.session || null; M.teacher = M.teacher !== false; M.authCbs = [];
@@ -16,6 +16,7 @@
   Query.prototype.maybeSingle = function(){ this.single = true; return this; };
   Query.prototype.upsert = function(rows, opts){ this.kind = "upsert"; this.rows = [].concat(rows); this.opts = opts; return this; };
   Query.prototype.delete = function(){ this.kind = "delete"; return this; };
+  Query.prototype.update = function(o){ this.kind = "update"; this.patch = o; return this; };
   Query.prototype.then = function(a, b){ return this.run().then(a, b); };
   /* Guests (27 Nov): M.guest = true signs in as an email on the guest list. A copy of dev/sql/guests.sql's rules:
      only showcase rows are seen; a write must leave the row showcase; no new or deleted students; no id changes. */
@@ -32,7 +33,8 @@
     results: { read:function(r){ var d = r.data || {}; return String(r.id).indexOf("~sc-") === 0 && scPack(d.packId) && scName(d.student); } },
     sheets: { read:function(r){ var d = r.data || {}; return scPack(r.id) && (d.packId == null ? r.id : d.packId) === r.id; } },
     phaseb: { read:function(r){ return scPack(r.pack_id); } },
-    boards: { read:function(r){ return !!(r.data && r.data.showcase === true); }, insert:false, update:false, del:false }
+    boards: { read:function(r){ return !!(r.data && r.data.showcase === true); }, insert:false, update:false, del:false },
+    seats: { read:function(){ return false; }, insert:false, update:false, del:false }   /* the iPad seat (22 Dec): teacher only, no guest policy */
   };
   M.guestRls = function(t, r){ return GUEST_RLS[t].read(r); };
   function denied(){ return res({ data:null, error:{ message:"new row violates row-level security policy", code:"42501" } }); }
@@ -74,6 +76,7 @@
         if(old ? (G.update === false || !G.read(old) || !G.read(nr)) : (G.insert === false || !G.read(nr))) return denied();
       }
     }
+    if(guest && this.kind === "update"){ M.log.push("update " + this.t + " (guest, no rows)"); return res({ data:null, error:null }); }
     if(guest && this.kind === "delete"){
       if(G.del === false) return res({ data:null, error:null });
       M.log.push("delete " + this.t + (this.eqv ? " " + this.eqv : "") + (this.inv ? " in " + this.inv.join(",") : ""));
@@ -82,7 +85,8 @@
     }
     if(M.failNext){ M.failNext = false; return res({ data:null, error:{ message:"network down" } }); }
     M.log.push(this.kind + " " + this.t + (this.eqv ? " " + this.eqv : "") + (this.inv ? " in " + this.inv.join(",") : "") + (this.rows ? " x" + this.rows.length : ""));
-    if(this.kind === "upsert"){ this.rows.forEach(function(r){ t[key(r)] = JSON.parse(JSON.stringify(r)); }); return res({ data:null, error:null }); }
+    if(this.kind === "upsert"){ this.rows.forEach(function(r){ t[key(r)] = self.t === "seats" && t[key(r)] ? Object.assign(t[key(r)], JSON.parse(JSON.stringify(r))) : JSON.parse(JSON.stringify(r)); }); seatShare(this.t); return res({ data:null, error:null }); }
+    if(this.kind === "update"){ Object.keys(t).forEach(function(k){ if(self.eqv == null || k === self.eqv) Object.assign(t[k], JSON.parse(JSON.stringify(self.patch))); }); seatShare(this.t); return res({ data:null, error:null }); }
     if(this.kind === "delete"){ (this.inv || [this.eqv]).forEach(function(k){ delete t[k]; }); return res({ data:null, error:null }); }
     var rows = Object.keys(t).map(function(k){ return JSON.parse(JSON.stringify(t[k])); });
     if(guest) rows = rows.filter(function(r){ return G.read(r); });
@@ -90,6 +94,28 @@
     if(this.ord) rows.sort(function(x, y){ return String(y.data[self.ord] || "").localeCompare(String(x.data[self.ord] || "")); });
     if(this.lim) rows = rows.slice(0, this.lim);
     return res({ data: this.single ? (rows[0] || null) : rows, error:null });
+  };
+  /* The iPad seat (22 Dec). The seats table is shared by every page in the browser (the real database is one), so the
+     seat's page sees what the teacher's page wrote. seat_follow: the same checks as dev/sql/seats.sql. M.seatDown = true
+     fails it like a dropped connection. Calls are counted in M.seatCalls (every page). */
+  var seatBc = window.BroadcastChannel ? new BroadcastChannel("mockseats") : null;
+  if(seatBc){
+    seatBc.onmessage = function(e){ var d = e.data || {}; if(d.ask){ if(Object.keys(M.db.seats).length) seatBc.postMessage({ rows:M.db.seats }); } else if(d.rows) M.db.seats = d.rows; };
+    seatBc.postMessage({ ask:true });   /* a page opened later gets the table as it is */
+  }
+  function seatShare(t){ if(t === "seats" && seatBc) seatBc.postMessage({ rows: JSON.parse(JSON.stringify(M.db.seats)) }); }
+  M.seatCalls = 0;
+  M.seatFollow = function(a){
+    M.seatCalls++;
+    if(M.seatDown) return new Promise(function(ok){ setTimeout(function(){ ok({ data:null, error:{ message:"TypeError: Failed to fetch" } }); }, 20); });
+    return new Promise(function(ok){ setTimeout(function(){ ok(M.seatFollow0(a)); }, 20); });
+  };
+  M.seatFollow0 = function(a){
+    var tok = a && a.p_token;
+    if(typeof tok !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(tok)) return { data:null, error:{ message:"bad_seat", code:"P0001" } };
+    var row = Object.keys(M.db.seats).map(function(k){ return M.db.seats[k]; }).filter(function(x){ return x.token === tok; })[0];
+    if(!row) return { data:null, error:{ message:"bad_seat", code:"P0001" } };
+    return { data:{ r:row.room == null ? null : row.room, n:row.n || "", k:row.k || "" }, error:null };
   };
   /* submit_homework: the same checks as dev/sql/submit_homework.sql (token, size, sid; insert-only, first copy wins).
      M.hwDown = true fails it like a dropped connection. Calls are logged in M.rpcs. */
@@ -142,6 +168,7 @@
         getPublicUrl: function(path){ return { data:{ publicUrl: "https://prglfopvovvxhzrejhzc.supabase.co/storage/v1/object/public/" + bk + "/" + path } }; } }; } },
       rpc: function(n, args){
         if(n === "submit_homework") return M.submitHomework(args);
+        if(n === "seat_follow") return M.seatFollow(args);
         if(n === "am_i_guest") return res({ data: !!(M.session && M.guest), error:null });
         M.guests = M.guests || [];
         if(n === "guest_list") return res({ data: M.session && M.teacher ? M.guests.map(function(e){ return { email:e, added_at:"2026-11-27T00:00:00Z" }; }) : [], error:null });

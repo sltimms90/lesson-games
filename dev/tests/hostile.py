@@ -169,6 +169,48 @@ with sync_playwright() as p:
     poison19("y1", "s.swapped = true; s.unlocked = false", "Typhoon swapped: the student's name")
     check(not [e for e in e19 if "pwn" in e], "no errors from the poison %s" % e19[:3])
     c19.close()
+    # (22 Dec) the iPad seat. Poisoned messages FROM the seat, every game type; the seat trying to move itself or read the
+    # seats table; a poisoned seat_follow answer; the old token after Make a new link.
+    c20 = b.new_context(viewport={"width":1180, "height":820}); e20 = []
+    t20 = teacher(c20, seed_db([pack]), e20); t20.wait_for_selector("#stuSec", timeout=8000)
+    seat = make_seat(t20); tok = seat.split("#i=")[-1]
+    go_lesson(t20, "Mia · LP9"); t20.wait_for_timeout(300)
+    if t20.evaluate("__T.UI.view") == "sheet": t20.click("[data-a=nav-games]"); t20.wait_for_timeout(300)
+    s20 = seat_device(c20, seat, e20)
+    s20.wait_for_function("r => __T.LIVE.room === r && __T.LIVE.chan", arg=pack["liveRoom"], timeout=8000); t20.wait_for_timeout(400)
+    for g in games:
+        t20.click("[data-a=play][data-g=%s]" % g["id"]); t20.wait_for_timeout(300)
+        if t20.evaluate("__T.UI.view") != "play": check(False, "seat: %s didn't start" % g["type"]); continue
+        s20.wait_for_function("() => __T.UI.run && __T.UI.run.gameId === '%s'" % g["id"], timeout=6000); t20.wait_for_timeout(300)
+        for mode in ("str", "num"):
+            r = s20.evaluate(POISON, [mode, EVIL, EVILN]); t20.wait_for_timeout(400)
+            check(t20.evaluate("window.__pwn") is None and t20.locator("#app img[src='x']").count() == 0 and t20.evaluate("__T.UI.view") == "play", "seat: %s (%s poison from the seat, %s): teacher safe" % (g["type"], mode, r))
+        t20.click("[data-a=finish-ask]"); t20.click("[data-a=discard]"); t20.wait_for_timeout(300)
+    # the seat moving itself / reading the table: it has no sign-in, and the table is teacher only
+    row0 = t20.evaluate("JSON.stringify(__MOCK.db.seats)")
+    tries = s20.evaluate("""async () => { const c = window.supabase.createClient('u', 'k'), out = [];
+      out.push((await c.from('seats').update({ room:'ffffffffffffffffffffffffffffffff', pack_id:'other-lp1' }).eq('id', 'ipad')).error ? 'refused' : 'ok');
+      out.push((await c.from('seats').upsert({ id:'ipad', token:'A'.repeat(43), room:'f'.repeat(32) })).error ? 'refused' : 'ok');
+      out.push((await c.from('seats').select('id,token')).error ? 'refused' : 'ok');
+      out.push((await c.from('packs').select('id,data')).error ? 'refused' : 'ok');
+      out.push((await c.rpc('seat_follow', { p_token:'B'.repeat(43) })).error ? 'refused' : 'ok');
+      out.push((await c.rpc('seat_follow', { p_token:"' or 1=1 --" })).error ? 'refused' : 'ok');
+      return out; }""")
+    t20.wait_for_timeout(400)
+    check(tries == ["refused"] * 6 and t20.evaluate("JSON.stringify(__MOCK.db.seats)") == row0, "the seat can't move itself, change its token, read the seats table or lessons, or follow another token: %s" % tries)
+    # a poisoned answer (as if the row held markup): text only; a room that isn't 32 hex characters is never joined
+    s20.evaluate("([evil, eviln]) => { const r = __MOCK.db.seats.ipad; r.n = evil; r.room = eviln; r.k = evil; }", [EVIL, EVILN]); s20.wait_for_timeout(3800)
+    check(s20.evaluate("window.__pwn") is None and s20.locator("#app img[src='x']").count() == 0 and s20.evaluate("__T.LIVE.room") is None, "a poisoned seat_follow answer: the name stays text, a bad room is never joined")
+    s20.evaluate("() => { const r = __MOCK.db.seats.ipad; r.n = 'Mia'; r.k = ''; r.room = '%s'; }" % pack["liveRoom"])
+    s20.wait_for_function("r => __T.LIVE.room === r", arg=pack["liveRoom"], timeout=6000)
+    # Make a new link: the old token stops, also on the page that has it open; it can't reach the room any more
+    t20.click("[data-a=home]"); t20.wait_for_timeout(200); t20.click("[data-a=seat-open]"); t20.click("[data-a=seat-new]"); t20.click("[data-a=seat-new-go]"); t20.wait_for_timeout(500); t20.click("[data-a=seat-close]")
+    s20.wait_for_function("document.body.innerText.includes('replaced by a newer one')", timeout=6000)
+    check(s20.evaluate("__T.LIVE.room") is None and s20.evaluate("__T.LIVE.chan") is None, "old token after Make a new link: refused, out of the room")
+    r = s20.evaluate("async t => { const c = window.supabase.createClient('u', 'k'); return (await c.rpc('seat_follow', { p_token:t })).error ? 'refused' : 'ok'; }", tok)
+    check(r == "refused", "the old token asked directly: refused")
+    check(not e20, "no page errors (seat) %s" % e20[:3])
+    c20.close()
     # the real page, untouched: it runs under its CSP, and injected inline code is blocked
     raw = open(ROOT + "/index.html", encoding="utf-8").read()
     c = b.new_context(); pg = c.new_page(); perr = []; pg.on("pageerror", lambda e: perr.append(str(e)))

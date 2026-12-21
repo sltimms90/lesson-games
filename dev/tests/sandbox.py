@@ -87,23 +87,38 @@ with sync_playwright() as p:
     t.click("#clsBar [data-a=clink]"); t.wait_for_selector("#slinkUrl"); url = t.input_value("#slinkUrl"); t.click("[data-a=clink-close]")
     s = student(ctx, url, errs); s.wait_for_timeout(1000)
     games = ev(t, "__T.PACKS.find(p => p.id === 'demo-every').games.map(g => [g.id, g.type])")
-    ok = []; bad = []
-    for gid, ty in games:
-        if ev(t, "__T.UI.view") == "play": t.click("[data-a=lesson]"); t.wait_for_timeout(300)
-        t.evaluate("id => { const b = document.querySelector('[data-a=play][data-g=\"' + id + '\"]') || document.querySelector('[data-a=play-resume][data-k$=\"|' + id + '\"]'); b.click(); }", gid)
-        try:
-            s.wait_for_function("id => window.__T && __T.UI.view === 'play' && __T.UI.run && __T.UI.run.gameId === id && document.querySelector('#app main.stage') && document.querySelector('#app main.stage').children.length > 0", arg=gid, timeout=5000)
-            ok.append(ty)
-        except Exception:
-            bad.append("%s (student on %s)" % (ty, ev(s, "__T.UI.run ? __T.UI.run.type : __T.UI.view")))
-        if s.locator(".sbx-stripe").count(): bad.append(ty + ": stripe on the student's page")
-        # Part 6: teacher-only controls never show as buttons on the student's screen (⚙ closed)
-        tb = s.evaluate("""() => { const T = ['td-coins','td-tpause','td-tres','td-auto','td-limit','td-cards','tp-swap','tp-edbox','tp-pled','tp-view','tp-rand','tp-fill','tp-shuf','tp-clear','spad-open','tp-add','spad-neg','bs-peek','bs-let','bs-extra','bs-skip','bs-lock','undo','challenge','live-override','bg-res','sn-fix','sn-lucky','tb-who','tb-cc','tb-clue'];
-          return [...document.querySelectorAll('#app [data-a]')].filter(b => b.offsetParent && !b.disabled && !b.closest('.setpop') && T.includes(b.dataset.a)).map(b => b.dataset.a); }""")
-        if tb: bad.append("%s: teacher-only buttons on the student's screen %s" % (ty, tb))
-    check(not bad and sorted(ok) == sorted(kinds), "every kind follows the one class link onto the student's page (%d): failed %s" % (len(ok), bad))
+    def every_kind(s, how):
+      ok = []; bad = []
+      for gid, ty in games:
+          if ev(t, "__T.UI.view") == "play": t.click("[data-a=lesson]"); t.wait_for_timeout(300)
+          t.evaluate("id => { const b = document.querySelector('[data-a=play][data-g=\"' + id + '\"]') || document.querySelector('[data-a=play-resume][data-k$=\"|' + id + '\"]'); b.click(); }", gid)
+          try:
+              s.wait_for_function("id => window.__T && __T.UI.view === 'play' && __T.UI.run && __T.UI.run.gameId === id && document.querySelector('#app main.stage') && document.querySelector('#app main.stage').children.length > 0", arg=gid, timeout=5000)
+              ok.append(ty)
+          except Exception:
+              bad.append("%s (student on %s)" % (ty, ev(s, "__T.UI.run ? __T.UI.run.type : __T.UI.view")))
+          if s.locator(".sbx-stripe").count(): bad.append(ty + ": stripe on the student's page")
+          # Part 6: teacher-only controls never show as buttons on the student's screen (⚙ closed)
+          tb = s.evaluate("""() => { const T = ['td-coins','td-tpause','td-tres','td-auto','td-limit','td-cards','tp-swap','tp-edbox','tp-pled','tp-view','tp-rand','tp-fill','tp-shuf','tp-clear','spad-open','tp-add','spad-neg','bs-peek','bs-let','bs-extra','bs-skip','bs-lock','undo','challenge','live-override','bg-res','sn-fix','sn-lucky','tb-who','tb-cc','tb-clue'];
+            return [...document.querySelectorAll('#app [data-a]')].filter(b => b.offsetParent && !b.disabled && !b.closest('.setpop') && T.includes(b.dataset.a)).map(b => b.dataset.a); }""")
+          if tb: bad.append("%s: teacher-only buttons on the student's screen %s" % (ty, tb))
+      check(not bad and sorted(ok) == sorted(kinds), "every kind follows %s onto the student's page (%d): failed %s" % (how, len(ok), bad))
+    every_kind(s, "the one class link")
     tx = s.evaluate("document.documentElement.outerHTML")
     check("Q71" not in tx, "")
+    s.close()
+    # ---- (22 Dec) the same through the iPad seat: a test lesson moves it, and every kind follows it there too
+    if ev(t, "__T.UI.view") == "play": t.click("[data-a=lesson]"); t.wait_for_timeout(300)
+    seat = make_seat(t)
+    t.click("[data-a=tst-open-page]"); t.wait_for_timeout(300); t.click(".sbx-stu [data-a=open][data-id=demo-every]"); t.wait_for_timeout(500)
+    if t.locator("[data-a=nav-games]").count() and ev(t, "__T.UI.view") != "pack": t.click("[data-a=nav-games]"); t.wait_for_timeout(300)
+    s = seat_device(ctx, seat, errs)
+    rm = ev(t, "__T.PACKS.find(p => p.id === 'demo-every').liveRoom")
+    try: s.wait_for_function("r => __T.LIVE.room === r && __T.LIVE.chan", arg=rm, timeout=8000); ok_room = True
+    except Exception: ok_room = False
+    check(ok_room and ev(t, "__MOCK.db.seats.ipad.pack_id") == "demo-every", "a sandbox lesson moves the iPad seat (🧪 Test lessons drive it too)")
+    t.wait_for_function("document.getElementById('seatSt') && document.getElementById('seatSt').textContent.includes('connected') && !document.getElementById('seatSt').textContent.includes('not')", timeout=6000)
+    every_kind(s, "the iPad seat")
     s.close()
     # ---- a student page from an older build: reloads once, then follows; if still old, the teacher is told
     OLD = lg.APP.replace('var APP_B = "', 'var APP_B = "0', 1).replace("window.__T={", "delete TYPES.td; LIVE_TYPES.pop(); window.__T={", 1)

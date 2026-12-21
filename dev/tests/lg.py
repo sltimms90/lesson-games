@@ -103,3 +103,24 @@ def add_game(pg, t):
     k, m = QTILE.get(t, (t, None))
     tile(pg, k)
     if pg.locator("[data-a=pick-own]").count(): pg.click("[data-a=pick-own]")
+# ---- 22 Dec: the iPad seat ----
+# The seat on ANOTHER device (Sam's iPad, the teacher on his phone). Tests run every page in one browser, so this page
+# stops the "seat tab in this browser" signal, which would otherwise make the teacher's page treat it as Sam's own screen.
+OTHER_DEVICE = """(() => { const B = window.BroadcastChannel; if (!B) return;
+  window.BroadcastChannel = function (n) { if (n === 'lessonGames.seatTab') return { postMessage() {}, close() {}, onmessage: null }; return new B(n); }; })();"""
+def seat_device(ctx, url, errs, other=True):
+    pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append("seat: " + str(e)))
+    if other: pg.add_init_script(OTHER_DEVICE)
+    route(pg); pg.goto(url)
+    return pg
+def make_seat(t):
+    """Home → Your data → Student iPad link → Make the link (or the link already there). Returns the link."""
+    if t.locator("[data-a=home]").count(): t.click("[data-a=home]")
+    t.wait_for_selector("[data-a=seat-open]", timeout=8000); t.click("[data-a=seat-open]"); t.wait_for_selector("[data-a=seat-close]")
+    if not t.locator("#seatUrl").count():
+        t.click("[data-a=seat-new]"); t.wait_for_selector("#seatUrl", timeout=4000)
+    u = t.input_value("#seatUrl"); t.click("[data-a=seat-close]"); t.wait_for_timeout(150)
+    return u
+def hide(pg, hidden=True):
+    """The page goes behind another tab or the iPad sleeps (True), or comes back (False)."""
+    pg.evaluate("h => { Object.defineProperty(document, 'hidden', { configurable:true, get: () => h }); Object.defineProperty(document, 'visibilityState', { configurable:true, get: () => h ? 'hidden' : 'visible' }); document.dispatchEvent(new Event('visibilitychange')); }", hidden)

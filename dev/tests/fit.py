@@ -109,6 +109,41 @@ with sync_playwright() as p:
                 pg.click("header.nav [data-a=student]") if pg.locator("header.nav [data-a=student]").count() else None
             check(not errs, "class-link bar sweep %dpx: no page errors %s" % (w, errs[:2]))
             ctx.close()
+    # 22 Dec: the iPad seat. Its waiting screen (a long pair name), the Student iPad link pop-up on home, and the class bar
+    # with the "iPad connected / not connected" line (in person and online), each at iPad landscape, phone and desktop.
+    if not only or "seat" in only:
+        SROOM = "fedcba9876543210fedcba9876543210"
+        spk = [dict(pack, id="seat-in", title="Seat in person", student="Maximilian-Alexander & Josephine-Henrietta", liveRoom=SROOM, games=games[:2],
+                    runsheet={"student":"Maximilian-Alexander", "lp":3, "date":"2026-11-14", "start":"17:00", "length":10, "format":"in person", "blocks":[{"label":"0 Arrival", "mins":10, "lines":[{"type":"cue", "label":"0A Warm-up chat"}]}]}),
+               dict(pack, id="seat-on", title="Seat online", student="Bartholomew-Fitzgerald", games=games[:2])]
+        SPILL2 = "() => { const W = innerWidth, out = []; if (document.documentElement.scrollWidth > W + 1) out.push('page wide'); document.querySelectorAll('#app *, .overlay .pop *').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.right > W + 2 || r.left < -2)) out.push((e.className || e.tagName) + ' ' + Math.round(r.left) + '-' + Math.round(r.right)); }); return out.slice(0, 4); }"
+        BAR2 = """() => { const b = document.getElementById('clsBar'); if (!b) return ['no bar']; const R = e => e.getBoundingClientRect(), br = R(b), out = [];
+          const kids = [...b.children], st = b.querySelector('#seatSt'); if (!st) out.push('no iPad line');
+          kids.forEach(k => { const r = R(k); if (r.left < br.left - 1 || r.right > br.right + 1 || r.bottom > br.bottom + 1) out.push('spills: ' + k.className); });
+          for (let i = 0; i < kids.length; i++) for (let j = i + 1; j < kids.length; j++) { const a = R(kids[i]), c = R(kids[j]); if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) out.push('overlap'); }
+          if (st && R(st).height > 30) out.push('iPad line wraps'); return out; }"""
+        for name, w, h in VIEWS:
+            ctx = b.new_context(viewport={"width":w, "height":h}, has_touch=name.startswith("phone")); errs = []
+            pg = teacher(ctx, seed_db(spk), errs); seat = make_seat(pg)
+            pg.click("[data-a=seat-open]"); pg.wait_for_selector("#seatUrl"); pg.wait_for_timeout(100)
+            o = pg.evaluate(SPILL2); pg.screenshot(path=os.path.join(HERE, "shots", "%s-seat-popup.png" % name))
+            fit_check(name, not o, "%s Student iPad link pop-up fits: %s" % (name, o))
+            pg.click("[data-a=seat-new]"); pg.wait_for_timeout(100); o = pg.evaluate(SPILL2)
+            fit_check(name, not o and pg.locator("[data-a=seat-new-go]").count() == 1, "%s Make a new link's question fits: %s" % (name, o)); pg.click("[data-a=seat-new-no]"); pg.click("[data-a=seat-close]")
+            for cp in spk:
+                go_lesson(pg, cp["title"], cp["student"].split()[0][:10]); pg.wait_for_timeout(300)
+                if pg.evaluate("__T.UI.view") == "sheet": pg.click("[data-a=nav-games]"); pg.wait_for_timeout(200)
+                o = pg.evaluate(BAR2); pg.screenshot(path=os.path.join(HERE, "shots", "%s-seat-bar-%s.png" % (name, cp["id"])))
+                fit_check(name, not o, "%s class bar with the iPad line (%s) fits: %s" % (name, cp["id"], o))
+                pg.click("[data-a=home]"); pg.wait_for_timeout(150)
+            go_lesson(pg, "Seat in person", "Maximilian"); pg.wait_for_timeout(300)
+            sp = seat_device(ctx, seat, errs); sp.wait_for_function("document.body.innerText.includes('Waiting for your teacher')", timeout=6000); sp.wait_for_timeout(300)
+            o = overflow(sp); sp.screenshot(path=os.path.join(HERE, "shots", "%s-seat-wait.png" % name))
+            fit_check(name, not o and "Hi Maximilian-Alexander & Josephine" in sp.inner_text("body"), "%s seat waiting screen (long pair name, cut at 40 like the class link) fits: %s" % (name, o))
+            pg.wait_for_timeout(500); o = pg.evaluate(BAR2)
+            fit_check(name, not o and "iPad connected" in pg.inner_text("#seatSt"), "%s class bar with ● iPad connected fits: %s" % (name, o))
+            check(not errs, "%s seat fit: no page errors %s" % (name, errs[:2]))
+            ctx.close()
     # 27 Nov: the guest stripe (home, run sheet, a game screen; Reset demo's inline question) and Sam's Guests list (long
     # emails, the inline Remove). Seen through Preview as guest, which draws exactly what a guest gets.  python3 fit.py guest
     if not only or "guest" in only:

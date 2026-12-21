@@ -126,6 +126,13 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # live and in person; Start a new game; a real Start over gets no offer) and the connection
                                         # log (⚙ → Copy connection log, teacher only; nothing written by the student's page; sign-out clears)
 
+    python3 seat.py                     # 22 Dec: the iPad seat (#i=<token>). Your data → Student iPad link (Make the link, Copy, Make a
+                                        # new link asks first); the seat page is the student's page, follows the lesson last opened on a
+                                        # teacher device with no reload; Spelling Test + Battleships connected / not / dropped mid-game
+                                        # (hold) / back; pair bingo; same-browser teacher + seat tabs; old token dead (open page + reload);
+                                        # token never in localStorage, backup, log; guests; fit. sandbox.py runs every kind through the seat,
+                                        # hostile.py has the seat's poison, self-move and old-token cases, fit.py seat the layouts
+
 Build id: `build.py` also stamps `APP_B` (a hash of the script). Presence and every live message carry it. A class-link page
 that receives a game it can't take (`liveMsgOk` fails) from a different build reloads itself (once per build, once a minute,
 `clsReload`); presence alone reloads a waiting page. The teacher's class bar says when the student's page is a different
@@ -259,3 +266,26 @@ lessons' ids start `~sc-` (no `slug()` makes `~`). The database enforces it, not
                                         # game chips in their modes, HW Key (one, menu, last lesson's file), keys and traps fold,
                                         # outline, 📂 Files / Open all / run sheet chips → placeholder; fails on an unknown link type
     python3 fit.py guest                # the guest stripe (home, run sheet, a game screen, Reset demo's question) and the Guests list
+
+**The iPad seat (22 Dec).** One fixed student link for Sam's own iPad: `#i=<token>` (43 random URL-safe characters, nothing
+else). The page (`seatStart`) is a class-link page (`SMODE.cls`, plus `SMODE.seat`) whose room isn't in the link: it asks
+`public.seat_follow(token)` every `SEAT_POLL` (3 s) while on screen, and at once when it comes back (`visibilitychange`,
+`pageshow`, `online`), and gets `{ r: live room or null, n: first name, k: look }`. A new room: leave the old one, drop its
+game, wait in the new one; from there the class-link code does everything (no second renderer). Hidden, it leaves the room
+(`liveRoomFor`); back, it rejoins and the teacher's screen sends the game as it is. `bad_seat` (Make a new link) →
+`seatDead`: out of the room, "replaced by a newer one", no more asking. Its saved state is `lessonGames.seat.v1`.
+Teacher side: `SEAT` (rows loaded once signed in, never for a guest, never saved), `seatTrack` after every draw (the tab on
+screen opening a lesson page / run sheet / plan / game moves the seat: `seats.update({ pack_id, room, n, k })`, making the
+lesson's live room if it has none), `seatPresence` (presence `seat:true`; `LIVE.seat`, the class bar's "● iPad connected /
+○ iPad not connected" line, only once a link exists), `liveSeatHeld` (the seat dropping out mid-game keeps the teacher's
+screen as it was for `SEAT_HOLD`, 90 s; the 🔒 override still works; then it falls back as with nobody connected).
+`SEAT_LOCAL`: seat tabs open in the same browser (BroadcastChannel `lessonGames.seatTab`) are Sam's own screen (the iPad
+used alone), so a teacher tab leaves them out of presence and ignores their messages. Tests run every page in one browser,
+so `lg.seat_device()` stubs that channel for a seat "on another device". `SEAT_NAME` ("iPad") is the on-screen name;
+`SEAT_IDS` (["ipad"]) the seats (a second seat = another id + row). The token is in the pop-up and the seat's own address
+only: not in UI, localStorage, `llog`, backups or live messages.
+`sql/seats.sql` (migration `seats`, NOT APPLIED YET): `public.seats` (teacher-only RLS, "teacher full access" gated by
+`private.is_teacher()`, no guest policy, no anon grants, not in Realtime, not in the weekly snapshot), `seat_follow` (security
+definer, anon + authenticated, returns r/n/k only). `sql/seats_test.sql` rolls itself back: "ALL PASS (24 checks)".
+`mock-supabase.js` has `seats` (shared by every page in the browser over BroadcastChannel `mockseats`, like one database),
+`.update()`, and `seat_follow` with the same checks.
