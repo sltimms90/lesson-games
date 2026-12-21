@@ -284,7 +284,7 @@ used alone), so a teacher tab leaves them out of presence and ignores their mess
 so `lg.seat_device()` stubs that channel for a seat "on another device". `SEAT_NAME` ("iPad") is the on-screen name;
 `SEAT_IDS` (["ipad"]) the seats (a second seat = another id + row). The token is in the pop-up and the seat's own address
 only: not in UI, localStorage, `llog`, backups or live messages.
-`sql/seats.sql` (migration `seats`, NOT APPLIED YET): `public.seats` (teacher-only RLS, "teacher full access" gated by
+`sql/seats.sql` (migration `seats`, applied 21 Dec; the test passed on the project): `public.seats` (teacher-only RLS, "teacher full access" gated by
 `private.is_teacher()`, no guest policy, no anon grants, not in Realtime, not in the weekly snapshot), `seat_follow` (security
 definer, anon + authenticated, returns r/n/k only). `sql/seats_test.sql` rolls itself back: "ALL PASS (24 checks)".
 `mock-supabase.js` has `seats` (shared by every page in the browser over BroadcastChannel `mockseats`, like one database),

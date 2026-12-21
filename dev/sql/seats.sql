@@ -1,4 +1,5 @@
--- The iPad seat (22 Dec 2026): one fixed student link on Sam's own iPad, migration "seats". NOT APPLIED YET.
+-- The iPad seat (22 Dec 2026): one fixed student link on Sam's own iPad. Applied to the project as migration "seats" (21 Dec 2026);
+-- seats_test.sql run there: ALL PASS (24 checks).
 --
 -- The link is the student page + "#i=" + a token (43 random URL-safe characters, made by the teacher's app). The page
 -- asks public.seat_follow(token) every few seconds where to be, and gets back exactly three things: the live room of
