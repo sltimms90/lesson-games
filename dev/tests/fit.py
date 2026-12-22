@@ -121,7 +121,7 @@ with sync_playwright() as p:
           const kids = [...b.children], st = b.querySelector('#seatSt'); if (!st) out.push('no iPad line');
           kids.forEach(k => { const r = R(k); if (r.left < br.left - 1 || r.right > br.right + 1 || r.bottom > br.bottom + 1) out.push('spills: ' + k.className); });
           for (let i = 0; i < kids.length; i++) for (let j = i + 1; j < kids.length; j++) { const a = R(kids[i]), c = R(kids[j]); if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) out.push('overlap'); }
-          if (st && R(st).height > 30) out.push('iPad line wraps'); return out; }"""
+          if (st && R(st).height > Math.max(30, parseFloat(getComputedStyle(st).minHeight) || 0) + 2) out.push('iPad line wraps');   /* (22 Dec) a button now: 34 px, 44 on a touchscreen */ return out; }"""
         for name, w, h in VIEWS:
             ctx = b.new_context(viewport={"width":w, "height":h}, has_touch=name.startswith("phone")); errs = []
             pg = teacher(ctx, seed_db(spk), errs); seat = make_seat(pg)

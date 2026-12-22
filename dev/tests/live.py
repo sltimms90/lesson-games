@@ -54,7 +54,7 @@ with sync_playwright() as p:
                 if tiles.nth(k).inner_text().strip().lower() in word.lower(): tiles.nth(k).click(); hit=True; break
             S.wait_for_timeout(700); check(wait_same(T, S, name), "bingo: student's tap shows on the teacher's screen (word %s, on card: %s)" % (word[:30], hit))
             acts = T.eval_on_selector_all("[data-a]", "els=>els.filter(e=>!e.disabled).map(e=>e.getAttribute('data-a'))")
-            good = [a for a in acts if a.startswith("bg-") and a not in ("bg-next","bg-tap")]
+            good = [a for a in acts if a.startswith("bg-") and a not in ("bg-next","bg-tap","bg-tab")]   # bg-tab: the teacher’s My card / Student’s card tabs (22 Dec)
             print("   teacher bingo buttons:", sorted(set(acts)))
             if hit and good:
                 T.click("[data-a=%s]:not([disabled])" % good[0]); T.wait_for_timeout(700)

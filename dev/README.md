@@ -132,6 +132,17 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # (hold) / back; pair bingo; same-browser teacher + seat tabs; old token dead (open page + reload);
                                         # token never in localStorage, backup, log; guests; fit. sandbox.py runs every kind through the seat,
                                         # hostile.py has the seat's poison, self-move and old-token cases, fit.py seat the layouts
+    python3 bingo_live.py               # 22 Dec (b): live Bingo, Sam's phone + the iPad seat. The iPad: caller + the student card(s) only
+                                        # (a pair: play3 duo), never the Teacher card; Calls only = just the caller. Sam's screen: caller
+                                        # and Good sentence / Not right yet on top, then tabs My card (default, synced stamps, Bingo! for
+                                        # Teacher on both, Keep going / Finish on Sam's only) / Student's card(s) read-only. The tab is
+                                        # BG_TAB, this screen only (not in run.st, nothing sent). ⚙ live: Calls only / Cards on screen.
+                                        # Seat gone → the one-screen Bingo (bf.py). Phone 390, iPad, desktop: nothing sideways
+    python3 seat1222.py                 # 22 Dec (b): Spelling Test "iPad not connected yet" notice + iPad link (seat made, iPad not open;
+                                        # gone once it opens); the class bar's iPad pill is a button that opens the Student iPad link
+                                        # pop-up on a lesson page, run sheet or game; QR codes (qrSvg, byte mode, ECC M, v1–15) in that
+                                        # pop-up and the Class link one: black on white with a dark Look, finder squares checked, too
+                                        # long → none; fit phone / iPad / desktop; the token stays out of storage, backups and the log
 
 Build id: `build.py` also stamps `APP_B` (a hash of the script). Presence and every live message carry it. A class-link page
 that receives a game it can't take (`liveMsgOk` fails) from a different build reloads itself (once per build, once a minute,
