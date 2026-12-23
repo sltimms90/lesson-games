@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-Bxzp7HRo/Myg7jGGo0Cb6eWlsTdWS0sNb3TyNRSsYeo='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-D2eEztLcH8cxyJlzOwJ4ijvdruMS8fQIB0P+XdhK4YA='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -821,6 +821,16 @@ span.od-tile{cursor:default}
 .rs .chip.on{background:var(--amber);border-color:var(--amber);color:#fff;font-weight:700}
 .rs-lbl{font-weight:700;flex:0 0 150px}
 main.rs{padding-bottom:45vh}
+/* time cues (23 Dec): a strip over the bottom of the run sheet / plan (nothing moves), a dot over a game's clock */
+.cues{position:fixed;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:14;display:flex;flex-direction:column;gap:6px;align-items:center;padding:0 8px;pointer-events:none}
+.cue{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:min(860px,100%);min-height:44px;margin:0;padding:7px 12px;text-align:left;font-size:16px;line-height:1.3;border-radius:12px;border:2px solid var(--ball);background:var(--surface);color:var(--ink);box-shadow:0 3px 12px rgba(10,14,30,.22);cursor:pointer;touch-action:manipulation}
+.cue.fresh{pointer-events:none}
+.cue .cue-t{min-width:0;overflow-wrap:anywhere} .cue .cue-x{flex:none;font-size:18px;line-height:1;opacity:.7}
+.cue.soon{background:#FFD98A;border-color:#C98A00;color:#1B1B1B} .cue.now{background:#B3261E;border-color:#B3261E;color:#fff}
+.cue-dot{position:absolute;top:50%;transform:translateY(-50%);height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.cue-dot i{position:absolute;top:0;right:0;width:13px;height:13px;border-radius:50%;background:#3B7BE0;border:2px solid var(--surface)}
+.cue-dot.soon i{background:#F0A400} .cue-dot.now i{background:#D32F2F}
+@media print{.cues{display:none}}
 .rs-ln > .rs-in,.rs-ln > .rs-ta{flex:1 1 260px;width:auto}
 .rs-ic{position:relative}
 .rs-ic .rs-dot{position:absolute;top:5px;right:5px;width:11px;height:11px;border-radius:50%;border:2px solid var(--muted);background:var(--surface)}
@@ -1291,7 +1301,7 @@ var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email
 /* #i= is the iPad seat (22 Dec): its own key, so a class-link tab and the seat tab in one browser never share a screen state */
 var LKEY = /^#i=/.test(location.hash) ? "lessonGames.seat.v1" : STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "2d580c5e5e";   /* build id, stamped by dev/build.py */
+var APP_B = "976a9663d9";   /* build id, stamped by dev/build.py */
 /* Spelling Test is off this list (19 Dec): it has no audio yet, so at home the student would see "Listen, then type the word" in
    silence. Links already sent still open (the student page doesn't check this list). */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "build", "spot", "odd", "phon", "bingo", "hilo"];
@@ -1304,7 +1314,7 @@ var UI = loadLocal(LKEY) || {};
 if(!UI.view) UI.view = "home";
 function saveUI(){ saveLocal(LKEY, UI); if(!SMODE && !STUDENT_PAGE) tdBestScan(); }   /* tdBestScan: the Tower Defence safety net (20 Dec) */
 
-var PACKS = [], RESULTS = [], STORE = null, STATUS = "connecting", SLOW = false, LOADED = { packs:false, results:false, sheets:false, phaseb:false };
+var PACKS = [], RESULTS = [], STORE = null, STATUS = "connecting", SLOW = false, LOADED = { packs:false, results:false, sheets:false, phaseb:false, students:false };
 var PHASEB = {};   /* pack id -> { pack_id, status: done|skip, at, by: chat|manual, note } (teacher only; see PHASE B) */
 var UNDO = [];
 var STUDENTS = {}, BOARDS = {};
@@ -1586,8 +1596,8 @@ async function connect(){
 /* Signed out (19 Dec; guests use Sam's iPad): this device's plan copies, screen state (open lesson, half-played games) and
    last email go too. */
 function signOutClear(){
-  try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf("lessonGames.plan.") === 0 || k === "lessonGames.ui.v2" || k === "lessonGames.lastEmail" || k === LLOG_KEY || k === TDBEST_KEY) localStorage.removeItem(k); }); }catch(e){}
-  UI = {}; AUTH.email = ""; TD_BEST = null;
+  try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf("lessonGames.plan.") === 0 || k === "lessonGames.ui.v2" || k === "lessonGames.lastEmail" || k === LLOG_KEY || k === TDBEST_KEY || k === CUE_KEY) localStorage.removeItem(k); }); }catch(e){}
+  UI = {}; AUTH.email = ""; TD_BEST = null; CUE_OFF = {}; cuePaint();
 }
 async function connectSupabase(){
   try{ if(!window.supabase) await loadScript("supabase.js"); }catch(e){ STATUS = "error"; refresh(); return; }
@@ -1624,7 +1634,7 @@ function startStore(store, status){
   function done(cache){ if(!cache){ clearTimeout(timer); SLOW = false; } }
   STORE.watchPacks(function(list, cache){ RAW.packs = list; scopeApply(); LOADED.packs = true; done(cache); refresh(); }, function(e){ STATUS = "error"; clearTimeout(timer); refresh(); });
   STORE.watchResults(function(list, cache){ RAW.results = list; scopeApply(); LOADED.results = true; done(cache); refresh(); }, function(e){ STATUS = "error"; clearTimeout(timer); refresh(); });
-  STORE.watchStudents(function(list){ RAW.students = list; scopeApply(); refresh(); }, function(){});
+  STORE.watchStudents(function(list){ RAW.students = list; scopeApply(); LOADED.students = true; refresh(); }, function(){});
   STORE.watchBoards(function(list){ RAW.boards = list; scopeApply(); refresh(); }, function(){});
   STORE.watchSheets(function(list){ RAW.sheets = list; scopeApply(); LOADED.sheets = true; refresh(); }, function(){});
   if(SB_MODE && STORE.kind === "supabase" && !GUEST) seatLoad().then(function(){ refresh(); }, function(){});   /* the iPad seat (22 Dec) */
@@ -1653,6 +1663,7 @@ function scopeApply(){
 }
 var LIVE_VIEWS = ["home", "pack", "student", "done", "sheet", "phaseb"];
 function refresh(){
+  cuePaint();   /* a mark from the other device clears a cue at once, also on a plan or game screen, which don't redraw */
   if(UI.view === "sheet" && (rsTyping() || UI.rsFinish)){ RS_PEND = true; rsPaintState(); return; }
   /* Game screens don't redraw on data changes, except while the loading screen is still up (a reload mid-game). */
   if(LIVE_VIEWS.indexOf(UI.view) !== -1 || $("loadingView")) render();
@@ -6749,7 +6760,7 @@ function viewHome(){
     var g = groups[k], last = g[0];
     return '<li><button class="item" data-a="student" data-s="' + esc(k) + '"><span><b>' + esc(k || "No student") + '</b><small>' + g.length + (g.length === 1 ? " lesson" : " lessons") + (last ? " · latest " + esc(last.lp ? "LP" + last.lp + ", " : "") + esc(fmtDate(last.date)) : "") + '</small></span><span class="muted" aria-hidden="true">›</span></button></li>';
   }).join("") + '</ul></details>' : "";
-  $("app").innerHTML = gstStripe() + '<div class="wrap"><div class="spread head"><h1>' + esc(APP_NAME) + '</h1><div class="row home-r">' + pbEntryHtml() + statusPill() + '</div></div>' + resume + dayBar + dayList + stuList + dataSection() +
+  $("app").innerHTML = gstStripe() + '<div class="wrap"><div class="spread head"><h1>' + esc(APP_NAME) + '</h1><div class="row home-r">' + pbEntryHtml() + statusPill() + '</div></div>' + resume + dayBar + dayList + stuList + '<section class="section" id="setSec"><h3>Settings</h3>' + cueSetHtml() + '</section>' + dataSection() +
     (guestView() ? "" : '<div class="row sbx-entry"><button class="btn ghost sm" data-a="tst-open-page" title="Test students and the sandbox">🧪 Test</button></div>') + '</div>' + (guestView() ? "" : seatOverlay());
   foldRestore();
   var rf = $("restoreFile"); if(rf) rf.addEventListener("change", function(){ restoreFile(rf.files && rf.files[0]); rf.value = ""; });
@@ -7305,6 +7316,7 @@ function viewPlay(){
       '<button class="setopt" data-a="sp-pick" aria-expanded="' + !!UI.spPick + '"><b>↪ Go to word</b><small>Back to a word answered by mistake, or on past one they’re stuck on. Every word gets an answer before the end.</small></button>' +
       (UI.spPick ? '<div class="splist sp-all sp-pickl" id="spPickL">' + spRowsHtml(run, "solo") + '</div>' : "")) +
     (SMODE ? "" : (function(){ var pk = getPack(run.packId) || {}, cur = pk.look || "", usual = lookById(studentLook(pk.student) || "bright").name, curName = cur ? lookById(cur).name : "Usual (" + usual + ")"; return '<details class="lookset"><summary class="legend">Look — this lesson: ' + esc(curName) + '</summary><div class="lookrow">' + [["", "Usual (" + usual + ")"]].concat(LOOKS.map(function(l){ return [l.id, l.name]; })).map(function(x){ return '<button class="setopt" data-a="set-look" data-v="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '"><b>' + esc(x[1]) + '</b></button>'; }).join("") + '</div><div class="hint">Colours and lives only — scores aren’t affected. Applies to every game in this lesson.</div></details>'; })()) +
+    (SMODE ? "" : cueSetHtml()) +
     (SMODE ? "" : '<button class="setopt" data-a="llog-copy"><b>Copy connection log</b><small>If a live game goes wrong, paste this to Claude.</small></button>') +
     '<div class="row" style="margin-top:18px"><button class="btn" data-a="settings">Done</button></div></div></div>');
   var note = document.querySelector("[data-note]");
@@ -8484,7 +8496,7 @@ function fmtPts(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g
    ===================================================================== */
 var SHEETS = {}, RS_LOCAL = {}, RS_DIRTY = {}, RS_TIMER = null, RS_SAVING = 0, RS_PEND = false, RS_TICK = null;
 var RS_VER = {}, RS_BASE = {}, RS_MT = 0;   /* edits made here (count), the server copy last merged, the last edit time (19 Dec) */
-var RS_PLAN = ["no", "too long", "instructions", "level", "materials"];
+var RS_PLAN = ["no", "too long", "instructions", "too much testing", "level", "materials"];   /* the planning masters' list, in their order (23 Dec); saved as the words themselves */
 
 /* An online lesson: the run sheet's format says so, or a class link is connected, or this is the student's own device.
    Quiz "Say it first" starts off there (answers would be on the student's screen anyway); Settings can turn it on. */
@@ -8571,7 +8583,7 @@ function rsSet(pid, k, v){
   var d = rsDoc(pid);
   if(v == null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.length)) delete d.marks[k]; else d.marks[k] = v;
   d.mt[k] = rsStamp(); RS_VER[pid] = (RS_VER[pid] || 0) + 1;
-  RS_DIRTY[pid] = true; clearTimeout(RS_TIMER); RS_TIMER = setTimeout(function(){ rsFlush(pid); }, 700); rsPaintState();
+  RS_DIRTY[pid] = true; clearTimeout(RS_TIMER); RS_TIMER = setTimeout(function(){ rsFlush(pid); }, 700); rsPaintState(); cuePaint();
 }
 function rsFlush(pid){
   clearTimeout(RS_TIMER); RS_TIMER = null;
@@ -8798,6 +8810,98 @@ function viewSheet(){
     toast("That step isn’t on the run sheet.");
   }
   scrollRestore();
+}
+/* ---------- time cues (23 Dec) ----------
+   Two quiet nudges from the run sheet's own plan, on the teacher's screens of that lesson only:
+     spine  planned SPINE start + 5 min and nothing in that block marked → "Spine not started" + the flex line as written
+     soon   planned Close start − 2 min → "Close in 2 min"      now  planned Close start → "Close now: end check"
+   A block's start = runsheet.start + the mins before it. Spine = the first block with the word SPINE; Close = the last
+   with the word Close (any case). Only on the pack's own date, from start to 15 min after the planned end.
+   Run sheet and plan: the words. A game: a coloured dot over the clock and no words anywhere in the page, because a
+   student may be looking at the same iPad. Never on a student's page (SMODE / STUDENT_PAGE), never in a live message.
+   Read-only: "marked" is the run sheet as synced between Sam's devices; a dismissal stays on this device (CUE_KEY).
+   Off: teacher setting tset().cues === false. */
+var CUE_KEY = "lessonGames.cues.v1", CUE_OFF = {}, CUE_SIG = "";
+var CUE_SPINE_LATE = 5, CUE_CLOSE_SOON = 2, CUE_AFTER = 15;
+function cueOn(){ return tset().cues !== false; }
+/* Planned times as minutes of the day; null for what the plan doesn't say. */
+function cuePlan(spec){
+  var m = /^\s*(\d{1,2}):(\d{2})/.exec(String(spec && spec.start || "")), out = { start:null, end:null, spine:null, spineAt:null, close:null, closeAt:null };
+  if(!m || +m[1] > 23 || +m[2] > 59 || !Array.isArray(spec.blocks)) return out;
+  var t = out.start = +m[1] * 60 + +m[2], known = true;
+  spec.blocks.forEach(function(b, i){
+    var l = String(b && b.label || ""), n = b && b.mins != null && b.mins !== "" ? +b.mins : NaN;
+    if(out.spineAt == null && /\bSPINE\b/.test(l)){ out.spineAt = i; out.spine = known ? t : null; }
+    if(/\bclose\b/i.test(l)){ out.closeAt = i; out.close = known ? t : null; }
+    if(n >= 0 && isFinite(n)) t += n; else known = false;   /* no mins: nothing after this block has a known time */
+  });
+  out.end = t; return out;
+}
+/* Anything marked in a block: a tick, score, judge, written line or skip, or a game of it the sheet shows as played. */
+function cueMarked(p, i){
+  var b = rsLayout(rsSpec(p))[i], M = rsDoc(p.id).marks;
+  return Object.keys(M).some(function(k){ return k.indexOf(b.key + ".") === 0 && M[k] != null && M[k] !== "" && !(Array.isArray(M[k]) && !M[k].length); }) ||
+    b.lines.some(function(x){ return x.ln.type === "app" && !!rsAppResult(p, x.ln); });
+}
+function cueOffKey(p){ return p.id + "|" + String(p.date).slice(0, 10); }
+function cueOff(p, id){ var k = cueOffKey(p), l = loadLocal(CUE_KEY); return !!((CUE_OFF[k] && CUE_OFF[k][id]) || (l && l[k] && l[k][id])); }
+function cueDismiss(p, id){
+  var k = cueOffKey(p), l = loadLocal(CUE_KEY), keep = {}, d = "|" + today();
+  (CUE_OFF[k] = CUE_OFF[k] || {})[id] = 1;
+  if(l && typeof l === "object") Object.keys(l).forEach(function(x){ if(x.slice(-d.length) === d) keep[x] = l[x]; });   /* old lessons drop out */
+  keep[k] = Object.assign({}, keep[k], CUE_OFF[k]); saveLocal(CUE_KEY, keep);
+}
+/* The cues showing now for a lesson, the most urgent first. */
+function cueList(p){
+  var spec = rsSpec(p); if(!spec || !cueOn() || !LOADED.sheets || !LOADED.results || String(p.date || "").slice(0, 10) !== today()) return [];
+  var c = cuePlan(spec), d = new Date(), now = d.getHours() * 60 + d.getMinutes(), out = [];
+  if(c.start == null || now < c.start || now > c.end + CUE_AFTER) return [];
+  if(c.close != null && now >= c.close - CUE_CLOSE_SOON){
+    var id = now >= c.close ? "now" : "soon";
+    if(!cueOff(p, id) && !cueMarked(p, c.closeAt)) out.push({ id:id, t: id === "now" ? "Close now: end check" : "Close in 2 min", x:"" });
+  }
+  if(c.spine != null && now >= c.spine + CUE_SPINE_LATE && !cueOff(p, "spine") && !cueMarked(p, c.spineAt))
+    out.push({ id:"spine", t:"Spine not started", x: typeof spec.flex === "string" ? spec.flex.trim() : "" });
+  return out;
+}
+function cuePaint(){
+  try{
+    if(SMODE || STUDENT_PAGE) return;
+    var v = UI.view, p = STORE && !AUTH.need && (v === "sheet" || v === "plan" || v === "play") ? getPack(seatPid()) : null, L = p ? cueList(p) : [];
+    var bar = v === "play" ? document.querySelector("#app header.bar") : null, clk = bar && $("clock"), dot = $("cueDot"), box = $("cues");
+    var top = clk && L[0];
+    if(!top){ if(dot) dot.remove(); }
+    else {
+      if(!dot){ dot = document.createElement("button"); dot.id = "cueDot"; dot.setAttribute("data-a", "cue-x"); dot.setAttribute("aria-label", "Time cue: tap to hide"); dot.innerHTML = "<i></i>"; bar.appendChild(dot); }
+      dot.className = "cue-dot " + top.id; dot.setAttribute("data-v", top.id);
+      dot.style.left = clk.offsetLeft + "px"; dot.style.width = clk.offsetWidth + "px";
+    }
+    if(v === "play") L = [];
+    var sig = L.length ? p.id + JSON.stringify(L) : "";
+    if(!L.length){ if(box) box.remove(); CUE_SIG = ""; return; }
+    if(box && sig === CUE_SIG) return;
+    CUE_SIG = sig;
+    if(!box){ box = document.createElement("div"); box.id = "cues"; box.className = "cues"; document.body.appendChild(box); }
+    var had = {}; box.querySelectorAll(".cue").forEach(function(e){ had[e.getAttribute("data-v")] = 1; });
+    box.innerHTML = L.map(function(c){ return '<button class="cue ' + c.id + (had[c.id] ? "" : " fresh") + '" data-a="cue-x" data-v="' + c.id + '" title="Tap to hide"><span class="cue-t"><b>' + esc(c.t) + '</b>' + (c.x ? " · " + esc(c.x) : "") + '</span><span class="cue-x" aria-hidden="true">✕</span></button>'; }).join("");
+    /* a tap already on its way when a cue appears goes to what was under the finger, not to the cue */
+    setTimeout(function(){ document.querySelectorAll("#cues .cue.fresh").forEach(function(e){ e.classList.remove("fresh"); }); }, 700);
+  }catch(e){}
+}
+function cueHandle(a, el){
+  if(a === "cue-x"){ var p = getPack(seatPid()); if(p) cueDismiss(p, el.getAttribute("data-v")); cuePaint(); return; }
+  if(a === "cue-set"){
+    if(!LOADED.students){ toast("Still loading. Try again in a moment."); return; }   /* the settings row is saved whole */
+    tsetSave({ cues: !cueOn() }); render();
+  }
+}
+function cueSetHtml(){
+  var on = cueOn();
+  return '<button class="setopt" data-a="cue-set" aria-pressed="' + on + '"><b>Time cues: ' + (on ? "on" : "off") + '</b><small>A quiet reminder on your screens when the plan’s times come up. Tap to turn ' + (on ? "off" : "on") + '.</small></button>';
+}
+if(!STUDENT_PAGE){
+  setInterval(cuePaint, 5000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) cuePaint(); });
 }
 /* One nav bar on every teacher screen past the Lesson Desk, always in this order:
    🏠 Lesson Desk · 👤 the student | 🎲 games · 📋 run sheet · 📖 plan · 📂 files, then the page's own extras.
@@ -9742,11 +9846,13 @@ function sbxSeedPack(s){
     var x = SBX_SEED[k];
     return { id:"t" + (i + 1) + "-" + k, type:k, title:x.title, block: typeof x.block === "function" ? x.block(ps) : x.block, options: typeof x.options === "function" ? x.options(ps) : clone(x.options || {}) };
   });
-  var spec = { student:s.name, date:today(), start:"17:00", length:60, format:"online",
+  /* The time cues (23 Dec) can be tried right after a reset: Demo's spine is due 1 minute from now, Demo Pair's Close in 3. */
+  var d0 = new Date(), st = Math.max(0, d0.getHours() * 60 + d0.getMinutes() - (s.players.length ? 42 : 14));
+  var spec = { student:s.name, date:today(), start:rsFmt(st), length:60, format:"online", flex:"spine not started by " + rsFmt(st + 15) + " → skip Typhoon, spelling score next time",
     blocks:[{ label:"0 Warm-up", mins:10, lines:[{ type:"cue", label:"0A Hello and the class link" }, { type:"app", label:"0B Home Hangman" }] },
-            { label:"1 Words", mins:20, lines:[{ type:"app", label:"1A Home Match Up" }, { type:"app", label:"1B Home Quiz Show" }, { type:"score", n:10, label:"1C Spelling score" }] },
+            { label:"1 SPINE Words", mins:20, lines:[{ type:"app", label:"1A Home Match Up" }, { type:"app", label:"1B Home Quiz Show" }, { type:"score", n:10, label:"1C Spelling score" }] },
             { label:"2 Break", mins:15, lines:[{ type:"app", label:"2A Typhoon" }, { type:"cue", label:"2B Talk about the boxes" }] },
-            { label:"3 Wrap", mins:15, lines:[{ type:"cue", label:"3A Homework" }, { type:"cue", text:"note mistakes", label:"3B Mistakes" }] }] };
+            { label:"3 Close", mins:15, lines:[{ type:"cue", label:"3A Homework" }, { type:"cue", text:"note mistakes", label:"3B Mistakes" }] }] };
   return { id:id, student:s.name, lp:null, title:s.name + " · Every game", date:today(), source:"app", createdAt:ts, updatedAt:ts, bank:SBX_BANK, games:games, runsheet:spec,
     materials:[{ t:"Sample worksheet (not a real file)", id:"1SandboxSampleWorksheet_test01", p:"p.1", seg:["1"] }] };
 }
@@ -9798,7 +9904,7 @@ function viewTest(){
       (mine.length ? '<ul class="list">' + mine.map(function(p){ return packItemHtml(p).replace('</button></li>', '</button>' + (SB_MODE && SB ? '<button class="btn ghost sm sbx-open" data-a="tst-open" data-id="' + esc(p.id) + '">Open student screen</button>' : "") + '</li>'); }).join("") + '</ul>' : '<p class="muted">No lessons. Reset sandbox makes one.</p>') + '</section>';
   }).join("");
   $("app").innerHTML = navBar("test", null, { noStu:true, right: statusPill() }) + '<div class="wrap"><div class="head"><h2>🧪 Test sandbox</h2><p class="muted">Test students’ lessons, results and kept games stay out of the day list, Phase B, missed words and progress. Backups still include them.</p></div>' + list +
-    '<section class="section"><h3>Reset sandbox</h3><p class="muted" style="margin-top:4px">Deletes the test students’ lessons, results, run sheet marks and kept games, then makes one “Every game” lesson each: a saved game of every kind, a word bank, a run sheet and a materials entry. Real students are never touched.</p>' +
+    '<section class="section"><h3>Reset sandbox</h3><p class="muted" style="margin-top:4px">Deletes the test students’ lessons, results, run sheet marks and kept games, then makes one “Every game” lesson each: a saved game of every kind, a word bank, a run sheet and a materials entry. Real students are never touched. To try the time cues, open a run sheet right after a reset: Demo’s “Spine not started” comes about 1 minute later, Demo Pair’s “Close in 2 min” too, then “Close now” 2 minutes after that.</p>' +
     (UI.sbxAsk ? '<div class="row sbx-ask" role="alert"><b>Wipe the sandbox and start again?</b><button class="btn danger sm" data-a="tst-reset-go">Yes, reset</button><button class="btn ghost sm" data-a="tst-reset-no">Cancel</button></div>' : '<div class="row"><button class="btn sm" data-a="tst-reset">Reset sandbox</button></div>') + '</section>' +
     scSectionHtml() +
     '<section class="section"><h3>From a planning chat</h3><p class="muted" style="margin-top:4px">A planning chat can save a lesson to “Demo” in the usual way. It lands here, not on the day list, so you can try the planning → app → Phase B route end to end. (Phase B for a test lesson isn’t counted as owed.)</p></section></div>';
@@ -10327,6 +10433,7 @@ function keptHandle(a, el){
 
 function handle(a, el){
   var run = UI.run;
+  if(a.indexOf("cue-") === 0){ if(!SMODE && !STUDENT_PAGE) cueHandle(a, el); return; }
   if(a !== "undo-toast" && UNDO_TOAST.snap) dropUndoToast();
   if(a.indexOf("sb-") === 0 && SB_MODE && sbHandle(a)) return;
   if(a === "live-here"){ liveTakeOver(); render(); return; }
@@ -10622,7 +10729,7 @@ var _render0 = render; render = function(){ if(UI.view !== "play") BS_PEEK = fal
   _render0();
   var sp2 = spY ? document.querySelector(".overlay .setpop") : null; if(sp2 && sp2.parentNode.getAttribute("aria-label") === spK) sp2.scrollTop = spY;
   /* the Student iPad link pop-up over any teacher screen: home draws its own; a lesson, run sheet, plan or game gets it here (22 Dec) */
-  if(SEAT.open && !SMODE && !STUDENT_PAGE && !guestView() && !$("seatPop") && $("app")) $("app").insertAdjacentHTML("beforeend", seatOverlay()); try{ liveSync(); livePaint(); liveLockPaint(); }catch(e){} try{ seatTrack(); }catch(e){} try{ fitStage(); }catch(e){}
+  if(SEAT.open && !SMODE && !STUDENT_PAGE && !guestView() && !$("seatPop") && $("app")) $("app").insertAdjacentHTML("beforeend", seatOverlay()); try{ liveSync(); livePaint(); liveLockPaint(); }catch(e){} try{ seatTrack(); }catch(e){} try{ fitStage(); }catch(e){} cuePaint();
   /* a game too tall for the screen (it scrolls): redrawing it keeps the place, e.g. after each Bingo call on a phone (8 Dec) */
   if(y0 && UI.view === "play" && !window.scrollY && document.documentElement.scrollHeight > window.innerHeight + 1) window.scrollTo(0, y0); if(UI.view === "bgmine") try{ bgFitCells(); }catch(e){} };
 if(STUDENT_PAGE) startStudent(); else { render(); connect(); }

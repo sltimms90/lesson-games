@@ -2,6 +2,7 @@
 Nothing may scroll or spill off screen. Screenshots go to dev/tests/shots/ (not committed).
 Also the class-link bar (#clsBar) on the lesson page and run sheet, from phone to wide desktop:  python3 fit.py clsbar
 The guest stripe and the Guests list (27 Nov), at the same sizes:  python3 fit.py guest
+The time cues (23 Dec): run sheet, plan and a game with each cue showing:  python3 fit.py cues
 The teacher watching a student on their own device (5 Dec): Spelling Test and Tower Defence (map):  python3 fit.py watch
 (18 Dec) the Spelling Test watch screen lists every word of a 20-word test (tap one to send the student to it): the list scrolls
 on its own, the current word near its top, rows at least 44 px tall; phone portrait (Sam's screen in person) must fit too."""
@@ -211,4 +212,31 @@ with sync_playwright() as p:
             fit_check(name, pg.locator("#tdWatch").count() == 1 and not o, "%s watching Tower Defence (map, status, controls) fits %s" % (name, o))
             check(not errs, "%s watch fit: no page errors %s" % (name, errs[:2]))
             ctx.close()
+    # Time cues (23 Dec): each cue, and both at once, with the longest flex line a real plan has had (about 170 characters).
+    # The strip is whole on screen, clear of the header; the page is no taller or wider; the dot sits on the clock, on no button.
+    if not only or "cues" in only:
+        import datetime
+        FX = "17:55 not yet in 1B → skip 1A word checks, then 1C after the rounds · rounds after 18:15 → Culture corner whole to LP88, Tower Defence stays, " + LONG
+        cp = dict(pack, id="cfit", title="CFit", date="2026-12-21", plan={"docId":"1CueFitPlanDocument_00001"}, games=[{"id":"c_sp", "type":"spelling", "title":"Spelling with a very long title for " + LONG, "block":blocks["spelling"], "options":{}}, {"id":"c_bi", "type":"bingo", "title":"Bingo", "block":blocks["bingo"], "options":{"show":"all", "cards":"Maximilian-Alexander", "tk":0}}],
+                  runsheet={"student":"Maximilian-Alexander", "lp":3, "start":"17:00", "length":60, "format":"in person", "flex":FX, "blocks":[{"label":"0 Arrival", "mins":10, "lines":[{"type":"cue", "label":"0A Hello"}]}, {"label":"1 SPINE The Circle Case", "mins":40, "lines":[{"type":"cue", "label":"1A Step %d" % i} for i in range(12)]}, {"label":"2 Close", "mins":10, "lines":[{"type":"box", "text":"homework set"}]}]})
+        GEO = "() => ({ d:[document.documentElement.scrollHeight, document.documentElement.scrollWidth], cues:[...document.querySelectorAll('#cues .cue')].map(e => { const r = e.getBoundingClientRect(), h = document.querySelector('header.bar').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top > h.bottom && r.bottom <= innerHeight && r.height >= 44 && e.scrollWidth <= e.clientWidth + 1; }), h: ((document.getElementById('cues') || {}).offsetHeight || 0) / innerHeight })"
+        DOT = "() => { const d = document.getElementById('cueDot'); if (!d) return null; const r = d.getBoundingClientRect(), i = d.firstElementChild.getBoundingClientRect(); return { inside: i.left >= 0 && i.top >= 0 && i.right <= innerWidth, small: i.width <= 14, over: [...document.querySelectorAll('header.bar button:not(#cueDot)')].filter(b => { const q = b.getBoundingClientRect(); return q.width && q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom && q.bottom > r.top; }).length, text: d.textContent }; }"
+        BTN = "() => [...document.querySelectorAll('#app button:not(#cueDot)')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].join(); }).join('|')"
+        for name, w, h in VIEWS:
+            ctx = b.new_context(viewport={"width":w, "height":h}, has_touch=name.startswith("phone")); errs = []
+            def at(hh, mm): ctx.clock.set_fixed_time(datetime.datetime(2026, 12, 21, hh, mm)); pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); pg.wait_for_timeout(120)
+            ctx.clock.set_fixed_time(datetime.datetime(2026, 12, 21, 17, 5)); pg = teacher(ctx, seed_db([cp]), errs); go_lesson(pg, "CFit", "Maximilian"); pg.wait_for_timeout(300)
+            for v, sel in [("rs-open", "main.rs"), ("pl-open", "main.pl")]:
+                at(17, 5); pg.click("header.bar [data-a=%s]" % v); pg.wait_for_selector(sel); pg.wait_for_timeout(250); g0 = pg.evaluate(GEO); b0 = pg.evaluate(BTN)
+                for cue, hh, mm, n in [("spine", 17, 20, 1), ("amber+spine", 17, 48, 2), ("red+spine", 17, 50, 2)]:
+                    at(hh, mm); g = pg.evaluate(GEO); pg.screenshot(path=os.path.join(HERE, "shots", "%s-cues-%s-%s.png" % (name, sel[-2:], cue)))
+                    check(g["cues"] == [True] * n and g["d"] == g0["d"] and pg.evaluate(BTN) == b0 and g["h"] < .5, "%s %s %s: whole on screen, nothing moved %s" % (name, sel, cue, g))
+            for gid in ("c_sp", "c_bi"):
+                at(17, 5); pg.click("header.bar [data-a=nav-games]"); pg.click("[data-a=play][data-g=%s]" % gid); pg.wait_for_timeout(500); b0 = pg.evaluate(BTN); o0 = overflow(pg)
+                for cue, hh, mm in [("spine", 17, 20), ("soon", 17, 48), ("now", 17, 50)]:
+                    at(hh, mm); d = pg.evaluate(DOT); pg.screenshot(path=os.path.join(HERE, "shots", "%s-cues-%s-%s.png" % (name, gid, cue)))
+                    check(d == {"inside":True, "small":True, "over":0, "text":""} and pg.locator(".cue-dot." + cue).count() == 1 and pg.evaluate(BTN) == b0 and overflow(pg) == o0, "%s %s %s dot: small, on no button, nothing moved %s" % (name, gid, cue, d))
+                pg.click("header.bar [data-a=lesson]"); pg.wait_for_timeout(200)
+                if not pg.locator("header.bar [data-a=nav-games]").count(): pg.click("[data-a=home]")
+            check(not errs, "%s cues: no page errors %s" % (name, errs[:2])); ctx.close()
 done()

@@ -143,6 +143,10 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # pop-up on a lesson page, run sheet or game; QR codes (qrSvg, byte mode, ECC M, v1–15) in that
                                         # pop-up and the Class link one: black on white with a dark Look, finder squares checked, too
                                         # long → none; fit phone / iPad / desktop; the token stays out of storage, backups and the log
+    python3 cues.py                     # 23 Dec: time cues (clock mocked). Spine start + 5 / Close − 2 / Close start; cleared by a mark here, on the
+                                        # other device or by a tap; quiet cases; words on run sheet + plan, a bare dot in a game; the setting;
+                                        # Reset sandbox's start times; leak checks (class link, iPad seat, homework link, live messages);
+                                        # "Plan got in the way?" options. fit.py cues: every size, nothing moves
 
 Build id: `build.py` also stamps `APP_B` (a hash of the script). Presence and every live message carry it. A class-link page
 that receives a game it can't take (`liveMsgOk` fails) from a different build reloads itself (once per build, once a minute,
@@ -215,6 +219,13 @@ Run sheet sync (19 Dec): each mark carries its edit time in the sheet doc (`mt[k
 marks. The dirty flag clears only when the save that finished was the latest edit (`RS_VER`). The 30-second tick
 (`rsClock`) only updates the "Now" pill and highlight. `submit_homework.sql` has a rollback-only test,
 `dev/sql/submit_homework_test.sql` (ends "ALL PASS (n checks)").
+
+Time cues (23 Dec): `cuePlan` (planned times from `runsheet.start` + `mins`; SPINE = first block with that word in capitals,
+Close = last block with that word, any case), `cueList` (what's due now, Close first), `cuePaint` (every 5 s, after each draw,
+each data change and each mark). `#cues` is a fixed strip on `body` (run sheet, plan), `#cueDot` a wordless button over the
+game's clock, so neither moves anything. "Marked" = any mark in the block (ticks, scores, judges, lines, skip) or a game of it
+that the sheet shows as played. Dismissals: `lessonGames.cues.v1`, this device only. Off: `tset().cues === false`. The sandbox
+seed has a SPINE and a Close block and starts relative to the reset time, so 🧪 Test can show both cues within minutes.
 
 Tower Defence safety net (20 Dec, after LP580 where ▶ Resume showed the map choice on both screens; cause not found):
 `tdBestScan` (from `saveUI`, teacher's device only) keeps the furthest between-waves copy of each Tower Defence it holds in
