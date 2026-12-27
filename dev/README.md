@@ -126,6 +126,9 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # live and in person; Start a new game; a real Start over gets no offer) and the connection
                                         # log (⚙ → Copy connection log, teacher only; nothing written by the student's page; sign-out clears)
 
+    python3 carried.py                  # 27 Dec: the "carried" mark on the end check: which lines have the button, carried / not done /
+                                        # met · part · not clearing each other, the Phase B reading, a pair, the red Close cue, phone +
+                                        # iPad, nothing on student pages, links or live messages. Layout: fit.py carried
     python3 seat.py                     # 22 Dec: the iPad seat (#i=<token>). Your data → Student iPad link (Make the link, Copy, Make a
                                         # new link asks first); the seat page is the student's page, follows the lesson last opened on a
                                         # teacher device with no reload; Spelling Test + Battleships connected / not / dropped mid-game
@@ -219,6 +222,11 @@ Run sheet sync (19 Dec): each mark carries its edit time in the sheet doc (`mt[k
 marks. The dirty flag clears only when the save that finished was the latest edit (`RS_VER`). The 30-second tick
 (`rsClock`) only updates the "Now" pill and highlight. `submit_homework.sql` has a rollback-only test,
 `dev/sql/submit_homework_test.sql` (ends "ALL PASS (n checks)").
+
+Carried end check (27 Dec): `<k>.c = "y"` on a line `rsLayout` flags `car`: a score line whose label matches `RS_ENDCHECK`
+(never found by its Main tag), or the `Main` judge line in the last block with "Close" in its label (end check played in the
+app). `rsBuildDoc` writes "↪ carried to the next lesson", `carried: true` on that row, and no gap; it wins over a skipped
+block. Rivals (`<k>.x`, the judgements) are cleared on a tap; set on two devices before a sync, the newer counts (`rsCarried`).
 
 Time cues (23 Dec): `cuePlan` (planned times from `runsheet.start` + `mins`; SPINE = first block with that word in capitals,
 Close = last block with that word, any case), `cueList` (what's due now, Close first), `cuePaint` (every 5 s, after each draw,

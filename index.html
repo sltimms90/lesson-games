@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-D2eEztLcH8cxyJlzOwJ4ijvdruMS8fQIB0P+XdhK4YA='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-6UC6+zFWdIIN57YZOsTz6ScsuwS8p2ueXBKriVGlkZc='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -814,6 +814,8 @@ span.od-tile{cursor:default}
 .rs-trapb{display:inline-block;background:var(--amber);color:#fff;font-weight:800;border-radius:6px;padding:1px 7px;font-size:14px;margin-right:4px}
 .rs-nd{margin-left:auto;border:2px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 12px;min-height:40px;font-size:15px;font-weight:700;cursor:pointer}
 .rs-nd.on{background:var(--no);border-color:var(--no);color:#fff}
+.rs-nd.car.on{background:var(--amber);border-color:var(--amber)}
+.rs-nds{margin-left:auto;display:inline-flex;gap:12px;flex:none} .rs-nds .rs-nd{margin-left:0;white-space:nowrap}
 .rs-score.off .rs-num,.rs-score.off > .rs-in{opacity:.35}
 .rs-blank{display:flex;gap:8px;align-items:center;flex:1 1 220px}
 .rs-blank span{font-weight:700;white-space:nowrap}
@@ -843,7 +845,7 @@ main.rs{padding-bottom:45vh}
   .rs-tx{flex-basis:calc(100% - 60px)}
   .rs-lbl{flex-basis:100%}
   .rs-pages{padding-left:4px}
-  .rs-nd{margin-left:0}
+  .rs-nd,.rs-nds{margin-left:0}
 }
 /* ---------- plan (the lesson plan, read-only, teacher only) ---------- */
 .pl.wrap{max-width:820px;padding-top:12px;padding-bottom:85vh}
@@ -1301,7 +1303,7 @@ var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email
 /* #i= is the iPad seat (22 Dec): its own key, so a class-link tab and the seat tab in one browser never share a screen state */
 var LKEY = /^#i=/.test(location.hash) ? "lessonGames.seat.v1" : STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "976a9663d9";   /* build id, stamped by dev/build.py */
+var APP_B = "d8ff670997";   /* build id, stamped by dev/build.py */
 /* Spelling Test is off this list (19 Dec): it has no audio yet, so at home the student would see "Listen, then type the word" in
    silence. Links already sent still open (the student page doesn't check this list). */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "build", "spot", "odd", "phon", "bingo", "hilo"];
@@ -8511,8 +8513,19 @@ function rsNow(){ var d = new Date(); return rsFmt(d.getHours() * 60 + d.getMinu
 function rsGroup(spec){ return spec.group && spec.group.length ? spec.group.map(String) : [""]; }
 function rsPer(k, s){ return k + (s ? "@" + s : ""); }
 function rsLineText(ln){ return String(ln.label || ln.text || ln.spring || ln.tag || (ln.words || []).join(",") || (ln.items || []).join(",") || ""); }
+/* The end check can be carried to the next lesson (27 Dec): its score line, found by its label (not by a Main tag: before
+   17 Dec those sat on mid-lesson lines too), or, when it's played in the app, the Main judge line of the last Close block.
+   Mark <k>.c = "y". It and its rivals (not done; met · part · not) clear each other. If two devices set both before they
+   synced, the newer one counts, on screen and in the reading alike. */
+var RS_ENDCHECK = /^(\d+[A-Z]?\s+)?end check\b/i;
+function rsRivals(x, G){ return x.ln.type === "judge" ? G.map(function(s){ return rsPer(x.key, s); }) : [x.key + ".x"]; }
+function rsCarried(x, G, d){
+  var M = d.marks || {}, mt = d.mt || {}, c = x.key + ".c";
+  return !!x.car && M[c] === "y" && !rsRivals(x, G).some(function(r){ return M[r] && (+mt[r] || 0) > (+mt[c] || 0); });
+}
 function rsLayout(spec){
-  var t = rsHm(spec.start) || 0, seen = {};
+  var t = rsHm(spec.start) || 0, seen = {}, closeAt = -1;
+  spec.blocks.forEach(function(b, i){ if(/\bclose\b/i.test(String(b && b.label || ""))) closeAt = i; });
   return spec.blocks.map(function(b, bi){
     var bk = "b" + hash(String(b.label || bi)).toString(36);
     if(seen[bk]) bk += "_" + bi; seen[bk] = 1;
@@ -8542,7 +8555,8 @@ function rsLayout(spec){
     var lines = src.map(function(ln){
       var base = bk + "." + (ln.type || "x") + "." + hash(rsLineText(ln)).toString(36);
       var n = cnt[base] = (cnt[base] || 0) + 1;
-      return { key: n > 1 ? base + "_" + n : base, ln: ln };
+      return { key: n > 1 ? base + "_" + n : base, ln: ln,
+        car: ln.type === "score" ? RS_ENDCHECK.test(String(ln.label || "")) : ln.type === "judge" && bi === closeAt && /^\s*main\b/i.test(String(ln.tag || "")) };
     });
     var o = { key: bk, label: String(b.label || ""), material: String(b.material || ""), mins: +b.mins || 0, start: t, lines: lines };
     t += o.mins; return o;
@@ -8610,6 +8624,7 @@ function rsAppResult(p, ln){
 }
 
 /* The reading Phase B gets: rows, the unmarked list and a plain-text summary, from the marks. */
+var RS_CARRIED = "↪ carried to the next lesson";
 function rsBuildDoc(p, d){
   var spec = rsSpec(p), lay = rsLayout(spec), G = rsGroup(spec), M = d.marks || {};
   function g(k){ var v = M[k]; return v == null ? "" : v; }
@@ -8624,7 +8639,7 @@ function rsBuildDoc(p, d){
     L.push(""); L.push(rsFmt(b.start) + " · " + bl + (b.material ? " · " + b.material : "") + " · " + b.mins + " min" + (skip ? " — SKIPPED (did not run)" : ""));
     if(skip) row(bl, "block", bl, "skipped — did not run", false, b.key);
     b.lines.forEach(function(x){
-      var ln = x.ln, k = x.key, t = ln.type, v, txt, lab;
+      var ln = x.ln, k = x.key, t = ln.type, v, txt, lab, car = rsCarried(x, G, d);
       if(t === "cue"){
         if(ln.nobox) return;
         lab = (ln.label || "step") + (ln.text ? " — " + ln.text : "");
@@ -8634,12 +8649,13 @@ function rsBuildDoc(p, d){
       } else if(t === "score"){
         lab = ln.label + " __/" + ln.n + (ln.tag ? " [" + ln.tag + "]" : "") + (ln.trap ? " (trap: item " + ln.trap + ")" : "");
         var nd = skip || g(k + ".x") === "n", blank = false;
-        if(nd) txt = "✗ not done";
+        if(car) txt = RS_CARRIED;   /* his mark wins, even in a skipped Close */
+        else if(nd) txt = "✗ not done";
         else {
           txt = G.map(function(s){ var sv = g(rsPer(k, s)); if(sv === "") blank = true; return who(s) + (sv !== "" ? sv + "/" + ln.n : "[blank]"); }).join(" · ");
           txt += g(k + ".m") ? " — mistakes: " + g(k + ".m") : " — no mistakes written";
         }
-        L.push("  " + lab + ": " + txt); row(bl, t, lab, txt, blank && !nd, k);
+        L.push("  " + lab + ": " + txt); row(bl, t, lab, txt, blank && !nd, k); if(car) rows[rows.length - 1].carried = true;
       } else if(t === "app"){
         var r = rsAppResult(p, ln); v = g(k);
         txt = r ? "played in the app — " + (r.score && r.score.text ? r.score.text : "result saved") + " (see results)" : skip ? "✗ didn’t run" : v === "y" ? "✓ ran (no app result: played outside the app)" : v === "n" ? "✗ didn’t run" : "(?) no app result";
@@ -8652,8 +8668,8 @@ function rsBuildDoc(p, d){
       } else if(t === "judge"){
         lab = "[" + ln.tag + "]";
         var jb = false;
-        txt = skip ? "✗ didn’t run" : G.map(function(s){ var jv = g(rsPer(k, s)); if(!jv) jb = true; return who(s) + (jv || "(?)"); }).join(" · ");
-        L.push("  judged " + lab + ": " + txt); row(bl, t, lab, txt, jb && !skip, k);
+        txt = car ? RS_CARRIED : skip ? "✗ didn’t run" : G.map(function(s){ var jv = g(rsPer(k, s)); if(!jv) jb = true; return who(s) + (jv || "(?)"); }).join(" · ");
+        L.push("  judged " + lab + ": " + txt); row(bl, t, lab, txt, jb && !skip, k); if(car) rows[rows.length - 1].carried = true;
       } else if(t === "clock"){
         v = g(k); txt = skip ? "✗ didn’t run" : v ? "actual " + v : "[blank]";
         L.push("  " + ln.text + ": " + txt); row(bl, t, ln.text, txt, !v && !skip, k);
@@ -8700,6 +8716,7 @@ function rsSeg(pid, k, opts, label){
 }
 function rsIn(pid, k, ph, label){ return '<input type="text" class="rs-in" data-rsin="' + esc(k) + '" value="' + esc(rsGet(pid, k)) + '" placeholder="' + esc(ph || "") + '" aria-label="' + esc(label || ph || "") + '" autocomplete="off">'; }
 function rsWho(s){ return s ? '<span class="rs-who">' + esc(s) + '</span>' : ""; }
+function rsCarBtn(x, on){ return '<button class="rs-nd car' + (on ? " on" : "") + '" data-a="rs-car" data-k="' + esc(x.key) + '" aria-pressed="' + on + '">carried</button>'; }
 function rsLine(p, x, G, gk, ja){
   var ln = x.ln, k = x.key, t = ln.type, pid = p.id, gap = gk && gk[k] ? " gap" : "", tx = ja ? '<span class="rs-tx pl-j"' + ja + '>' : '<span class="rs-tx">';
   if(t === "cue"){
@@ -8709,11 +8726,12 @@ function rsLine(p, x, G, gk, ja){
   }
   if(t === "pages") return '<div class="rs-ln rs-pages">' + (ln.items || []).map(function(it, i){ return '<span class="rs-pg' + (gk && gk[k + ".p" + i] ? " gap" : "") + '">' + rsTick(pid, k + ".p" + i, it) + '<span>' + esc(it) + '</span></span>'; }).join("") + '</div>';
   if(t === "score"){
-    var nd = rsGet(pid, k + ".x") === "n";
-    return '<div class="rs-ln rs-score' + gap + (nd ? " off" : "") + '"><div class="rs-sc-top">' + (ja ? '<span class="pl-j"' + ja + '><b>' + esc(ln.label) + '</b></span>' : '<b>' + esc(ln.label) + '</b>') +
+    var car = rsCarried(x, G, rsDoc(pid)), nd = !car && rsGet(pid, k + ".x") === "n";
+    var ndb = '<button class="rs-nd' + (nd ? " on" : "") + '" data-a="rs-nd" data-k="' + esc(k) + '" aria-pressed="' + nd + '">not done</button>';
+    return '<div class="rs-ln rs-score' + gap + (nd || car ? " off" : "") + '"><div class="rs-sc-top">' + (ja ? '<span class="pl-j"' + ja + '><b>' + esc(ln.label) + '</b></span>' : '<b>' + esc(ln.label) + '</b>') +
       G.map(function(s){ var kk = rsPer(k, s); return '<label class="rs-num">' + rsWho(s) + '<input type="text" inputmode="numeric" data-rsin="' + esc(kk) + '" value="' + esc(rsGet(pid, kk)) + '" aria-label="' + esc(ln.label + " score" + (s ? " " + s : "")) + '" autocomplete="off"><span>/' + esc(ln.n) + '</span></label>'; }).join("") +
       (ln.tag ? '<span class="rs-tag">' + esc(ln.tag) + '</span>' : "") + (ln.trap ? '<span class="rs-tag">trap: item ' + esc(ln.trap) + '</span>' : "") +
-      '<button class="rs-nd' + (nd ? " on" : "") + '" data-a="rs-nd" data-k="' + esc(k) + '" aria-pressed="' + nd + '">not done</button></div>' +
+      (x.car ? '<span class="rs-nds">' + ndb + rsCarBtn(x, car) + '</span>' : ndb) + '</div>' +
       rsIn(pid, k + ".m", "Mistakes (4: he go)", ln.label + " mistakes") + '</div>';
   }
   if(t === "app"){
@@ -8725,8 +8743,11 @@ function rsLine(p, x, G, gk, ja){
   }
   if(t === "trap") return '<div class="rs-ln' + gap + '">' + tx + '<span class="rs-trapb">TRAP</span>“' + esc(ln.spring) + '”</span>' +
     G.map(function(s){ return '<span class="rs-grp">' + rsWho(s) + rsSeg(pid, rsPer(k, s), [["r", "right", "ok"], ["w", "wrong", "no"]], "Trap" + (s ? " " + s : "")) + '</span>'; }).join("") + '</div>';
-  if(t === "judge") return '<div class="rs-ln' + gap + '"><span class="rs-tx"><span class="rs-tag">' + esc(ln.tag) + '</span></span>' +
-    G.map(function(s){ return '<span class="rs-grp">' + rsWho(s) + rsSeg(pid, rsPer(k, s), [["met", "met", "ok"], ["part", "part", "amb"], ["not", "not", "no"]], ln.tag + (s ? " " + s : "")) + '</span>'; }).join("") + '</div>';
+  if(t === "judge"){
+    var jc = rsCarried(x, G, rsDoc(pid));
+    return '<div class="rs-ln' + gap + '"><span class="rs-tx"><span class="rs-tag">' + esc(ln.tag) + '</span></span>' +
+    G.map(function(s){ return '<span class="rs-grp">' + rsWho(s) + rsSeg(pid, rsPer(k, s), [["met", "met", "ok"], ["part", "part", "amb"], ["not", "not", "no"]], ln.tag + (s ? " " + s : "")) + '</span>'; }).join("") + (x.car ? rsCarBtn(x, jc) : "") + '</div>';
+  }
   if(t === "clock") return '<div class="rs-ln' + gap + '"><span class="rs-tx"><b>' + esc(ln.text) + '</b> <span class="muted">· actual</span></span><input type="time" class="rs-time" data-rsin="' + esc(k) + '" value="' + esc(rsGet(pid, k)) + '" aria-label="' + esc(ln.text) + ' actual"><button class="btn ghost sm" data-a="rs-now" data-k="' + esc(k) + '">Now</button></div>';
   if(t === "done") return '<div class="rs-ln' + gap + '">' + tx + '<b>Done =</b> ' + esc(ln.text) + '</span>' + (ln.blanks || []).map(function(n, i){ return '<label class="rs-blank"><span>' + esc(n) + '</span>' + rsIn(pid, k + ".x" + i, "", n) + '</label>'; }).join("") + '</div>';
   if(t === "listen") return '<div class="rs-ln"><span class="rs-tx rs-info">Listen for: ' + esc(ln.text) + '</span></div>';
@@ -8948,6 +8969,12 @@ function rsSpecFrom(text){
   var sum = o.blocks.reduce(function(a, b){ return a + (+b.mins || 0); }, 0);
   return { spec: o, warn: o.length && sum !== +o.length ? "Blocks add up to " + sum + " min, lesson is " + o.length + "." : "" };
 }
+/* The line that can be carried and owns this mark key (its own, or one student's judgement on it). */
+function rsCarLine(p, k){
+  var spec = rsSpec(p), G = rsGroup(spec), out = null;
+  rsLayout(spec).forEach(function(b){ b.lines.forEach(function(x){ if(x.car && (x.key === k || rsRivals(x, G).indexOf(k) !== -1)) out = x; }); });
+  return out;
+}
 function rsHandle(a, el){
   var pid = UI.packId, p = getPack(pid), k = el.getAttribute("data-k");
   if(a === "rs-open"){ UI.rsGaps = false; go("sheet"); return; }
@@ -8958,9 +8985,19 @@ function rsHandle(a, el){
   }
   if(!p || !rsSpec(p)) return;
   if(a === "rs-tick"){ var v = rsGet(pid, k); rsSet(pid, k, v === "" ? "y" : v === "y" ? "n" : ""); render(); return; }
-  if(a === "rs-set"){ var nv = el.getAttribute("data-v"); rsSet(pid, k, rsGet(pid, k) === nv ? "" : nv); render(); return; }
+  if(a === "rs-set"){ var nv = el.getAttribute("data-v"), jx = rsCarLine(p, k), wasCar = jx && rsCarried(jx, rsGroup(rsSpec(p)), rsDoc(pid)); rsSet(pid, k, rsGet(pid, k) === nv && !wasCar ? "" : nv); if(jx && rsGet(pid, jx.key + ".c")) rsSet(pid, jx.key + ".c", ""); render(); return; }
   if(a === "rs-skip"){ rsSet(pid, k + ".skip", rsGet(pid, k + ".skip") === "y" ? "" : "y"); render(); return; }
-  if(a === "rs-nd"){ rsSet(pid, k + ".x", rsGet(pid, k + ".x") === "n" ? "" : "n"); render(); return; }
+  if(a === "rs-nd"){
+    var on = el.getAttribute("aria-pressed") === "true"; rsSet(pid, k + ".x", on ? "" : "n");
+    if(rsGet(pid, k + ".c")) rsSet(pid, k + ".c", "");
+    render(); return;
+  }
+  if(a === "rs-car"){
+    var cx = rsCarLine(p, k), cg = rsGroup(rsSpec(p)); if(!cx) return;
+    var was = rsCarried(cx, cg, rsDoc(pid));
+    rsRivals(cx, cg).forEach(function(r){ if(rsGet(pid, r)) rsSet(pid, r, ""); });
+    rsSet(pid, k + ".c", was ? "" : "y"); render(); return;
+  }
   if(a === "rs-now"){ rsSet(pid, k, rsNow()); render(); return; }
   if(a === "rs-word" || a === "rs-plan"){
     var key = a === "rs-plan" ? "end.plan" : k, w = el.getAttribute(a === "rs-plan" ? "data-v" : "data-w"), cur = rsGet(pid, key); cur = Array.isArray(cur) ? cur.slice() : [];

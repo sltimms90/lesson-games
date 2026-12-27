@@ -3,6 +3,7 @@ Nothing may scroll or spill off screen. Screenshots go to dev/tests/shots/ (not 
 Also the class-link bar (#clsBar) on the lesson page and run sheet, from phone to wide desktop:  python3 fit.py clsbar
 The guest stripe and the Guests list (27 Nov), at the same sizes:  python3 fit.py guest
 The time cues (23 Dec): run sheet, plan and a game with each cue showing:  python3 fit.py cues
+The end check's carried button (27 Dec), one student and a pair:  python3 fit.py carried
 The teacher watching a student on their own device (5 Dec): Spelling Test and Tower Defence (map):  python3 fit.py watch
 (18 Dec) the Spelling Test watch screen lists every word of a 20-word test (tap one to send the student to it): the list scrolls
 on its own, the current word near its top, rows at least 44 px tall; phone portrait (Sam's screen in person) must fit too."""
@@ -239,4 +240,19 @@ with sync_playwright() as p:
                 pg.click("header.bar [data-a=lesson]"); pg.wait_for_timeout(200)
                 if not pg.locator("header.bar [data-a=nav-games]").count(): pg.click("[data-a=home]")
             check(not errs, "%s cues: no page errors %s" % (name, errs[:2])); ctx.close()
+    # The end check's not done · carried (27 Dec), and the Main judge line's met · part · not · carried, alone and in a pair:
+    # side by side on one row, thumb-sized, apart, on screen; no button moves when one is tapped.
+    if not only or "carried" in only:
+        def kp(i, g): return dict(pack, id=i, title="KFit " + i, games=[], runsheet=dict({"student":"Maximilian", "lp":3, "start":"17:00", "length":10, "format":"in person", "blocks":[{"label":"2 Close", "mins":10, "lines":[{"type":"score", "label":"End check WS269 p.2", "tag":"Main · 3+ with item 1 or 3", "n":4}, {"type":"score", "label":"8 End check BOX D (cut BOX B first)", "tag":"Main · 7+, both sentences right", "n":10}, {"type":"judge", "tag":"Main · 3/3 described, no banned word"}, {"type":"box", "text":"homework set"}]}]}, **({"group":["C", "L"]} if g else {})))
+        KG = "() => [...document.querySelectorAll('[data-a=rs-car]')].map(c => { const q = c.getBoundingClientRect(), l = c.closest('.rs-ln'), n = l.querySelector('[data-a=rs-nd]'), r = n && n.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth && q.height >= 40 && q.height < 48 && q.width >= 44 && (!r || (Math.abs(q.top - r.top) < 1 && r.height < 48 && q.left - r.right >= 8)); })"
+        KB = "() => [...document.querySelectorAll('main.rs button')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, r.height].map(Math.round).join(); }).join('|')"
+        for name, w, h in VIEWS:
+            for i, g in (("one", False), ("pair", True)):
+                ctx = b.new_context(viewport={"width":w, "height":h}, has_touch=name.startswith("phone")); errs = []; pg = teacher(ctx, seed_db([kp(i, g)]), errs); go_lesson(pg, "KFit " + i, "Maximilian"); pg.wait_for_selector("main.rs"); pg.wait_for_timeout(250)
+                b0 = pg.evaluate(KB); g0 = pg.evaluate(KG); same = True
+                for n in range(3): pg.locator("[data-a=rs-car]").nth(n).click(); same = same and pg.evaluate(KB) == b0
+                pg.locator("[data-a=rs-car]").first.scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(HERE, "shots", "%s-carried-%s.png" % (name, i)))
+                for n in range(2): pg.locator("[data-a=rs-nd]").nth(n).click(); same = same and pg.evaluate(KB) == b0
+                wide = pg.evaluate("document.documentElement.scrollWidth > innerWidth")
+                check(g0 == [True] * 3 and same and not wide and not errs, "%s carried (%s): side by side, nothing moves or spills %s %s" % (name, i, [g0, same, wide], errs[:1])); ctx.close()
 done()
