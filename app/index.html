@@ -314,22 +314,22 @@ textarea{min-height:220px;resize:vertical;line-height:1.4}
 .hold:focus-visible,.opt:focus-visible,.seg button:focus-visible,button.check:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 
 /* quiz */
-.score{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;text-align:center}
-.score .n{display:block;font:800 clamp(34px,6vw,52px)/1 "Baloo 2",sans-serif;color:var(--c-quiz)}
+.score{display:flex;gap:var(--s5);justify-content:center;flex-wrap:wrap;text-align:center}
+.score .n{display:block;font:700 var(--t-display)/1 var(--display);color:var(--c-quiz)}
 .score .n.pot{color:var(--amber)}
-.score small{display:block;font-size:15px;color:var(--muted);margin-top:2px}
-.qtext{font:800 clamp(26px,4.4vw,42px)/1.15 "Baloo 2",sans-serif;max-width:28ch}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:860px}
+.score small{display:block;font-size:var(--t-note);color:var(--muted);margin-top:var(--s0)}
+.qtext{font:700 var(--t-answer)/1.15 var(--display);max-width:28ch}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);width:100%;max-width:860px}
 @media (max-width:560px){.opts{grid-template-columns:minmax(0,1fr)}}
-.opt{min-height:78px;border-radius:16px;border:3px solid var(--line);background:var(--surface);color:var(--ink);font:700 clamp(19px,2.6vw,25px)/1.2 "Atkinson Hyperlegible",sans-serif;padding:12px 16px;text-align:left;display:flex;gap:12px;align-items:center;cursor:pointer;touch-action:manipulation}
-.opt .k{flex:none;width:38px;height:38px;border-radius:50%;background:var(--c-quiz);color:var(--surface);display:grid;place-items:center;font:800 19px/1 "Baloo 2",sans-serif}
-.opt.right{border-color:var(--ok);background:var(--ok);color:#fff}
-.opt.chose{border-color:var(--no);background:var(--no);color:#fff}
-.opt.right .k,.opt.chose .k{background:#fff;color:#1C2445}
+.opt{min-height:78px;border-radius:var(--r3);border:3px solid var(--edge);background:var(--surface);color:var(--ink);font:700 var(--t-head)/1.2 var(--text);padding:var(--s3) var(--s4);text-align:left;display:flex;gap:var(--s3);align-items:center;cursor:pointer;touch-action:manipulation}
+.opt .k{flex:none;width:38px;height:38px;border-radius:50%;background:var(--c-quiz);color:var(--surface);display:grid;place-items:center;font:700 var(--t-body)/1 var(--display)}
+.opt.right{border-color:var(--ok);background:var(--ok);color:var(--on)}
+.opt.chose{border-color:var(--no);background:var(--no);color:var(--on)}
+.opt.right .k,.opt.chose .k{background:var(--paper);color:var(--paper-ink)}
 .opt.dim{opacity:.4}
 .opt:disabled{cursor:default}
 button.check{font:inherit;color:var(--ink);max-width:520px;width:100%}
-button.check .tick{flex:none;width:24px;height:24px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:var(--ok)}
+button.check .tick{flex:none;width:24px;height:24px;border-radius:var(--r1);border:2px solid var(--edge);display:grid;place-items:center;font-weight:700;color:var(--ok)}
 button.check[aria-pressed=true]{border-color:var(--ok)}
 
 /* taboo */
@@ -350,25 +350,23 @@ button.check[aria-pressed=true]{border-color:var(--ok)}
 .tcard .tsay + ul{padding-top:4px}
 
 /* quiz extras: lifelines, timer, bets, bonus round */
-.lifes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.life{min-height:44px;border-radius:999px;border:2px solid var(--c-wheel);background:var(--surface);color:var(--ink);font:700 17px/1 "Baloo 2",sans-serif;padding:8px 16px;cursor:pointer;touch-action:manipulation}
-.life:disabled{opacity:.35;cursor:default}
-.life:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
-.qtimer{display:flex;align-items:center;gap:12px;width:100%;max-width:620px}
-.qtimer span{font:800 26px/1 "Baloo 2",sans-serif;min-width:2ch;text-align:right}
-.tbar{flex:1;height:14px;border-radius:999px;background:var(--soft);overflow:hidden}
+.lifes{display:flex;flex-wrap:wrap;gap:var(--s2);justify-content:center}
+.life{min-height:var(--tap);border-radius:var(--pill);border:2px solid var(--c-wheel);background:var(--surface);color:var(--ink);font:700 var(--t-body)/1 var(--display);padding:var(--s2) var(--s4);cursor:pointer;touch-action:manipulation}
+.qtimer{display:flex;align-items:center;gap:var(--s3);width:100%;max-width:620px}
+.qtimer span{font:700 var(--t-title)/1 var(--display);min-width:2ch;text-align:right}
+.tbar{flex:1;height:14px;border-radius:var(--pill);background:var(--soft);overflow:hidden}
 .tbar i{display:block;height:100%;background:var(--c-quiz);transition:width .2s linear}
 .tbar.low i{background:var(--no)}
 .opt.gone{opacity:.15;text-decoration:line-through;cursor:default}
-.bet{display:flex;align-items:center;gap:14px}
-.bet .btn{min-width:60px;font-size:28px}
+.bet{display:flex;align-items:center;gap:var(--s3)}
+.bet .btn{min-width:60px;font-size:var(--t-title)}
 .betn{text-align:center;min-width:120px}
-.betn b{display:block;font:800 40px/1 "Baloo 2",sans-serif;color:var(--amber)}
-.betn small{color:var(--muted);font-size:15px}
+.betn b{display:block;font:700 var(--t-answer)/1 var(--display);color:var(--amber)}
+.betn small{color:var(--muted);font-size:var(--t-note)}
 /* Win or lose: a typed amount and All in, beside the − / + bet (Nov 2026). 16px+ so phones don't zoom in on it. */
 .qz-betx{justify-content:center;align-items:center}
-.qz-amt{display:inline-flex;align-items:center;gap:8px;font-size:16px;color:var(--muted)}
-.qz-amt input{width:7.5em;font:700 20px/1.2 "Baloo 2",sans-serif;text-align:center;padding:8px 10px}
+.qz-amt{display:inline-flex;align-items:center;gap:var(--s2);font-size:var(--t-note);color:var(--muted)}
+.qz-amt input{width:7.5em;font:700 var(--t-head)/1.2 var(--display);text-align:center;padding:var(--s2) var(--s2)}
 /* grammar auction */
 .score .n.au{color:var(--c-auction)}
 .score .n.sp{color:var(--c-spelling)}
