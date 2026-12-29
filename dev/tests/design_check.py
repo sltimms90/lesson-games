@@ -6,7 +6,7 @@
     python3 design_check.py lesson play1 --seed normal --only run-sheet -v
 
 Fails on: sideways scrolling anywhere, any scrolling of a game on the landscape iPad or desktop; something sticking out of
-the screen; a game's name squeezed in beside the buttons on Sam's phone; two main buttons in the Finish pop-up; text cut off with no ellipsis; a tap target under 44 px, or closer than 8 px to the next, or two on top of each other;
+the screen; a game's name squeezed in beside the buttons on Sam's phone; two main buttons in the Finish pop-up; the Chalkboard's shading starting again part-way down; text cut off with no ellipsis; a tap target under 44 px, or closer than 8 px to the next, or two on top of each other;
 text under the smallest sizes; contrast under 4.5 (3 for large text and control outlines), in every look; a font size, gap,
 radius or colour that isn't a token. Phones and split view with the stress seed: NOTE, not FAIL (as in fit.py). So are sizes in a game that fitStage
 made smaller to fit the screen (no scrolling wins), except on the landscape iPad with the normal seed. A game zoomed below
@@ -50,6 +50,7 @@ JS = r"""([size, game, side, stress, only, BOARD, JOINED, MARKS]) => {
   if (de.scrollWidth > W + 1) say('sideways', null, 'page ' + de.scrollWidth + ' > ' + W);
   if (game && !top && (size === 'ipad' || size === 'desktop') && de.scrollHeight > H + 1) say('game-scrolls', null, 'page ' + de.scrollHeight + ' > ' + H);
  }
+ if (/gradient/.test(S(document.body).backgroundImage) && de.dataset.look === 'chalk' && de.getBoundingClientRect().height < H - 1) say('seam', null, 'the shading ends at ' + Math.round(de.getBoundingClientRect().height) + ' of ' + H);
  const ttl = document.querySelector('header.bar:not(.nav) > .t'), hb = ttl && ttl.parentElement;   // a game on Sam's phone: its name on a line of its own, the buttons still on one
  if (game && size === 'phone' && only !== 'contrast' && hb && hb.querySelector(':scope > [data-a=lesson]')) { const r = ttl.getBoundingClientRect(), bs = [...hb.querySelectorAll('.btn')].map(b => b.getBoundingClientRect()); if (r.width < W * .9 || bs.some(b => b.bottom > r.top + 1 || Math.abs(b.top - bs[0].top) > 1)) say('title-line', ttl, Math.round(r.width) + ' px wide, header ' + hb.offsetHeight + ' px high'); }
  if (top && only !== 'contrast' && top.querySelector('[data-a=finish]')) { const m = [...top.querySelectorAll('.btn:not(.ghost, .ok, .no, .danger, .ic)')].filter(seen); if (m.length > 1) say('one-main', m[1], m.map(b => b.textContent.trim()).join(' + ')); }   // the Finish pop-up has one clearly main button

@@ -545,6 +545,8 @@ button.cell{border:0;font-family:inherit;color:inherit;cursor:pointer;touch-acti
   --on:#1A3329;
   --edge:#84A494;
 }
+/* the shading is drawn once over the whole screen: on a short page it used to start again under the game, with a line where it did */
+:root[data-look="chalk"]{min-height:100%}
 :root[data-look="chalk"] body{background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.05),transparent 40%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.04),transparent 45%),var(--bg)}
 :root[data-look="chalk"] .slot,:root[data-look="chalk"] .verdict,:root[data-look="chalk"] .wrong b,:root[data-look="chalk"] .key,:root[data-look="chalk"] h1,:root[data-look="chalk"] h2{font-family:"Kalam","Baloo 2",cursive}
 :root[data-look="chalk"] .btn:not(.ghost):not(.ok):not(.no):not(.danger){background:var(--ink);color:var(--bg)}
