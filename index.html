@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-6UC6+zFWdIIN57YZOsTz6ScsuwS8p2ueXBKriVGlkZc='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-PrHqopCGZ95011ra8gG81NOXQ3SHx11f4ZCYds/ncDg='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1374,7 +1374,7 @@ var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email
 /* #i= is the iPad seat (22 Dec): its own key, so a class-link tab and the seat tab in one browser never share a screen state */
 var LKEY = /^#i=/.test(location.hash) ? "lessonGames.seat.v1" : STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "d8ff670997";   /* build id, stamped by dev/build.py */
+var APP_B = "d16cf04357";   /* build id, stamped by dev/build.py */
 /* Spelling Test is off this list (19 Dec): it has no audio yet, so at home the student would see "Listen, then type the word" in
    silence. Links already sent still open (the student page doesn't check this list). */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "build", "spot", "odd", "phon", "bingo", "hilo"];
@@ -1877,7 +1877,7 @@ function bgCard(g, k, ro){   /* ro: shown, not tapped (the student's card on the
     var cls = 'cell' + (on ? " on" : "") + (inl[c] ? " inl" : "") + (fresh ? " fresh" : "") + (nope ? " nope" : "") + (w.length > 10 ? " long" : "");
     return tap && !on ? '<button class="' + cls + '" data-a="bg-tap" data-k="' + k + '" data-c="' + c + '"><span class="w">' + esc(w) + '</span></button>' : '<div class="' + cls + '"><span class="w">' + esc(w) + '</span></div>';
   }).join("");
-  var badge = g.fullAt[k] != null ? '<span class="badge">Full card</span>' : g.lineAt[k] != null ? '<span class="badge">Bingo!</span>' : '<span class="muted" style="font-size:16px">' + (bgNeed(g) > 1 ? done.length + "/" + bgNeed(g) + " lines · " : "") + g.marks[k].length + (isT ? ' marked' : ' claimed') + '</span>';
+  var badge = g.fullAt[k] != null ? '<span class="badge">Full card</span>' : g.lineAt[k] != null ? '<span class="badge">Bingo!</span>' : '<span class="muted" style="font-size:var(--t-note)">' + (bgNeed(g) > 1 ? done.length + "/" + bgNeed(g) + " lines · " : "") + g.marks[k].length + (isT ? ' marked' : ' claimed') + '</span>';
   return '<div class="card' + (isT ? " teacher" : "") + '"><div class="card-head"><span>' + esc(cardName(g, k)) + '</span>' + badge + '</div><div class="grid n' + n + '" style="--n:' + n + '">' + cells + svg + '</div></div>';
 }
 var BG_SHOW = [["call", "Calls only", "For printed cards: just the caller on screen."], ["student", "Calls and student cards", ""], ["teacher", "Calls and the teacher’s card", "The teacher plays along on screen."], ["all", "Everything", "Teacher’s card, calls, student cards."]];
@@ -1960,7 +1960,7 @@ TYPES.bingo = {
   view: function(run){
     var g = run.st, cur = g.current, item = cur ? g.items[cur.idx] : null, callHtml, claimsHtml = "", self = bgSelf(g), waiting = bgWaiting(g);
     if(!cur) callHtml = '<p class="notice">' + g.items.length + ' words in the bag. Tap First call to start.</p>';
-    else if(g.mode === "definition" && item.d) callHtml = '<div class="calldef">' + esc(item.d) + '</div>' + (cur.reveal ? '<div class="callword" style="font-size:clamp(28px,4vw,40px)">' + esc(item.w) + '</div>' : bgStuLive(run) ? "" : '<button class="btn ghost sm" data-a="bg-reveal">Show the word</button>');
+    else if(g.mode === "definition" && item.d) callHtml = '<div class="calldef">' + esc(item.d) + '</div>' + (cur.reveal ? '<div class="callword" style="font-size:var(--t-answer)">' + esc(item.w) + '</div>' : bgStuLive(run) ? "" : '<button class="btn ghost sm" data-a="bg-reveal">Show the word</button>');
     else callHtml = '<div class="callword">' + esc(item.w) + '</div>';
     var named = g.players.length > 1 || g.players[0] || bgShowTch(g);
     if(cur){
@@ -1974,7 +1974,7 @@ TYPES.bingo = {
         }).join("") + '</div>';
       } else if(cur.noteFor != null){
         var lst = g.res[cur.noteFor].bad, last = lst[lst.length-1];
-        claimsHtml = '<div class="claims"><div class="claim"><div class="who">What did ' + esc(g.players[cur.noteFor] || "she") + ' say? <span class="muted">(optional)</span></div><input type="text" data-note="bg" placeholder="he go to the castle" value="' + esc(last ? last.note : "") + '"><div class="notice" style="margin-top:8px">The word goes back in the bag and comes up again later.</div></div></div>';
+        claimsHtml = '<div class="claims"><div class="claim"><div class="who">What did ' + esc(g.players[cur.noteFor] || "she") + ' say? <span class="muted">(optional)</span></div><input type="text" data-note="bg" placeholder="he go to the castle" value="' + esc(last ? last.note : "") + '"><div class="notice" style="margin-top:var(--s2)">The word goes back in the bag and comes up again later.</div></div></div>';
       } else if(self && cur.pending.length){
         claimsHtml = '<p class="notice">Find it on your card and tap it.</p>';
       } else {
@@ -2005,7 +2005,7 @@ TYPES.bingo = {
     var g = run.st;
     var lv = bgLiveUI(run);
     return '<span class="legend">On screen</span>' + (lv ? BG_SHOW_LIVE : BG_SHOW).map(function(x){ return '<button class="setopt" data-a="bg-show" data-v="' + x[0] + '" aria-pressed="' + (lv && x[0] === "student" ? g.show !== "call" : g.show === x[0]) + '"><b>' + x[1] + '</b>' + (x[2] ? '<small>' + x[2] + '</small>' : "") + '</button>'; }).join("") +
-      '<span class="legend" style="margin-top:16px">Marking</span><button class="setopt" data-a="bg-self" aria-pressed="' + !!g.self + '"' + (bgShowStu(g) ? "" : " disabled") + '><b>Students mark their own squares</b><small>' + (bgShowStu(g) ? (g.self ? "On: they find and tap the word." : "Off: the app shows who has the word.") : "Needs the student cards on screen.") + '</small></button>';
+      '<span class="legend" style="margin-top:var(--s4)">Marking</span><button class="setopt" data-a="bg-self" aria-pressed="' + !!g.self + '"' + (bgShowStu(g) ? "" : " disabled") + '><b>Students mark their own squares</b><small>' + (bgShowStu(g) ? (g.self ? "On: they find and tap the word." : "Off: the app shows who has the word.") : "Needs the student cards on screen.") + '</small></button>';
   },
   act: function(run, a, el){
     var g = run.st, cur = g.current;
@@ -2475,14 +2475,14 @@ TYPES.wheel = {
     var s = run.st, segs = wheelSegs(s), right;
     if(s.spinning) right = '<p class="notice">Spinning…</p>';
     else if(s.current != null){
-      right = (s.labels && s.labels[s.current] ? '<div class="progress" style="margin-bottom:4px">' + esc(s.labels[s.current]) + '</div>' : "") + '<div class="prompt">' + esc(s.prompts[s.current]) + '</div>' +
+      right = (s.labels && s.labels[s.current] ? '<div class="progress" style="margin-bottom:var(--s1)">' + esc(s.labels[s.current]) + '</div>' : "") + '<div class="prompt">' + esc(s.prompts[s.current]) + '</div>' +
         '<div class="row" style="justify-content:center"><button class="btn ok" data-a="wh-mark" data-m="good">Good answer</button><button class="btn no" data-a="wh-mark" data-m="work">Needs work</button><button class="btn ghost" data-a="wh-mark" data-m="skip">Skip</button></div>';
     } else if(s.noteFor != null){
       var last = s.log[s.log.length-1];
       right = '<div class="claims"><div class="claim"><div class="who">What did ' + esc(run.student || "she") + ' say? <span class="muted">(optional)</span></div><input type="text" data-note="wh" placeholder="I go to the park yesterday" value="' + esc(last ? last.note : "") + '"></div></div>' + spinBtn();
     } else right = segs.length ? spinBtn() : '<p class="notice">Every prompt has come up.</p><button class="btn big-btn" data-a="finish">Finish</button>';
     function spinBtn(){ return segs.length ? '<button class="btn big-btn" data-a="wh-spin">Spin</button>' : '<button class="btn big-btn" data-a="finish">Finish</button>'; }
-    var pick = (!SMODE && !s.spinning && s.current == null && segs.length) ?   /* choosing by hand is the teacher's (19 Dec) */ '<div class="section" style="width:100%;text-align:left"><h3 style="font-size:18px" class="muted">Or choose one</h3><div class="chips">' +
+    var pick = (!SMODE && !s.spinning && s.current == null && segs.length) ?   /* choosing by hand is the teacher's (19 Dec) */ '<div class="section" style="width:100%;text-align:left"><h3 style="font-size:var(--t-body)" class="muted">Or choose one</h3><div class="chips">' +
       segs.map(function(i){ return '<button class="chip" data-a="wh-pick" data-i="' + esc(i) + '">' + esc(trunc(wheelLabel(s, i), 40)) + '</button>'; }).join("") + '</div></div>' : "";
     return '<div class="wheel-layout"><div class="center"><div class="wheelbox"><span class="pointer"></span>' + wheelSvg(s) + '</div></div>' +
       '<section class="center" aria-live="polite"><div class="progress">' + s.log.length + ' of ' + s.prompts.length + ' used</div>' + right + pick + '</section></div>';
@@ -3824,8 +3824,8 @@ function muPairsView(run){
     if(open) return '<button class="mp-tile open' + (s.phase === "miss" ? " no" : s.phase === "claim" ? " yes" : "") + '" data-a="mp-tile" data-i="' + k + '">' + esc(txt) + '</button>';
     return '<button class="mp-tile" data-a="mp-tile" data-i="' + k + '" aria-label="Tile ' + (k + 1) + '">' + (k + 1) + '</button>';
   }).join("");
-  var bar = s.phase === "miss" ? '<div class="row" style="justify-content:center"><span class="verdict no" style="font-size:26px">Not a pair</span><button class="btn" data-a="mp-close">Turn them back</button></div>'
-    : s.phase === "claim" ? '<div class="row" style="justify-content:center"><span class="verdict ok" style="font-size:26px">A pair! Say a sentence with it.</span><button class="btn ok" data-a="mp-good">Good sentence</button><button class="btn no" data-a="mp-not">Not yet</button></div>'
+  var bar = s.phase === "miss" ? '<div class="row" style="justify-content:center"><span class="verdict no" style="font-size:var(--t-title)">Not a pair</span><button class="btn" data-a="mp-close">Turn them back</button></div>'
+    : s.phase === "claim" ? '<div class="row" style="justify-content:center"><span class="verdict ok" style="font-size:var(--t-title)">A pair! Say a sentence with it.</span><button class="btn ok" data-a="mp-good">Good sentence</button><button class="btn no" data-a="mp-not">Not yet</button></div>'
     : found >= s.use.length ? '<div class="verdict ok">All pairs found!</div><button class="btn big-btn" data-a="finish">Finish</button>' : '<p class="notice">Tap two tiles' + (run.student ? " (online: " + esc(run.student) + " calls the numbers)" : "") + '.</p>';
   return '<section class="center"><div class="score"><span><span class="n mu">' + found + '/' + s.use.length + '</span><small>pairs</small></span><span><span class="n mu">' + s.turns + '</span><small>turns</small></span></div>' + bar + '<div class="mp-grid">' + grid + '</div></section>';
 }
@@ -4088,9 +4088,9 @@ TYPES.cross = {
     var done = lay.words.every(function(wd, wi){ return s.state[wi] === "ok" || s.state[wi] === "shown"; });
     var okN = lay.words.filter(function(wd, wi){ return s.state[wi] === "ok"; }).length;
     var locked = s.state[s.sel] === "ok" || s.state[s.sel] === "shown";
-    var entry = done ? '<div class="verdict ok" style="font-size:28px">Finished!</div><button class="btn big-btn" data-a="finish">See the results</button>'
+    var entry = done ? '<div class="verdict ok" style="font-size:var(--t-title)">Finished!</div><button class="btn big-btn" data-a="finish">See the results</button>'
       : '<div class="cw-entry"><b>' + (sw ? sw.num + (sw.dir === "a" ? " across" : " down") : "") + '</b><input id="cwIn" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="' + (sw ? s.pairs[sw.k].a.length + 6 : 20) + '" value="' + esc(s.draft || "") + '"' + (locked ? " disabled" : "") + ' aria-label="Type the answer"><button class="btn" data-a="cw-enter"' + (locked ? " disabled" : "") + '>Write it in</button></div>' +
-        (s.warn ? '<p class="err">' + esc(s.warn) + '</p>' : "") + '<div class="row" style="margin-top:10px"><button class="btn ok" data-a="cw-check">Check</button><button class="btn ghost" data-a="finish">Finish</button></div>' + (SMODE ? "" : '<p class="hint">Online: type what ' + esc(run.student || "the student") + ' says.</p>');
+        (s.warn ? '<p class="err">' + esc(s.warn) + '</p>' : "") + '<div class="row" style="margin-top:var(--s2)"><button class="btn ok" data-a="cw-check">Check</button><button class="btn ghost" data-a="finish">Finish</button></div>' + (SMODE ? "" : '<p class="hint">Online: type what ' + esc(run.student || "the student") + ' says.</p>');
     return '<section class="center"><div class="score"><span><span class="n cw">' + okN + '/' + lay.words.length + '</span><small>words right</small></span></div><div class="cw-layout"><div class="cw-left"><div class="cw-grid" style="--cs:' + cs + 'px;grid-template-columns:repeat(' + (+lay.cols || 1) + ',' + cs + 'px)">' + cells + '</div></div><div class="cw-clues"><div>' + list("a", "Across") + '</div><div>' + list("d", "Down") + '</div><div class="cw-act">' + entry + '</div></div></div></section>';
   },
   beforeFinish: function(run){
@@ -4155,7 +4155,7 @@ TYPES.cross = {
 /* ------------------------------ SNAKES & LADDERS ------------------------------ */
 /* Boards live in their own collection (boards/<id>: name, img as a data URL, grid and jumps),
    so one board serves every student. Tokens live on students/<slug>.token. */
-var SN_COLORS = ["#C8323B", "#2F6FDB", "#1E8A5A", "#B07A12", "#7A4FB0", "#C2572B"];
+var SN_COLORS = ["#C8323B", "#2464D0", "#1E7C53", "#866010", "#7A4FB0", "#B04E26"];
 function snGrid(b){ return { rows:+b.rows || 10, cols:+b.cols || 10, l:+b.l || 0, r:+b.r || 0, t:+b.t || 0, bm:+b.b || 0, zig: b.zig !== false, start: b.start === "br" ? "br" : "bl" }; }
 function snCount(g){ return g.rows * g.cols; }
 function snPos(g, n){
@@ -4236,15 +4236,15 @@ TYPES.snakes = {
   defaults: function(){ return { boardId:"", auto:true, exact:false, doubles:true }; },
   optionsHtml: function(o){
     var ids = Object.keys(BOARDS), sel = o.boardId && BOARDS[o.boardId] ? o.boardId : (ids[0] || ""), b = BOARDS[sel] || {}, g = snGrid(b);
-    return '<div class="field"><label for="snBoard">Board</label><div class="row"><select id="snBoard" style="font:inherit;font-size:17px;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 10px">' +
+    return '<div class="field"><label for="snBoard">Board</label><div class="row"><select id="snBoard" style="width:auto">' +
       (ids.length ? ids.map(function(id){ return '<option value="' + esc(id) + '"' + (id === sel ? " selected" : "") + '>' + esc(BOARDS[id].name || "Board") + '</option>'; }).join("") : '<option value="">No boards yet</option>') +
       '</select><label class="btn ghost filebtn">Upload a board…<input type="file" id="snUp" accept="image/*"></label></div><p class="hint" id="snUpMsg"></p></div>' +
       '<div id="snPrev">' + snPreviewHtml(BOARDS[sel]) + '</div>' +
       '<details class="field"' + (sel ? "" : " open") + '><summary><b>Board layout</b> <span class="muted">(squares, edges, snakes and ladders)</span></summary>' +
-      '<div class="two" style="margin-top:8px"><div class="field"><label for="snRows">Rows</label><input type="number" id="snRows" min="2" max="20" value="' + g.rows + '"></div><div class="field"><label for="snCols">Columns</label><input type="number" id="snCols" min="2" max="20" value="' + g.cols + '"></div></div>' +
+      '<div class="two" style="margin-top:var(--s2)"><div class="field"><label for="snRows">Rows</label><input type="number" id="snRows" min="2" max="20" value="' + g.rows + '"></div><div class="field"><label for="snCols">Columns</label><input type="number" id="snCols" min="2" max="20" value="' + g.cols + '"></div></div>' +
       '<div class="two"><div class="field"><label for="snL">Left edge %</label><input type="number" step="0.5" id="snL" value="' + g.l + '"></div><div class="field"><label for="snR">Right edge %</label><input type="number" step="0.5" id="snR" value="' + g.r + '"></div></div>' +
       '<div class="two"><div class="field"><label for="snT">Top edge %</label><input type="number" step="0.5" id="snT" value="' + g.t + '"></div><div class="field"><label for="snB">Bottom edge %</label><input type="number" step="0.5" id="snB" value="' + g.bm + '"></div></div>' +
-      '<div class="field"><span class="legend">Square 1 is</span><div class="choice">' + radio("snStart", "bl", "Bottom left", g.start === "bl") + radio("snStart", "br", "Bottom right", g.start === "br") + '</div><label class="check" style="margin-top:6px"><input type="checkbox" id="snZig"' + (g.zig ? " checked" : "") + '><span>Rows zig-zag (the usual layout)</span></label></div>' +
+      '<div class="field"><span class="legend">Square 1 is</span><div class="choice">' + radio("snStart", "bl", "Bottom left", g.start === "bl") + radio("snStart", "br", "Bottom right", g.start === "br") + '</div><label class="check" style="margin-top:var(--s2)"><input type="checkbox" id="snZig"' + (g.zig ? " checked" : "") + '><span>Rows zig-zag (the usual layout)</span></label></div>' +
       '<div class="field"><label for="snJumps">Snakes and ladders</label><textarea id="snJumps" rows="6" placeholder="4 14\n17 7">' + esc(b.jumps || "") + '</textarea><div class="hint">One per line: start square, then where it ends (“4 14” is a ladder, “17 7” a snake).</div></div></details>' +
       '<div class="field"><span class="legend">Moving the tokens</span><div class="choice">' + radio("snAuto", "1", "Automatic", o.auto !== false) + radio("snAuto", "0", "I place them", o.auto === false) + '</div></div>' +
       '<div class="field"><span class="legend">Finishing</span><div class="choice">' + radio("snExact", "0", "Reach it or go past", o.exact !== true) + radio("snExact", "1", "Land exactly on the last square (bounce back)", o.exact === true) + '</div></div>' +
@@ -4417,7 +4417,7 @@ TYPES.hilo = {
   defaults: function(){ return { turns:"run", tenN:10, ties:"again", aceHigh:false }; },
   optionsHtml: function(o){
     return '<div class="field"><span class="legend">Turns</span><div class="choice">' + radio("hlTurns", "run", "Keep going until wrong", o.turns !== "each" && o.turns !== "ten") + radio("hlTurns", "ten", "Best of …", o.turns === "ten") + radio("hlTurns", "each", "Take turns every card", o.turns === "each") + '</div>' +
-      '<div class="row" style="margin-top:8px;align-items:center"><label for="hlTen">Best of</label><input type="number" id="hlTen" min="3" max="26" value="' + esc(o.tenN || 10) + '" style="max-width:90px"><span class="muted">calls each, then the next player (their right answers add to their total)</span></div></div>' +
+      '<div class="row" style="margin-top:var(--s2);align-items:center"><label for="hlTen">Best of</label><input type="number" id="hlTen" min="3" max="26" value="' + esc(o.tenN || 10) + '" style="max-width:90px"><span class="muted">calls each, then the next player (their right answers add to their total)</span></div></div>' +
       '<div class="field"><span class="legend">Same number</span><div class="choice">' + radio("hlTies", "again", "A tie — call again", o.ties !== "lose" && o.ties !== "push") + radio("hlTies", "lose", "Counts as wrong", o.ties === "lose") + radio("hlTies", "push", "No point either way", o.ties === "push") + '</div></div>' +
       '<div class="field"><span class="legend">Aces are</span><div class="choice">' + radio("hlAce", "0", "Low", o.aceHigh !== true) + radio("hlAce", "1", "High", o.aceHigh === true) + '</div></div>';
   },
@@ -4430,7 +4430,7 @@ TYPES.hilo = {
   },
   view: function(run){
     var s = run.st, cur = s.players[s.turn];
-    var chips = s.players.map(function(p, k){ return '<div class="sn-chip' + (k === s.turn && s.phase !== "roundend" ? " now" : "") + '">' + snThumb(p.name, k) + esc(p.name) + ' <b style="font-size:20px">' + p.score + '</b></div>'; }).join("");
+    var chips = s.players.map(function(p, k){ return '<div class="sn-chip' + (k === s.turn && s.phase !== "roundend" ? " now" : "") + '">' + snThumb(p.name, k) + esc(p.name) + ' <b style="font-size:var(--t-head)">' + p.score + '</b></div>'; }).join("");
     var left = 52 - s.idx;
     var chain = (s.chain || []).slice(-6).map(function(c){ return '<div class="hl-mini">' + hlCardHtml(c) + '</div>'; }).join("");
     var cards = '<div class="hl-row">' + (chain ? '<div class="hl-chain" aria-label="Cards in this run">' + chain + '</div>' : "") + hlCardHtml(s.cur) + '<span class="hl-arrow" aria-hidden="true">→</span>' + (s.phase === "reveal" || s.phase === "result" ? hlCardHtml(s.next, s.phase === "reveal", "hlNext") : hlCardHtml(0, true)) + '</div>';
@@ -4443,10 +4443,10 @@ TYPES.hilo = {
     }
     if(s.phase === "result"){
       var nxt = s.players[(s.turn + 1) % s.players.length].name;
-      msg = '<div class="verdict ' + (s.verdict === "right" ? "ok" : s.verdict === "push" || s.verdict === "again" ? "" : "no") + '" style="font-size:30px">' + (s.verdict === "right" ? "Right! +1" : s.verdict === "push" ? "The same! No point." : s.verdict === "again" ? "A tie! Call again." : "Wrong!") + '</div>';
+      msg = '<div class="verdict ' + (s.verdict === "right" ? "ok" : s.verdict === "push" || s.verdict === "again" ? "" : "no") + '" style="font-size:var(--t-title)">' + (s.verdict === "right" ? "Right! +1" : s.verdict === "push" ? "The same! No point." : s.verdict === "again" ? "A tie! Call again." : "Wrong!") + '</div>';
       btns = !hlNeedTap(s) ? "" : '<button class="btn big-btn" data-a="hl-next">' + (s.idx >= 52 ? "End of the deck" : (s.turns === "ten" ? esc(s.players[s.turn].name) + " got " + s.tr + " out of " + s.tc + " · " : "") + "Now it’s " + esc(nxt) + "’s turn ✓") + '</button>'; }
     else if(s.phase === "reveal"){ msg = '<p class="notice">' + esc(cur.name) + ' says ' + (s.call === "hi" ? "higher" : "lower") + '…</p>'; btns = ""; }
-    else if(s.turns === "ten"){ msg = (s.lastTen && s.tc === 0 ? '<div class="verdict ok" style="font-size:28px">' + esc(s.lastTen.name) + ' got ' + s.lastTen.r + ' out of ' + s.lastTen.n + '!</div>' : "") + '<p class="notice">' + esc(cur.name) + ' · call ' + (s.tc + 1) + ' of ' + s.tenN + (s.tc ? " · " + s.tr + " right so far" : "") + ': higher or lower?</p>'; btns = '<button class="btn ok big-btn" data-a="hl-call" data-c="hi">▲ Higher</button><button class="btn no big-btn" data-a="hl-call" data-c="lo">▼ Lower</button>'; }
+    else if(s.turns === "ten"){ msg = (s.lastTen && s.tc === 0 ? '<div class="verdict ok" style="font-size:var(--t-title)">' + esc(s.lastTen.name) + ' got ' + s.lastTen.r + ' out of ' + s.lastTen.n + '!</div>' : "") + '<p class="notice">' + esc(cur.name) + ' · call ' + (s.tc + 1) + ' of ' + s.tenN + (s.tc ? " · " + s.tr + " right so far" : "") + ': higher or lower?</p>'; btns = '<button class="btn ok big-btn" data-a="hl-call" data-c="hi">▲ Higher</button><button class="btn no big-btn" data-a="hl-call" data-c="lo">▼ Lower</button>'; }
     else { msg = '<p class="notice">' + esc(cur.name) + (s.turns === "run" && cur.run ? " · " + cur.run + " in a row" : "") + ': higher or lower?</p>'; btns = '<button class="btn ok big-btn" data-a="hl-call" data-c="hi">▲ Higher</button><button class="btn no big-btn" data-a="hl-call" data-c="lo">▼ Lower</button>'; }
     return '<section class="center"><div class="sn-bar">' + chips + '</div>' + msg + cards + '<p class="hl-left">Round ' + s.round + ' · ' + left + (left === 1 ? " card" : " cards") + ' left</p><div class="hl-calls">' + btns + '</div></section>';
   },
@@ -4531,7 +4531,7 @@ function chView(run){
   return '<div class="overlay chov" role="dialog" aria-modal="true" aria-label="Challenge"><div class="pop chpop"><div class="chtag">⚡ Challenge</div><div class="chq">' + esc(c.q) + '</div>' +
     (SMODE ? '<p class="muted">Say it to your teacher. The game carries on when your teacher has heard it.</p>' :
       '<div class="row" style="justify-content:center"><button class="btn ok big-btn" data-a="ch-mark" data-m="good">Good</button><button class="btn no big-btn" data-a="ch-mark" data-m="no">Not yet</button></div>' +
-      '<div class="row" style="justify-content:center;margin-top:8px"><button class="btn ghost sm" data-a="ch-mark" data-m="again">↻ Another one</button><button class="btn ghost sm" data-a="ch-mark" data-m="cancel">Cancel</button></div><p class="muted" style="margin-bottom:0">Play waits until you mark what ' + stu + ' says.</p>') + '</div></div>';
+      '<div class="row" style="justify-content:center;margin-top:var(--s2)"><button class="btn ghost sm" data-a="ch-mark" data-m="again">↻ Another one</button><button class="btn ghost sm" data-a="ch-mark" data-m="cancel">Cancel</button></div><p class="muted" style="margin-bottom:0">Play waits until you mark what ' + stu + ' says.</p>') + '</div></div>';
 }
 function chSummary(s){ var L = s.chLog || []; if(!L.length) return ""; return " · challenges: " + L.map(function(x){ return (x.w || trunc(x.q, 40)) + (x.ok ? " ✓" : " ✗"); }).join(", "); }
 function chWrap(ty){
@@ -4609,7 +4609,7 @@ TYPES.build = {
     var all = s.placed.length === s.tiles.length;
     return '<section class="center">' + board + top + (s.secs ? '<div class="wh-bar" aria-hidden="true"><i id="bdBar" style="width:100%"></i></div><div class="hl-left" id="bdLeft"></div>' : "") +
       '<div class="bd-line" aria-label="Your sentence">' + (line || '<span class="muted">Tap the words in order</span>') + '</div>' +
-      (s.wrong.length && s.marks ? '<div class="verdict no" style="font-size:26px">Not quite — the red words are in the wrong place</div>' : "") +
+      (s.wrong.length && s.marks ? '<div class="verdict no" style="font-size:var(--t-title)">Not quite — the red words are in the wrong place</div>' : "") +
       '<div class="bd-pool">' + pool + '</div>' +
       '<div class="row" style="justify-content:center"><button class="btn big-btn" data-a="bd-check"' + (all ? "" : " disabled") + '>Check</button>' + (s.placed.length ? '<button class="btn ghost" data-a="bd-clear">Start again</button>' : "") + (s.wrong.length >= 2 ? '<button class="btn ghost" data-a="bd-show">Show me</button>' : "") + '</div></section>';
   },
@@ -5070,13 +5070,13 @@ TYPES.phon = {
     if(!s.q.length) return '<section class="center">' + board + '<div class="verdict ok">All sorted!</div><button class="btn big-btn" data-a="finish">Finish</button></section>';
     var ii = s.q[0], w = s.words[ii], tries = qTries(s, ii), x = s.log[s.log.length - 1], shown = s.phase === "shown";
     var flash = s.last && !shown ? '<div class="ph-flash ' + (s.last.ok ? "ok" : "no") + '">' + (s.last.ok ? "✓ " : "") + esc(s.last.w) + ' → ' + esc(s.groups[s.last.g]) + '</div>' : '<div class="ph-flash"></div>';
-    var card = '<div class="ph-card">' + (s.listen && !shown ? '<span class="muted" style="font-size:22px">Listen…</span>' : esc(w.w)) + (phCanSay() ? '<button class="btn ghost sm ic ph-say" data-a="ph-say" aria-label="Say the word" title="Say the word">🔊</button>' : "") + '</div>';
+    var card = '<div class="ph-card">' + (s.listen && !shown ? '<span class="muted" style="font-size:var(--t-head)">Listen…</span>' : esc(w.w)) + (phCanSay() ? '<button class="btn ghost sm ic ph-say" data-a="ph-say" aria-label="Say the word" title="Say the word">🔊</button>' : "") + '</div>';
     var bins = '<div class="ph-bins" style="--n:' + s.groups.length + '">' + s.groups.map(function(name, gi){
       var cls = "ph-bin" + (shown && gi === w.g ? " yes" : "") + (shown && x && gi === x.put && !x.ok ? " no" : "");
       return '<button class="' + cls + '" data-a="ph-put" data-g="' + gi + '"' + (shown ? " disabled" : "") + '>' + esc(name) + '</button>';
     }).join("") + '</div>';
     return '<section class="center">' + board + (tries && !shown ? '<div class="again">Back again — try ' + (tries + 1) + '</div>' : '<div class="progress">Word ' + Math.min(R.length + (shown ? 0 : 1), s.words.length) + ' of ' + s.words.length + '</div>') + flash + card +
-      (shown ? '<div class="verdict no" style="font-size:26px">It goes in ' + esc(s.groups[w.g]) + '</div><button class="btn big-btn" data-a="ph-next">Next</button>' : "") + bins +
+      (shown ? '<div class="verdict no" style="font-size:var(--t-title)">It goes in ' + esc(s.groups[w.g]) + '</div><button class="btn big-btn" data-a="ph-next">Next</button>' : "") + bins +
       (s.listen && !phCanSay() ? '<p class="notice">This device can’t speak words, so say each one yourself.</p>' : "") + '</section>';
   },
   after: function(run){
@@ -5280,10 +5280,10 @@ TYPES.typhoon = {
     return '<div class="field"><span class="legend">Grid</span><div class="choice">' + [3,4,5,6].map(function(k){ return radio("tySize", k, k + "×" + k, n === k); }).join("") + '</div></div>' +
       '<div class="field"><span class="legend">Boxes</span><div id="tyEd"></div><div class="hint">Up to 6 characters a box: 10, 25, -5, T, x2, SWAP, ★. Empty boxes say “Nothing!”. If every box is empty, a game starts with a fresh deal of the mix below.</div></div>' +
       '<div class="field"><label for="tyMix">Mix for Fill randomly</label><div class="row"><input type="text" id="tyMix" value="' + esc(o.mix || TY_MIX0) + '" style="flex:1;min-width:200px"><button type="button" class="btn sm" id="tyFill">Fill randomly</button><button type="button" class="btn ghost sm" id="tyShuf">Shuffle</button><button type="button" class="btn ghost sm" id="tyClear">Clear</button></div><div class="hint" id="tyMixHint"></div>' +
-      '<div class="row" style="margin-top:8px;align-items:center"><select id="tyPreset" aria-label="Presets"><option value="">Presets…</option>' + ps.map(function(p){ return '<option value="' + esc(p.name) + '">' + esc(p.name + " (" + tySize(p.size) + "×" + tySize(p.size) + ")") + '</option>'; }).join("") + '</select><input type="text" id="tyPName" placeholder="Name, e.g. My usual 5×5" style="flex:1;min-width:160px"><button type="button" class="btn ghost sm" id="tyPSave">Save mix as preset</button></div><div class="hint">Quick game deals the first preset' + (ps.length ? " (" + esc(tyDefaultPreset().name) + ")" : "") + '.</div></div>' +
+      '<div class="row" style="margin-top:var(--s2);align-items:center"><select id="tyPreset" aria-label="Presets"><option value="">Presets…</option>' + ps.map(function(p){ return '<option value="' + esc(p.name) + '">' + esc(p.name + " (" + tySize(p.size) + "×" + tySize(p.size) + ")") + '</option>'; }).join("") + '</select><input type="text" id="tyPName" placeholder="Name, e.g. My usual 5×5" style="flex:1;min-width:160px"><button type="button" class="btn ghost sm" id="tyPSave">Save mix as preset</button></div><div class="hint">Quick game deals the first preset' + (ps.length ? " (" + esc(tyDefaultPreset().name) + ")" : "") + '.</div></div>' +
       '<div class="field"><label class="check"><input type="checkbox" id="tyVsT"' + (o.vsT ? " checked" : "") + '><span><b>Teacher plays too</b><br><span class="muted">Adds a Teacher line to the tally. On your turn: a random box, or the student picks one for you.</span></span></label></div>' +
       '<div class="field"><label for="tyCodes">Bonus codes for this game</label><textarea id="tyCodes" style="min-height:64px" placeholder="★ = Steal 10 points">' + esc(o.codes || "") + '</textarea><div class="hint">One per line: code = meaning. A box with that text shows the meaning when it opens.</div></div>' +
-      '<details class="field"><summary class="muted">Your bonus list (every Typhoon game)</summary><textarea id="tyBonus" style="min-height:110px;margin-top:8px">' + esc(tyBonusText()) + '</textarea><div class="hint">Saved for all your Typhoon games when you save this one.</div></details>';
+      '<details class="field"><summary class="muted">Your bonus list (every Typhoon game)</summary><textarea id="tyBonus" style="min-height:110px;margin-top:var(--s2)">' + esc(tyBonusText()) + '</textarea><div class="hint">Saved for all your Typhoon games when you save this one.</div></details>';
   },
   wireOptions: function(){
     function n(){ return tySize(checkedVal("tySize", 5)); }
@@ -5292,7 +5292,7 @@ TYPES.typhoon = {
       var cells = '<div class="ty-h"></div>' + Array.apply(null, { length:k }).map(function(_, c){ return '<div class="ty-h">' + (c + 1) + '</div>'; }).join("");
       for(var r = 0; r < k; r++){ cells += '<div class="ty-h">' + TY_ROWS.charAt(r) + '</div>'; for(var c = 0; c < k; c++){ var i = r * k + c; cells += '<div class="ty-box ed' + (TY_DSEL === i ? " sel" : "") + '"><input class="ty-in" data-i="' + i + '" maxlength="6" value="' + esc(TY_DRAFT[i].t) + '" aria-label="Box ' + tyCoord(i, k) + '" autocomplete="off" spellcheck="false"></div>'; } }
       var sel = TY_DSEL >= 0 && TY_DSEL < k * k ? TY_DSEL : -1;
-      $("tyEd").innerHTML = '<div class="ty-grid ty-edgrid" style="--n:' + k + '">' + cells + '</div>' + (sel >= 0 ? '<div class="row" style="margin-top:8px;align-items:center"><label for="tyMean">Meaning for ' + tyCoord(sel, k) + '</label><input type="text" id="tyMean" maxlength="80" value="' + esc(TY_DRAFT[sel].m) + '" placeholder="optional, shown when it opens" style="flex:1;min-width:160px"></div>' : '<div class="hint">Tap a box to give it its own meaning line (optional).</div>');
+      $("tyEd").innerHTML = '<div class="ty-grid ty-edgrid" style="--n:' + k + '">' + cells + '</div>' + (sel >= 0 ? '<div class="row" style="margin-top:var(--s2);align-items:center"><label for="tyMean">Meaning for ' + tyCoord(sel, k) + '</label><input type="text" id="tyMean" maxlength="80" value="' + esc(TY_DRAFT[sel].m) + '" placeholder="optional, shown when it opens" style="flex:1;min-width:160px"></div>' : '<div class="hint">Tap a box to give it its own meaning line (optional).</div>');
       $("tyEd").querySelectorAll(".ty-in").forEach(function(inp){
         inp.addEventListener("input", function(){ TY_DRAFT[+inp.getAttribute("data-i")].t = tyText(inp.value); });
         inp.addEventListener("focus", function(){ var i = +inp.getAttribute("data-i"); if(TY_DSEL !== i){ TY_DSEL = i; var v = inp.selectionStart; draw(); var again = $("tyEd").querySelector('.ty-in[data-i="' + i + '"]'); if(again){ again.focus(); try{ again.setSelectionRange(v, v); }catch(e){} } } });
@@ -5343,7 +5343,7 @@ TYPES.typhoon = {
     var live = !SMODE && liveLocked(run), who = s.turn >= 0 && s.players[s.turn] ? s.players[s.turn].name : "";
     var big = s.unlocked ? '<div class="ty-big"><p class="ty-msg go" role="status">' + (tyTeacherTurn(s) ? "Waiting for them to pick for " + esc(who) + "…" : "Waiting for a pick…") + '</p><button class="btn ghost sm" data-a="tp-lock">Lock again</button></div>' : (tyTeacherTurn(s) && !SMODE ? '<div class="ty-big"><p class="ty-msg" role="status">' + esc(who) + '’s turn</p><div class="row" style="justify-content:center"><button class="btn big-btn ty-unlock" data-a="tp-rand">🎲 Random box for me</button><button class="btn ghost big-btn" data-a="tp-unlock">Let them pick for me</button></div></div>' : '<div class="ty-big"><button class="btn big-btn ty-unlock" data-a="tp-unlock">Let them pick' + (who ? " · " + esc(who) : "") + '</button></div>');
     var pled = !SMODE && TY_PLED ? '<div class="ty-pled">' + s.players.map(function(p, k){ return '<div class="row"><input type="text" class="ty-pname" data-k="' + k + '" value="' + esc(p.name) + '" maxlength="30" aria-label="Player ' + (k + 1) + '">' + (s.players.length > 1 ? '<button class="btn ghost sm" data-a="tp-prem" data-k="' + k + '" aria-label="Remove ' + esc(p.name) + '">✕</button>' : "") + '</div>'; }).join("") + (s.players.length < 8 ? '<button class="btn ghost sm" data-a="tp-padd">+ Add a player</button>' : "") + '</div>' : "";
-    var ed = !SMODE && TY_EDIT ? (function(){ var g = run.hid && run.hid.grid || [], sel = TY_SEL >= 0 && TY_SEL < g.length && !s.open[tyCoord(TY_SEL, s.n)] ? TY_SEL : -1; return '<div class="ty-edtools"><div class="row"><input type="text" id="tyMixP" value="' + esc((run.hid && run.hid.mix) || tyDefaultPreset().mix) + '" aria-label="Mix" style="flex:1;min-width:160px"><button class="btn sm" data-a="tp-fill">Fill randomly</button><button class="btn ghost sm" data-a="tp-shuf">Shuffle</button><button class="btn ghost sm" data-a="tp-clear">Clear</button></div>' + (sel >= 0 ? '<div class="row" style="align-items:center"><label for="tyMeanP">Meaning for ' + tyCoord(sel, s.n) + '</label><input type="text" id="tyMeanP" maxlength="80" value="' + esc(g[sel].m) + '" placeholder="optional" style="flex:1;min-width:140px"></div>' : '<p class="muted" style="margin:0;font-size:15px">Opened boxes stay as they are.</p>') + '</div>'; })() : "";
+    var ed = !SMODE && TY_EDIT ? (function(){ var g = run.hid && run.hid.grid || [], sel = TY_SEL >= 0 && TY_SEL < g.length && !s.open[tyCoord(TY_SEL, s.n)] ? TY_SEL : -1; return '<div class="ty-edtools"><div class="row"><input type="text" id="tyMixP" value="' + esc((run.hid && run.hid.mix) || tyDefaultPreset().mix) + '" aria-label="Mix" style="flex:1;min-width:160px"><button class="btn sm" data-a="tp-fill">Fill randomly</button><button class="btn ghost sm" data-a="tp-shuf">Shuffle</button><button class="btn ghost sm" data-a="tp-clear">Clear</button></div>' + (sel >= 0 ? '<div class="row" style="align-items:center"><label for="tyMeanP">Meaning for ' + tyCoord(sel, s.n) + '</label><input type="text" id="tyMeanP" maxlength="80" value="' + esc(g[sel].m) + '" placeholder="optional" style="flex:1;min-width:140px"></div>' : '<p class="muted" style="margin:0;font-size:var(--t-note)">Opened boxes stay as they are.</p>') + '</div>'; })() : "";
     var tools = SMODE ? "" : '<div class="ty-tools"><button class="btn ghost sm" data-a="tp-edbox" aria-pressed="' + TY_EDIT + '"' + (s.swapped ? " disabled" : "") + '>' + (TY_EDIT ? "✓ Done" : "✎ Boxes") + '</button><button class="btn ghost sm" data-a="tp-pled" aria-pressed="' + TY_PLED + '">' + (TY_PLED ? "✓ Done" : "Players") + '</button><button class="btn ghost sm" data-a="tp-swap" title="Student is the teacher: their screen gets the boxes and these buttons">⇄ Swap</button><button class="btn ghost sm" data-a="tp-view" data-v="board" title="Show the board on this screen (one screen for everyone)">Board view</button></div>';
     var note = SMODE ? '<p class="ty-msg">You’re the teacher! Ask a question, then tap Let them pick.</p>' : (live ? "" : '<p class="muted ty-solo">No student screen connected: tap Board view to show the boxes face down here.</p>');
     var last = s.reveal ? '<p class="ty-last" role="status">' + (s.reveal.w ? esc(s.reveal.w) + " opened" : "Opened") + ' <b>' + esc(s.reveal.c) + '</b>: <b class="ty-lt">' + (s.reveal.t ? esc(s.reveal.t) : "—") + '</b>' + (s.reveal.m ? " · " + esc(s.reveal.m) : "") + '</p>' : "";
@@ -5561,7 +5561,7 @@ function bsGridHtml(run, kind){
 function bsPlaceView(run){
   var s = run.st, mine = SMODE ? s.sReady : s.tReady, other = SMODE ? s.tReady : s.sReady, d = (run.hid && run.hid.draft) || [], all = bsDone(d, s.fleet, s.n);
   if(mine){
-    var fixOther = !SMODE && !s.sReady ? '<p class="muted" style="font-size:15px">No screen for ' + esc(bsName(s, "s")) + '? <button class="btn ghost sm" data-a="bs-srand">Place their ships at random</button></p>' : "";
+    var fixOther = !SMODE && !s.sReady ? '<p class="muted" style="font-size:var(--t-note)">No screen for ' + esc(bsName(s, "s")) + '? <button class="btn ghost sm" data-a="bs-srand">Place their ships at random</button></p>' : "";
     return '<section class="bs bs-wait center"><p class="notice" role="status">' + (other ? "Starting…" : SMODE ? "Ready! Waiting for your teacher to place their ships…" : "Ready! Waiting for " + esc(bsName(s, "s")) + " to place their ships…") + '</p>' + bsGridHtml(run, "fleet") + '<div class="row" style="justify-content:center"><button class="btn ghost sm" data-a="bs-unready">Move my ships</button></div>' + fixOther + '</section>';
   }
   var chips = s.fleet.map(function(len, k){ return '<button class="bs-chip' + (d[k] ? " on" : "") + (BS_SEL === k ? " sel" : "") + '" data-a="bs-sel" data-k="' + k + '" aria-pressed="' + (BS_SEL === k) + '">' + Array.apply(null, { length:len }).map(function(){ return "<i></i>"; }).join("") + '<span>' + len + '</span></button>'; }).join("");
@@ -5580,7 +5580,7 @@ TYPES.battleships = {
   optionsHtml: function(o){
     var ps = bsPresets();
     return '<div class="field"><span class="legend">Grid</span><div class="choice">' + [6,7,8,9,10].map(function(k){ return radio("bsSize", k, k + "×" + k, bsSize(o.size) === k); }).join("") + '</div></div>' +
-      '<div class="field"><label for="bsFleet">Ships (lengths)</label><div class="row"><input type="text" id="bsFleet" value="' + esc(o.fleet || "4, 3, 3, 2") + '" style="flex:1;min-width:140px">' + (ps.length ? '<select id="bsPreset" aria-label="Presets"><option value="">Presets…</option>' + ps.map(function(p){ return '<option value="' + esc(p.fleet) + '">' + esc(p.name + " (" + p.fleet + ")") + '</option>'; }).join("") + '</select>' : "") + '</div><div class="row" style="margin-top:8px"><input type="text" id="bsPName" placeholder="Preset name" style="flex:1;min-width:140px"><button type="button" class="btn ghost sm" id="bsPSave">Save as preset</button></div><div class="hint">E.g. 4, 3, 3, 2 (the default). Each side places the same ships.</div></div>';
+      '<div class="field"><label for="bsFleet">Ships (lengths)</label><div class="row"><input type="text" id="bsFleet" value="' + esc(o.fleet || "4, 3, 3, 2") + '" style="flex:1;min-width:140px">' + (ps.length ? '<select id="bsPreset" aria-label="Presets"><option value="">Presets…</option>' + ps.map(function(p){ return '<option value="' + esc(p.fleet) + '">' + esc(p.name + " (" + p.fleet + ")") + '</option>'; }).join("") + '</select>' : "") + '</div><div class="row" style="margin-top:var(--s2)"><input type="text" id="bsPName" placeholder="Preset name" style="flex:1;min-width:140px"><button type="button" class="btn ghost sm" id="bsPSave">Save as preset</button></div><div class="hint">E.g. 4, 3, 3, 2 (the default). Each side places the same ships.</div></div>';
   },
   wireOptions: function(){
     var sel = $("bsPreset"); if(sel) sel.addEventListener("change", function(){ if(sel.value) $("bsFleet").value = sel.value; });
@@ -6723,12 +6723,12 @@ function loadingView(){ $("app").innerHTML = '<div class="wrap" id="loadingView"
 
 function viewSignIn(){
   var body;
-  if(AUTH.notTeacher) body = '<p class="notice">You’re signed in as ' + esc(AUTH.email) + ', but that account can’t open the lessons.</p><div class="row" style="margin-top:14px"><button class="btn" data-a="sb-signout">Sign in with another email</button></div>';
+  if(AUTH.notTeacher) body = '<p class="notice">You’re signed in as ' + esc(AUTH.email) + ', but that account can’t open the lessons.</p><div class="row" style="margin-top:var(--s3)"><button class="btn" data-a="sb-signout">Sign in with another email</button></div>';
   else body = '<p class="muted">Type your email and tap Send. Open the link in the email on this device, or type the 6-digit code if the email shows one.</p>' +
     '<div class="field"><label for="sbEmail">Email</label><input type="text" id="sbEmail" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="' + esc(AUTH.email || loadLocal("lessonGames.lastEmail") || "") + '"></div>' +
     '<div class="row"><button class="btn" data-a="sb-send"' + (AUTH.sending ? " disabled" : "") + '>' + (AUTH.sending ? "Sending…" : (AUTH.sent ? "Send again" : "Send sign-in email")) + '</button></div>' +
-    (AUTH.sent ? '<p class="notice" style="margin-top:14px">Email sent to ' + esc(AUTH.sent) + '.</p><div class="field"><label for="sbCode">Code from the email (if it has one)</label><input type="text" id="sbCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></div><div class="row"><button class="btn ghost" data-a="sb-code">Sign in with the code</button></div>' : "");
-  $("app").innerHTML = '<div class="wrap"><div class="spread head"><h1>' + esc(APP_NAME) + '</h1></div><h2>Sign in</h2>' + body + (AUTH.err ? '<p class="err" style="margin-top:12px">' + esc(AUTH.err) + '</p>' : "") + '</div>';
+    (AUTH.sent ? '<p class="notice" style="margin-top:var(--s3)">Email sent to ' + esc(AUTH.sent) + '.</p><div class="field"><label for="sbCode">Code from the email (if it has one)</label><input type="text" id="sbCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></div><div class="row"><button class="btn ghost" data-a="sb-code">Sign in with the code</button></div>' : "");
+  $("app").innerHTML = '<div class="wrap"><div class="spread head"><h1>' + esc(APP_NAME) + '</h1></div><h2>Sign in</h2>' + body + (AUTH.err ? '<p class="err" style="margin-top:var(--s3)">' + esc(AUTH.err) + '</p>' : "") + '</div>';
 }
 function sbHandle(a){
   if(a === "sb-send"){
@@ -6826,7 +6826,7 @@ function viewHome(){
   names.sort(function(a, b){ return !a ? 1 : !b ? -1 : a.localeCompare(b); });
   var onDay = packs.filter(function(p){ return String(p.date || "").slice(0, 10) === day; });
   var dayLabel = isToday ? "Today" : day === dayShift(today(), -1) ? "Yesterday" : day === dayShift(today(), 1) ? "Tomorrow" : fmtDate(day);
-  var dayBar = '<div class="spread daybar"><div class="row" style="align-items:center;gap:6px"><button class="btn ghost sm" data-a="day-prev" aria-label="Day before">‹</button><h3 style="margin:0">' + esc(dayLabel) + (isToday || dayLabel === "Yesterday" || dayLabel === "Tomorrow" ? ' <span class="muted" style="font-weight:400;font-size:16px">' + esc(fmtDate(day)) + '</span>' : "") + '</h3>' +
+  var dayBar = '<div class="spread daybar"><div class="row" style="align-items:center;gap:var(--s2)"><button class="btn ghost sm" data-a="day-prev" aria-label="Day before">‹</button><h3 style="margin:0">' + esc(dayLabel) + (isToday || dayLabel === "Yesterday" || dayLabel === "Tomorrow" ? ' <span class="muted" style="font-weight:400;font-size:var(--t-note)">' + esc(fmtDate(day)) + '</span>' : "") + '</h3>' +
     '<button class="btn ghost sm" data-a="day-next" aria-label="Day after">›</button>' + (isToday ? "" : '<button class="btn ghost sm" data-a="day-today">Today</button>') + '</div><button class="btn sm" data-a="newpack">New lesson</button></div>';
   var dayList = onDay.length ? '<ul class="list">' + onDay.map(packItemHtml).join("") + '</ul>' : '<p class="notice">' + (PACKS.length ? "No lessons on this day." : "No lessons yet. Lessons made by the planning chat appear here by themselves, or tap New lesson.") + '</p>';
   var stuList = names.length ? '<details class="section fold" id="stuSec"><summary><h3>Students</h3><span class="muted">' + names.length + '</span></summary><ul class="list">' + names.map(function(k){
@@ -6878,13 +6878,13 @@ function progressHtml(name){
     var recent = d.lessons.slice(0, 3).filter(function(x){ return x.tot; }), older = d.lessons.slice(3, 6).filter(function(x){ return x.tot; });
     function avg(a){ var r = 0, t = 0; a.forEach(function(x){ r += x.right; t += x.tot; }); return t ? 100 * r / t : null; }
     var a1 = avg(recent), a0 = avg(older);
-    if(a1 != null && a0 != null){ var dd = Math.round(a1 - a0); trend = '<p class="muted" style="margin:6px 0 0">Last three lessons: ' + Math.round(a1) + '% right, ' + (Math.abs(dd) < 3 ? "about the same as" : dd > 0 ? dd + " points up on" : -dd + " points down on") + ' the ' + (older.length === 1 ? "lesson" : older.length + " lessons") + ' before.</p>'; }
+    if(a1 != null && a0 != null){ var dd = Math.round(a1 - a0); trend = '<p class="muted" style="margin:var(--s2) 0 0">Last three lessons: ' + Math.round(a1) + '% right, ' + (Math.abs(dd) < 3 ? "about the same as" : dd > 0 ? dd + " points up on" : -dd + " points down on") + ' the ' + (older.length === 1 ? "lesson" : older.length + " lessons") + ' before.</p>'; }
   }
   function wline(o){ return '<li><b>' + esc(o.w) + '</b>' + (o.q && o.c ? ' <span class="muted">(“' + esc(trunc(o.c, 50)) + '”)</span>' : "") + ' <span class="muted">— missed ' + o.miss + (o.miss === 1 ? " time" : " times") + ' in ' + o.nl + (o.nl === 1 ? " lesson" : " lessons") + ' (' + esc(Object.keys(o.missGames).join(", ")) + ')' + (o.ok ? ', right ' + o.ok + (o.ok === 1 ? " time" : " times") : "") + '</span></li>'; }
-  return '<section class="section pg"><h3>Progress</h3><p class="muted" style="margin-top:4px">Share of items right in each lesson’s games, oldest on top (last 8 lessons).</p>' + rows + trend +
-    (d.stuck.length ? '<h4>Keeps coming up</h4><p class="muted" style="margin-top:0">Missed in more than one lesson or game, and still missed last time.</p><ul class="pg-w">' + d.stuck.slice(0, 15).map(wline).join("") + '</ul>' + (stuckWords0(d).length >= 3 ? '<button class="btn sm" style="margin:4px 0 12px" data-a="pg-quick" data-s="' + esc(name) + '">▶ Quick game from these</button>' : "") : '<p class="muted">Nothing missed in more than one lesson or game yet.</p>') +
+  return '<section class="section pg"><h3>Progress</h3><p class="muted" style="margin-top:var(--s1)">Share of items right in each lesson’s games, oldest on top (last 8 lessons).</p>' + rows + trend +
+    (d.stuck.length ? '<h4>Keeps coming up</h4><p class="muted" style="margin-top:0">Missed in more than one lesson or game, and still missed last time.</p><ul class="pg-w">' + d.stuck.slice(0, 15).map(wline).join("") + '</ul>' + (stuckWords0(d).length >= 3 ? '<button class="btn sm" style="margin:var(--s1) 0 var(--s3)" data-a="pg-quick" data-s="' + esc(name) + '">▶ Quick game from these</button>' : "") : '<p class="muted">Nothing missed in more than one lesson or game yet.</p>') +
     (d.better.length ? '<details><summary class="muted">Got right last time (' + d.better.length + ')</summary><ul class="pg-w">' + d.better.slice(0, 15).map(wline).join("") + '</ul></details>' : "") +
-    (d.once.length ? '<details><summary class="muted">Missed once (' + d.once.length + ')</summary><p class="muted" style="margin:6px 0">' + esc(d.once.slice(0, 40).map(function(o){ return o.w; }).join(" · ")) + '</p></details>' : "") + '</section>';
+    (d.once.length ? '<details><summary class="muted">Missed once (' + d.once.length + ')</summary><p class="muted" style="margin:var(--s2) 0">' + esc(d.once.slice(0, 40).map(function(o){ return o.w; }).join(" · ")) + '</p></details>' : "") + '</section>';
 }
 function viewStudent(){
   var s = UI.student || "", mine = packsByDate(PACKS.filter(function(p){ return (p.student || "") === s; }));
@@ -6908,7 +6908,7 @@ function notesDocSection(s){
   var cur = notesDocOf(s), dr = ND_DRAFT && ND_DRAFT.s === s ? ND_DRAFT : null;
   return '<details class="section fold" id="ndSec"' + (dr || FOLD.ndSec ? " open" : "") + '><summary><h3>Notes doc</h3><span class="muted">' + (cur ? "set" : "none") + '</span></summary>' +
     '<p class="muted" style="margin-top:0">' + esc(s) + '’s shared Google Doc for notes in class, the same every lesson. It shows in 📂 Files and opens last with Open all. Only you see it.</p>' +
-    (cur ? '<p style="margin:0 0 8px"><a href="' + esc(notesDocUrl(cur)) + '" target="_blank" rel="noopener noreferrer" id="ndOpen">🗒️ Open the notes doc</a></p>' : "") +
+    (cur ? '<p style="margin:0 0 var(--s2)"><a href="' + esc(notesDocUrl(cur)) + '" target="_blank" rel="noopener noreferrer" id="ndOpen">🗒️ Open the notes doc</a></p>' : "") +
     '<div class="field"><label for="ndIn">Doc link</label><input type="text" id="ndIn" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/document/d/…/edit" value="' + esc(dr ? dr.v : cur ? notesDocUrl(cur) : "") + '"' + (dr && dr.err ? ' aria-invalid="true" aria-describedby="ndErr"' : "") + '>' +
     (dr && dr.err ? '<div class="hint" id="ndErr" role="alert" style="color:var(--no)">' + esc(dr.err) + '</div>' : '<div class="hint">Paste the link from the Doc’s address bar (or just its id).</div>') + '</div>' +
     '<div class="row"><button class="btn sm" data-a="nd-save">Save</button>' + (cur ? '<button class="btn ghost sm" data-a="nd-clear">Remove</button>' : "") + '</div></details>';
@@ -6940,7 +6940,7 @@ function viewHomeOld(){
   var st = students();
   var stu = st.length ? '<section class="section"><h3>Students</h3><div class="chips">' + st.map(function(s){ return '<button class="chip" data-a="student" data-s="' + esc(s) + '">' + esc(s) + '</button>'; }).join("") + '</div></section>' : "";
   $("app").innerHTML = '<div class="wrap"><div class="spread head"><h1>' + esc(APP_NAME) + '</h1>' + statusPill() + '</div>' + resume +
-    '<div class="spread"><h3>Lessons</h3><button class="btn sm" data-a="newpack">New lesson</button></div><div style="margin-top:12px">' + list + '</div>' + stu + dataSection() + '</div>';
+    '<div class="spread"><h3>Lessons</h3><button class="btn sm" data-a="newpack">New lesson</button></div><div style="margin-top:var(--s3)">' + list + '</div>' + stu + dataSection() + '</div>';
   var rf = $("restoreFile"); if(rf) rf.addEventListener("change", function(){ restoreFile(rf.files && rf.files[0]); rf.value = ""; });
 }
 
@@ -7125,12 +7125,12 @@ function pickWordsHtml(p, typeOwn, mk){
       (nb ? '<button class="btn sm' + (scope === b ? "" : " ghost") + '" data-a="qscope" data-v="' + esc(b) + '" title="Marked ✗ in its latest result, after any changed marks">' + esc(spScopeLabel(p, b, nb)) + '</button>' : "");
   }).join("");
   var btns = spb + (mine.length ? '<button class="btn sm' + (scope === "today" ? "" : " ghost") + '" data-a="qscope" data-v="today">Today’s words (' + mine.length + ')</button>' : "") + (rp.length > 1 ? '<button class="btn sm' + (scope === "recent" ? "" : " ghost") + '" data-a="qscope" data-v="recent">Last ' + rp.length + ' lessons (' + bankWords(p, "recent").length + ')</button>' : "") + (mw.length ? '<button class="btn sm' + (scope === "missed" ? "" : " ghost") + '" data-a="qscope" data-v="missed" title="Words missed in the last ' + missedPacks(p).length + ' lessons">Missed lately (' + mw.length + ')</button>' : "") + (sw.length ? '<button class="btn sm' + (scope === "stuck" ? "" : " ghost") + '" data-a="qscope" data-v="stuck" title="From the student folder: missed in more than one lesson or game, and still missed last time">Keeps coming up (' + sw.length + ')</button>' : "") + (typeOwn || "");
-  return '<div class="pk-words"><div class="row" style="align-items:center"><span class="muted" style="font-size:15px">Words from:</span>' + btns + '</div>' +
+  return '<div class="pk-words"><div class="row" style="align-items:center"><span class="muted" style="font-size:var(--t-note)">Words from:</span>' + btns + '</div>' +
     (ws.length ? '<p class="muted pk-line">' + (/^spm?:/.test(scope) ? esc(spScopeLabel(p, scope)) : scope === "stuck" ? "Keeps coming up" : scope === "missed" ? "Warm-up" : scope === "recent" ? "This lesson and the " + (rp.length - 1 === 1 ? "one" : rp.length - 1) + " before" : "Today") + ' · ' + ws.length + (ws.length === 1 ? ' word: ' : ' words: ') + esc(trunc(ws.map(function(b){ return b.alt || b.w; }).join(", "), 140)) + '</p>' : '<p class="muted pk-line">No word bank yet. The planner saves each lesson’s key words; you can add them below.</p>') + '</div>';
 }
 function pickBankHtml(p){
   var mine = parseBank(p.bank);
-  return '<details class="pk-bank"' + (mine.length ? "" : " open") + '><summary class="muted">' + (mine.length ? "Word bank: " + esc(trunc(mine.map(function(b){ return b.w; }).join(", "), 80)) : "Add the word bank") + '</summary><textarea id="bankIn" style="min-height:120px;margin-top:8px" placeholder="kitchen | you cook dinner in this room | Mom is cooking in the kitchen.">' + esc(p.bank || "") + '</textarea><div class="hint">One word per line: word | clue (its meaning, never part of the word) | an example sentence with the word in it. Clue and sentence are optional.</div><div class="row" style="margin-top:8px"><button class="btn sm" data-a="bank-save">Save word bank</button></div></details>';
+  return '<details class="pk-bank"' + (mine.length ? "" : " open") + '><summary class="muted">' + (mine.length ? "Word bank: " + esc(trunc(mine.map(function(b){ return b.w; }).join(", "), 80)) : "Add the word bank") + '</summary><textarea id="bankIn" style="min-height:120px;margin-top:var(--s2)" placeholder="kitchen | you cook dinner in this room | Mom is cooking in the kitchen.">' + esc(p.bank || "") + '</textarea><div class="hint">One word per line: word | clue (its meaning, never part of the word) | an example sentence with the word in it. Clue and sentence are optional.</div><div class="row" style="margin-top:var(--s2)"><button class="btn sm" data-a="bank-save">Save word bank</button></div></details>';
 }
 /* How many words a quick recipe has to work with, and why it can't start ("" = it can). */
 function quickNeed(p, q){
@@ -7264,7 +7264,7 @@ function gameCardHtml(p, g){
     (t.print ? item("print", esc(t.printLabel || "Print"), ' data-g="' + gid + '"') : "") +
     (g.type === "bingo" ? item("bgmine", "My card", ' data-g="' + gid + '"', "For printed paper cards only (in live Bingo, your card is already on your phone)") : "") +
     (SLINK_TYPES.indexOf(g.type) !== -1 ? item("slink", "Homework link", ' data-g="' + gid + '"', "One game on their own device, e.g. homework. In class, use the class link.") : "");
-  return '<div class="game">' + ball(g.type) + '<div class="body"><b>' + esc(g.title || t.label) + '</b><span class="muted" style="font-size:15px">' + esc(kindLabel(g)) + (rs.length ? " · played " + rs.length + (rs.length === 1 ? " time" : " times") : "") + '</span>' +
+  return '<div class="game">' + ball(g.type) + '<div class="body"><b>' + esc(g.title || t.label) + '</b><span class="muted" style="font-size:var(--t-note)">' + esc(kindLabel(g)) + (rs.length ? " · played " + rs.length + (rs.length === 1 ? " time" : " times") : "") + '</span>' +
     (last ? '<div class="sum">' + (last.homework ? '<span class="hwtag">Homework</span> ' : "") + esc(last.summary) + '</div>' : "") +
     (leakyClues(g).length ? '<div class="cluewarn">Clues that give the answer away: ' + esc(leakyClues(g).join(", ")) + '. Tap ⋯ › Edit to rewrite them.</div>' : "") +
     (lr ? '<div class="inprog">Left part-way' + (lr.st && lr.st.log ? " · " + lr.st.log.length + " done" : "") + ' — Resume carries on where you stopped.</div>' : "") +
@@ -7279,7 +7279,7 @@ function viewPack(){
   $("app").innerHTML = navBar("pack", p, { right: statusPill() }) + '<div class="wrap">' +
     '<div class="head"><h2>' + esc(packTitle(p)) + '</h2><p class="muted">' + esc(fmtDate(p.date)) + (p.source === "plan" ? " · from the plan" : "") + '</p>' + pbPrevHtml(p) + (hasRes ? '<div class="lpts" aria-label="Lesson points">★ ' + fmtPts(lessonPoints(p.id)) + ' <small>lesson points</small></div>' : "") + '</div>' +
     flHtml(p) + clsBarHtml(p) + (SB_MODE ? helpTip('Class link: one link for the whole lesson. The student opens it at the start of class and waits; then tap Play on any game here to put it on their screen, and its result saves itself. Homework link (in a game’s ⋯ menu) sends the student that one game to play on their own device, e.g. homework; whenever it’s played, the result saves itself here, marked homework.') : "") +
-    '<h3 style="margin:26px 0 4px">Games</h3>' + (games || '<p class="notice">No games in this lesson yet.</p>') +
+    '<h3 style="margin:var(--s5) 0 var(--s1)">Games</h3>' + (games || '<p class="notice">No games in this lesson yet.</p>') +
     '<div class="row addrow"><button class="btn" data-a="gpick">+ Game</button></div>' +
     '<details class="section fold" id="advSec"><summary><h3>Advanced</h3><span class="muted">results, lesson details</span></summary>' + lookSection(p) + rsPasteSection(p) +
     '<section class="section"><div class="row"><button class="btn ghost sm" data-a="sres-open">Add a student’s result</button>' + (hasRes ? '<button class="btn ghost sm" data-a="copylesson">Copy lesson results</button>' : "") + '</div>' + (hasRes ? '<p class="ok-msg" id="copied" role="status"></p>' : "") + '</section>' +
@@ -7289,19 +7289,19 @@ function viewPack(){
   wireLook(p);
   if(UI.slink){
     var lg = (p.games || []).filter(function(x){ return x.id === UI.slink.gid; })[0], u = UI.slink.url;
-    $("app").insertAdjacentHTML("beforeend", '<div class="overlay" role="dialog" aria-modal="true" aria-label="Homework link"><div class="pop setpop"><h3 style="margin-bottom:8px">Homework link · ' + esc(lg ? (lg.title || TYPES[lg.type].label) : "") + '</h3>' +
-      (u ? '<textarea id="slinkUrl" readonly style="min-height:90px">' + esc(u) + '</textarea><p class="muted" style="font-size:15px">' + u.length + ' characters. If Meet won’t take a link this long, send it on LINE.</p>' : '<p class="notice">Making the link…</p>') +
-      (SB_MODE && SB ? '<p class="muted" style="font-size:15px;margin-top:0">Homework too: whenever it’s played, the result saves itself to this lesson.</p>' : "") +
+    $("app").insertAdjacentHTML("beforeend", '<div class="overlay" role="dialog" aria-modal="true" aria-label="Homework link"><div class="pop setpop"><h3 style="margin-bottom:var(--s2)">Homework link · ' + esc(lg ? (lg.title || TYPES[lg.type].label) : "") + '</h3>' +
+      (u ? '<textarea id="slinkUrl" readonly style="min-height:90px">' + esc(u) + '</textarea><p class="muted" style="font-size:var(--t-note)">' + u.length + ' characters. If Meet won’t take a link this long, send it on LINE.</p>' : '<p class="notice">Making the link…</p>') +
+      (SB_MODE && SB ? '<p class="muted" style="font-size:var(--t-note);margin-top:0">Homework too: whenever it’s played, the result saves itself to this lesson.</p>' : "") +
       '<p class="ok-msg" id="slinkMsg" role="status"></p><div class="row"><button class="btn" data-a="slink-copy"' + (u ? "" : " disabled") + '>Copy link</button><button class="btn ghost" data-a="slink-close">Close</button>' +
       (SB_MODE && SB && u ? '<button class="btn ghost sm" data-a="slink-new" title="Makes a new link. Links sent before stop saving results.">' + (UI.slink.rot ? "Tap again: old links stop saving" : "New link") + '</button>' : "") + '</div>' +
-      '<details style="margin-top:12px"><summary class="muted">Student page address</summary><input id="slinkBase" value="' + esc(UI.studentBase || SLINK_BASE) + '" style="width:100%;margin-top:6px;font:inherit;padding:8px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink)"></details></div></div>');
+      '<details style="margin-top:var(--s3)"><summary class="muted">Student page address</summary><input id="slinkBase" value="' + esc(UI.studentBase || SLINK_BASE) + '" style="margin-top:var(--s2)"></details></div></div>');
     var bi = $("slinkBase"); if(bi) bi.addEventListener("change", function(){ var v = bi.value.trim(); if(v && !/\/$/.test(v)) v += "/"; UI.studentBase = v && v !== SLINK_BASE ? v : ""; saveUI(); if(UI.slink){ var g2 = (p.games || []).filter(function(x){ return x.id === UI.slink.gid; })[0]; UI.slink.url = ""; render(); slinkData(p, g2).then(packData).then(function(c){ if(UI.slink){ UI.slink.url = (UI.studentBase || SLINK_BASE) + "#s=" + c; render(); } }, slinkFail); } });
   }
   foldRestore();
   if(UI.clink) $("app").insertAdjacentHTML("beforeend", clsOverlay(p));
   scrollRestore();
   if(UI.sres){
-    $("app").insertAdjacentHTML("beforeend", '<div class="overlay" role="dialog" aria-modal="true" aria-label="Add a student’s result"><div class="pop setpop"><h3 style="margin-bottom:8px">Add a student’s result</h3><p class="muted" style="margin-top:0">Paste the whole message the student sent from their game.</p><textarea id="sresIn" style="min-height:120px"></textarea><p class="err" id="sresErr" role="alert"></p><div class="row"><button class="btn" data-a="sres-add">Add</button><button class="btn ghost" data-a="sres-close">Cancel</button></div></div></div>');
+    $("app").insertAdjacentHTML("beforeend", '<div class="overlay" role="dialog" aria-modal="true" aria-label="Add a student’s result"><div class="pop setpop"><h3 style="margin-bottom:var(--s2)">Add a student’s result</h3><p class="muted" style="margin-top:0">Paste the whole message the student sent from their game.</p><textarea id="sresIn" style="min-height:120px"></textarea><p class="err" id="sresErr" role="alert"></p><div class="row"><button class="btn" data-a="sres-add">Add</button><button class="btn ghost" data-a="sres-close">Cancel</button></div></div></div>');
   }
 }
 
@@ -7370,20 +7370,20 @@ function viewPlay(){
   if(!paused) CLOCKT = setInterval(function(){ var e = $("clock"); if(!e || UI.view !== "play" || UI.run !== run || run.paused){ clearInterval(CLOCKT); CLOCKT = null; return; } e.textContent = fmtClock(clockMs(run)); }, 1000);
   if(UI.finishAsk){
     var played = t.played ? t.played(run) : (run.st.log || []).length + (run.st.bonusLog || []).length;   /* TD keeps no log (19 Dec) */
-    $("app").insertAdjacentHTML("beforeend", '<div class="overlay" role="dialog" aria-modal="true" aria-label="Finish"><div class="pop setpop"><h3 style="margin-bottom:10px">Finish this game?</h3>' +
+    $("app").insertAdjacentHTML("beforeend", '<div class="overlay" role="dialog" aria-modal="true" aria-label="Finish"><div class="pop setpop"><h3 style="margin-bottom:var(--s2)">Finish this game?</h3>' +
       '<p class="muted" style="margin-top:0">' + (SMODE ? "Finish shows your score and a message to send your teacher." : played ? "Save keeps the results for the after-class report. Quit throws this play away, as if it never happened." : "Nothing has been scored yet, so saving would record a score of 0. Quit throws this play away, as if it never happened.") + '</p>' +
       (function(){ /* Finish later: Typhoon / Battleships carry on next lesson */
         if(SMODE || !t.pausable) return "";
         var fp = getPack(run.packId), old = fp && flPaused(fp)[run.type], other = old && old.id !== (run.cont && run.cont.id);
-        if(UI.flAsk && other) return '<p class="notice" style="margin:4px 0 0">' + esc((fp.student || "This student") + " already has a " + t.label + " game kept from " + fmtDateShort(old.started)) + '. Keep this one instead? The older one is thrown away.</p><div class="row" style="margin-top:10px"><button class="btn" data-a="fl-replace">Keep this one</button><button class="btn ghost" data-a="fl-cancel">Back</button></div>';
-        return '<div class="row" style="margin-top:6px"><button class="btn" data-a="fl-later">Finish later</button><span class="muted" style="font-size:15px;align-self:center">Saves this lesson’s part; carry on next lesson.</span></div>';
+        if(UI.flAsk && other) return '<p class="notice" style="margin:var(--s1) 0 0">' + esc((fp.student || "This student") + " already has a " + t.label + " game kept from " + fmtDateShort(old.started)) + '. Keep this one instead? The older one is thrown away.</p><div class="row" style="margin-top:var(--s2)"><button class="btn" data-a="fl-replace">Keep this one</button><button class="btn ghost" data-a="fl-cancel">Back</button></div>';
+        return '<div class="row" style="margin-top:var(--s2)"><button class="btn" data-a="fl-later">Finish later</button><span class="muted" style="font-size:var(--t-note);align-self:center">Saves this lesson’s part; carry on next lesson.</span></div>';
       })() +
-      '<div class="row" style="margin-top:14px"><button class="btn' + (played ? "" : " ghost") + '" data-a="finish">Save results</button><button class="btn ' + (played ? "ghost" : "") + '" data-a="discard">Quit without saving</button><button class="btn ghost" data-a="finish-cancel">Keep playing</button>' + '</div>' + (SMODE ? "" : '<p class="muted" style="margin:12px 0 0;font-size:15px">To leave it for later, tap ‹ (top left): it goes back to the lesson with this game kept as it is — tap Resume on it to carry on. You can leave several games like this.</p>') + '</div></div>');
+      '<div class="row" style="margin-top:var(--s3)"><button class="btn' + (played ? "" : " ghost") + '" data-a="finish">Save results</button><button class="btn ' + (played ? "ghost" : "") + '" data-a="discard">Quit without saving</button><button class="btn ghost" data-a="finish-cancel">Keep playing</button>' + '</div>' + (SMODE ? "" : '<p class="muted" style="margin:var(--s3) 0 0;font-size:var(--t-note)">To leave it for later, tap ‹ (top left): it goes back to the lesson with this game kept as it is — tap Resume on it to carry on. You can leave several games like this.</p>') + '</div></div>');
   }
   if(paused) return;
-  if(UI.settingsOpen) $("app").insertAdjacentHTML("beforeend", '<div class="overlay" role="dialog" aria-modal="true" aria-label="Settings"><div class="pop setpop"><h3 style="margin-bottom:14px">Settings</h3>' +
+  if(UI.settingsOpen) $("app").insertAdjacentHTML("beforeend", '<div class="overlay" role="dialog" aria-modal="true" aria-label="Settings"><div class="pop setpop"><h3 style="margin-bottom:var(--s3)">Settings</h3>' +
     /* 19 Dec: the game's own controls (Teacher view, Show outlines, Tower Defence…) and Undo first; the Looks folded at the bottom */
-    (function(){ var sh = t.settings ? t.settings(run) : ""; return sh ? '<div class="gameset">' + (t.settingsTitle ? '<h3 style="margin:0 0 12px">' + esc(t.settingsTitle) + '</h3>' : "") + sh + '</div>' : ""; })() +
+    (function(){ var sh = t.settings ? t.settings(run) : ""; return sh ? '<div class="gameset">' + (t.settingsTitle ? '<h3 style="margin:0 0 var(--s3)">' + esc(t.settingsTitle) + '</h3>' : "") + sh + '</div>' : ""; })() +
     (SMODE ? "" : (function(){ var cu = t.canUndo ? t.canUndo(run) : UNDO.length; return '<button class="setopt" data-a="undo"' + (cu ? "" : " disabled") + '><b>↶ Undo last move</b><small>' + (cu ? (t.undo ? "Takes back the last build, upgrade or sale." : "Takes back the last answer or move, and its score.") : "Nothing to undo yet.") + '</small></button>'; })()) +
     (SMODE || run.type !== "spelling" || liveMirror(run) || (run.st.phase !== "type" && run.st.phase !== "shown") ? "" :
       '<button class="setopt" data-a="sp-pick" aria-expanded="' + !!UI.spPick + '"><b>↪ Go to word</b><small>Back to a word answered by mistake, or on past one they’re stuck on. Every word gets an answer before the end.</small></button>' +
@@ -7391,7 +7391,7 @@ function viewPlay(){
     (SMODE ? "" : (function(){ var pk = getPack(run.packId) || {}, cur = pk.look || "", usual = lookById(studentLook(pk.student) || "bright").name, curName = cur ? lookById(cur).name : "Usual (" + usual + ")"; return '<details class="lookset"><summary class="legend">Look — this lesson: ' + esc(curName) + '</summary><div class="lookrow">' + [["", "Usual (" + usual + ")"]].concat(LOOKS.map(function(l){ return [l.id, l.name]; })).map(function(x){ return '<button class="setopt" data-a="set-look" data-v="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '"><b>' + esc(x[1]) + '</b></button>'; }).join("") + '</div><div class="hint">Colours and lives only — scores aren’t affected. Applies to every game in this lesson.</div></details>'; })()) +
     (SMODE ? "" : cueSetHtml()) +
     (SMODE ? "" : '<button class="setopt" data-a="llog-copy"><b>Copy connection log</b><small>If a live game goes wrong, paste this to Claude.</small></button>') +
-    '<div class="row" style="margin-top:18px"><button class="btn" data-a="settings">Done</button></div></div></div>');
+    '<div class="row" style="margin-top:var(--s4)"><button class="btn" data-a="settings">Done</button></div></div></div>');
   var note = document.querySelector("[data-note]");
   if(note) note.addEventListener("input", function(){ t.note(run, note.value.trim()); saveRun(); });
   if(t.after && !liveMirror(run) && !run.broken){ try{ t.after(run); }catch(e){} }
@@ -7420,8 +7420,8 @@ function viewBgMine(){
     return '<button class="cell' + (on ? " on" : "") + (inl[c] ? " inl" : "") + (w.length > 10 ? " long" : "") + '" data-a="bgm-tap" data-i="' + i + '" aria-pressed="' + on + '"><span class="w">' + esc(w) + '</span></button>';
   }).join("");
   $("app").innerHTML = '<div class="wrap bgmine"><div class="spread"><button class="btn ghost sm" data-a="bgm-back">‹ Lesson</button><button class="btn ghost sm" data-a="bgm-clear"' + (marks.length ? "" : " disabled") + '>Clear</button></div>' +
-    '<p class="muted" style="margin:10px 0">' + esc(d.g.title || "Bingo") + ' · tap a word to stamp it. Kept on this device only.</p>' +
-    '<div class="card teacher"><div class="card-head"><span>Teacher</span><span class="muted" style="font-size:16px">' + (done.length ? bgLinesTxt(done.length) : marks.length + " marked") + '</span></div><div class="grid n' + d.n + '" style="--n:' + d.n + '">' + cells + bgLinesSvg(done, d.n) + '</div></div></div>';
+    '<p class="muted" style="margin:var(--s2) 0">' + esc(d.g.title || "Bingo") + ' · tap a word to stamp it. Kept on this device only.</p>' +
+    '<div class="card teacher"><div class="card-head"><span>Teacher</span><span class="muted" style="font-size:var(--t-note)">' + (done.length ? bgLinesTxt(done.length) : marks.length + " marked") + '</span></div><div class="grid n' + d.n + '" style="--n:' + d.n + '">' + cells + bgLinesSvg(done, d.n) + '</div></div></div>';
 }
 
 function viewDone(){
@@ -7432,7 +7432,7 @@ function viewDone(){
     '<p class="muted">' + (stored ? (STATUS === "account" ? "Saved with the lesson. The planning chat can read it at the after-class step." : "Saved on this device.") : "Saving…") + '</p>' +
     (r.score ? '<div class="scorebig">' + esc(r.score.text) + '</div>' : "") + (r.packId && getPack(r.packId) ? '<div class="lpts">★ ' + fmtPts(lessonPoints(r.packId, r.points != null ? { gameId:r.gameId, points:r.points } : null)) + ' <small>lesson points' + (r.points ? " · +" + fmtPts(r.points) + " this game" : "") + '</small></div>' : "") + (r.activeSecs ? '<p class="muted" style="margin:0">Played for ' + fmtSecs(r.activeSecs) + ', not counting pauses.</p>' : "") +
     itemsTable(r.items) +
-    '<h3 style="margin-top:22px">For the after-class report</h3><textarea id="res" readonly>' + esc(r.summary) + '</textarea><p class="ok-msg" id="copied" role="status"></p>' +
+    '<h3 style="margin-top:var(--s5)">For the after-class report</h3><textarea id="res" readonly>' + esc(r.summary) + '</textarea><p class="ok-msg" id="copied" role="status"></p>' +
     '<div class="actions"><button class="btn" data-a="backlesson">' + backName(r.packId || UI.packId) + '</button>' + (missedItems(r).length && r.gameId ? '<button class="btn ghost" data-a="retry" data-r="' + esc(r.id) + '">Retry the ' + missedItems(r).length + (missedItems(r).length === 1 ? " miss" : " misses") + '</button>' : "") + '<button class="btn ghost" data-a="copyres">Copy</button></div></div>';
 }
 function viewStudentOld(){
@@ -8141,7 +8141,7 @@ function clsBarHtml(p){
 function clsOverlay(p){
   if(!UI.clink) return "";
   var cu = UI.clink.url;
-  return '<div class="overlay" role="dialog" aria-modal="true" aria-label="Class link"><div class="pop setpop"><h3 style="margin-bottom:8px">Class link · ' + esc(packTitle(p)) + '</h3><p class="muted" style="margin-top:0">Send this once at the start of the lesson. ' + esc(p.student || "The student") + ' opens it and waits; every game you start from this lesson then appears on their screen, and its result saves itself.</p>' +
+  return '<div class="overlay" role="dialog" aria-modal="true" aria-label="Class link"><div class="pop setpop"><h3 style="margin-bottom:var(--s2)">Class link · ' + esc(packTitle(p)) + '</h3><p class="muted" style="margin-top:0">Send this once at the start of the lesson. ' + esc(p.student || "The student") + ' opens it and waits; every game you start from this lesson then appears on their screen, and its result saves itself.</p>' +
     (cu ? qrSvg(cu, "QR code for the class link") + '<textarea id="slinkUrl" readonly style="min-height:70px">' + esc(cu) + '</textarea>' : '<p class="notice">Making the link…</p>') +
     '<p class="ok-msg" id="slinkMsg" role="status"></p><div class="row"><button class="btn" data-a="clink-copy"' + (cu ? "" : " disabled") + '>Copy link</button><button class="btn ghost" data-a="clink-close">Close</button></div></div></div>';
 }
@@ -8331,7 +8331,7 @@ function seatPresence(on){
 function seatOverlay(){
   if(!SEAT.open) return "";
   var id = SEAT_IDS[0], u = seatUrl(id), nm = esc(SEAT_NAME);
-  return '<div class="overlay" id="seatPop" role="dialog" aria-modal="true" aria-label="Student ' + nm + ' link"><div class="pop setpop"><h3 style="margin-bottom:8px">Student ' + nm + ' link</h3>' +
+  return '<div class="overlay" id="seatPop" role="dialog" aria-modal="true" aria-label="Student ' + nm + ' link"><div class="pop setpop"><h3 style="margin-bottom:var(--s2)">Student ' + nm + ' link</h3>' +
     '<p class="muted" style="margin-top:0">Open this once on the ' + nm + ' and bookmark it (Safari: Share → Add to Home Screen). It is always the student’s screen for the lesson you opened last here or on your phone: every game you play appears on it, just like the class link. Keep it to your own ' + nm + '.</p>' +
     (!SEAT.loaded ? '<p class="notice">Loading…</p>' : u ? qrSvg(u, "QR code for the Student " + SEAT_NAME + " link: scan it with the " + SEAT_NAME + "’s Camera") + '<textarea id="seatUrl" readonly style="min-height:70px">' + esc(u) + '</textarea>' : '<p class="notice">No link yet.</p>') +
     '<p class="ok-msg" id="seatMsg" role="status">' + esc(SEAT.msg) + '</p>' +
@@ -8423,38 +8423,38 @@ function studentLinkData(p, g){
 function viewSReady(){
   var d = SMODE.d;
   if(SMODE.seat && (SMODE.dead || !SMODE.ready)){
-    $("app").innerHTML = '<div class="wrap" style="text-align:center;padding-top:10vh"><h1 style="margin:0 0 6px">Lesson Games</h1>' + (SMODE.dead ? '<p class="notice" style="font-size:20px">This link has been replaced by a newer one. Ask your teacher for the new link.</p>' : '<p class="notice" style="font-size:22px">' + (SMODE.off ? "Can’t reach your teacher’s lessons yet. Check the Wi-Fi; this page keeps trying." : "Connecting…") + '</p>') + '</div>';
+    $("app").innerHTML = '<div class="wrap" style="text-align:center;padding-top:10vh"><h1 style="margin:0 0 var(--s2)">Lesson Games</h1>' + (SMODE.dead ? '<p class="notice" style="font-size:var(--t-head)">This link has been replaced by a newer one. Ask your teacher for the new link.</p>' : '<p class="notice" style="font-size:var(--t-head)">' + (SMODE.off ? "Can’t reach your teacher’s lessons yet. Check the Wi-Fi; this page keeps trying." : "Connecting…") + '</p>') + '</div>';
     return;
   }
   if(SMODE.cls){
-    var res = UI.run ? '<div class="row" style="justify-content:center;margin-top:18px"><button class="btn big-btn" data-a="resume">Carry on playing</button></div>' : "";
-    $("app").innerHTML = '<div class="wrap" style="text-align:center;padding-top:10vh"><h1 style="margin:0 0 6px">' + (d.n ? "Hi " + esc(d.n) + "!" : "Hi!") + '</h1><p class="notice" style="font-size:22px">Waiting for your teacher…</p><p class="muted">Keep this page open. Your games will appear here.</p>' + res + '</div>';
+    var res = UI.run ? '<div class="row" style="justify-content:center;margin-top:var(--s4)"><button class="btn big-btn" data-a="resume">Carry on playing</button></div>' : "";
+    $("app").innerHTML = '<div class="wrap" style="text-align:center;padding-top:10vh"><h1 style="margin:0 0 var(--s2)">' + (d.n ? "Hi " + esc(d.n) + "!" : "Hi!") + '</h1><p class="notice" style="font-size:var(--t-head)">Waiting for your teacher…</p><p class="muted">Keep this page open. Your games will appear here.</p>' + res + '</div>';
     return;
   }
   var t = TYPES[d.g.type];
   var resume = UI.run && UI.runKey === SMODE.key ? '<button class="btn big-btn" data-a="resume">Carry on playing</button>' : "";
-  $("app").innerHTML = '<div class="wrap" style="text-align:center;padding-top:8vh"><div style="display:flex;justify-content:center">' + ball(d.g.type) + '</div><h1 style="margin:14px 0 6px">' + esc(d.g.title || t.label) + '</h1><p class="muted">' + esc(t.label) + '</p>' +
+  $("app").innerHTML = '<div class="wrap" style="text-align:center;padding-top:8vh"><div style="display:flex;justify-content:center">' + ball(d.g.type) + '</div><h1 style="margin:var(--s3) 0 var(--s2)">' + esc(d.g.title || t.label) + '</h1><p class="muted">' + esc(t.label) + '</p>' +
     (d.v > APP_V ? '<p class="notice">This game page is older than your teacher’s app. If anything looks wrong, tell your teacher.</p>' : "") +
-    '<div class="row" style="justify-content:center;margin-top:18px">' + resume + '<button class="btn big-btn' + (resume ? " ghost" : "") + '" data-a="s-start">' + (resume ? "Start again" : "Start") + '</button></div></div>';
+    '<div class="row" style="justify-content:center;margin-top:var(--s4)">' + resume + '<button class="btn big-btn' + (resume ? " ghost" : "") + '" data-a="s-start">' + (resume ? "Start again" : "Start") + '</button></div></div>';
 }
 function viewSDone(){
   var r = UI.lastResult; if(!r){ UI.view = "sready"; return viewSReady(); }
   var code = UI.sCode ? "Lesson Games result · " + (r.title || "") + (r.score ? " · " + r.score.text : "") + "\nLGR1." + UI.sCode : "";
   /* Class link, score already with the teacher: a light "next game coming" screen. The answers fold away; no result code needed. */
   if(SMODE.cls && r.liveSaved){
-    $("app").innerHTML = '<div class="wrap" style="text-align:center;padding-top:9vh"><h1 style="margin:0 0 6px">Well done' + (SMODE.d && SMODE.d.n ? ", " + esc(SMODE.d.n) : "") + '!</h1>' + (r.score ? '<div class="scorebig">' + esc(r.score.text) + '</div>' : "") +
-      '<p class="notice" style="font-size:22px;margin-top:18px">Your teacher has your score already.</p><p class="muted">Your next game is coming… keep this page open.</p>' +
-      ((r.items || []).length ? '<details style="margin:22px auto 0;max-width:720px;text-align:left"><summary class="muted" style="text-align:center">See your answers</summary>' + itemsTable(r.items) + '</details>' : "") + '</div>';
+    $("app").innerHTML = '<div class="wrap" style="text-align:center;padding-top:9vh"><h1 style="margin:0 0 var(--s2)">Well done' + (SMODE.d && SMODE.d.n ? ", " + esc(SMODE.d.n) : "") + '!</h1>' + (r.score ? '<div class="scorebig">' + esc(r.score.text) + '</div>' : "") +
+      '<p class="notice" style="font-size:var(--t-head);margin-top:var(--s4)">Your teacher has your score already.</p><p class="muted">Your next game is coming… keep this page open.</p>' +
+      ((r.items || []).length ? '<details style="margin:var(--s5) auto 0;max-width:720px;text-align:left"><summary class="muted" style="text-align:center">See your answers</summary>' + itemsTable(r.items) + '</details>' : "") + '</div>';
     return;
   }
   var have = r.liveSaved || r.hw === "saved", sending = !have && r.hw === "sending";
   var why = r.hw === "failed" ? { link:"This link has been replaced by a newer one, so your score couldn’t be sent by itself.", many:"Too many scores were sent today, so this one couldn’t be sent by itself.", big:"Your score couldn’t be sent by itself.", net:"Your score couldn’t be sent (no connection?)." }[r.hwErr || "net"] : "";
   $("app").innerHTML = '<div class="wrap results"><h2>Well done!</h2>' + (r.score ? '<div class="scorebig">' + esc(r.score.text) + '</div>' : "") +
-    (have ? '<p class="notice" id="hwState" style="margin-top:14px">Your teacher has your score already.</p>' : sending ? '<p class="notice" id="hwState" style="margin-top:14px">Sending your score to your teacher…</p>' : why ? '<p class="notice" id="hwState" style="margin-top:14px">' + esc(why) + (r.hwErr === "net" ? ' <button class="btn sm" data-a="hw-retry">Try again</button>' : "") + ' Or send the code below.</p>' : "") +
+    (have ? '<p class="notice" id="hwState" style="margin-top:var(--s3)">Your teacher has your score already.</p>' : sending ? '<p class="notice" id="hwState" style="margin-top:var(--s3)">Sending your score to your teacher…</p>' : why ? '<p class="notice" id="hwState" style="margin-top:var(--s3)">' + esc(why) + (r.hwErr === "net" ? ' <button class="btn sm" data-a="hw-retry">Try again</button>' : "") + ' Or send the code below.</p>' : "") +
     itemsTable(r.items) +
-    (have || sending ? '<details style="margin-top:22px"><summary class="muted">Result code (only if your teacher asks)</summary>' : '') +
-    '<h3 style="margin-top:22px">' + (have || sending ? 'Result code' : 'Send this to your teacher') + '</h3><p class="muted">Tap Copy, then paste it in the Meet chat (or LINE).</p><textarea id="res" readonly>' + esc(code || "Getting it ready…") + '</textarea><p class="ok-msg" id="copied" role="status"></p>' +
-    '<div class="actions"><button class="btn" data-a="copyres"' + (code ? "" : " disabled") + '>Copy</button>' + (SMODE.cls || have || sending ? "" : '<button class="btn ghost" data-a="s-start">Play again</button>') + '</div>' + (have || sending ? '</details>' + (SMODE.cls ? "" : '<div class="actions"><button class="btn ghost" data-a="s-start">Play again</button></div>') : '') + (SMODE.cls ? '<p class="muted" style="margin-top:18px">Keep this page open. Your teacher will send the next game.</p>' : "") + '</div>';
+    (have || sending ? '<details style="margin-top:var(--s5)"><summary class="muted">Result code (only if your teacher asks)</summary>' : '') +
+    '<h3 style="margin-top:var(--s5)">' + (have || sending ? 'Result code' : 'Send this to your teacher') + '</h3><p class="muted">Tap Copy, then paste it in the Meet chat (or LINE).</p><textarea id="res" readonly>' + esc(code || "Getting it ready…") + '</textarea><p class="ok-msg" id="copied" role="status"></p>' +
+    '<div class="actions"><button class="btn" data-a="copyres"' + (code ? "" : " disabled") + '>Copy</button>' + (SMODE.cls || have || sending ? "" : '<button class="btn ghost" data-a="s-start">Play again</button>') + '</div>' + (have || sending ? '</details>' + (SMODE.cls ? "" : '<div class="actions"><button class="btn ghost" data-a="s-start">Play again</button></div>') : '') + (SMODE.cls ? '<p class="muted" style="margin-top:var(--s4)">Keep this page open. Your teacher will send the next game.</p>' : "") + '</div>';
 }
 async function startStudent(){
   STATUS = "student"; LOADED.packs = true; LOADED.results = true;
@@ -8881,15 +8881,15 @@ function viewSheet(){
     '<main class="wrap rs"><p class="rs-meta">' + esc([spec.student || p.student, "LP" + (spec.lp || p.lp || ""), spec.date || fmtDate(p.date), spec.start, spec.length ? spec.length + " min" : "", spec.format].filter(Boolean).join(" · ")) + '</p>' + pbPrevHtml(p) +
     (spec.spine ? '<p class="rs-spine"><b>Spine:</b> ' + esc(spec.spine) + '</p>' : "") +
     '<div class="rs-state"><span class="pill" id="rsState"><i></i></span>' + (isToday ? '<span class="pill" id="rsNow">' + rsNowText(nowM, nowBlk, endM) + '</span>' : "") + '</div>' +
-    '<p class="muted" style="font-size:15px;margin:4px 0 0">Tap once for ✓ ran, again for ✗ didn’t run, again to clear. Nothing marked = asked at Phase B.</p>' +
+    '<p class="muted" style="font-size:var(--t-note);margin:var(--s1) 0 0">Tap once for ✓ ran, again for ✗ didn’t run, again to clear. Nothing marked = asked at Phase B.</p>' +
     flHtml(p) + clsBarHtml(p) + resume + blocks + (spec.flex ? '<p class="rs-info"><b>If long:</b> ' + esc(spec.flex) + '</p>' : "") + end + '</main>';
   rsPaintState();
   if(UI.clink) $("app").insertAdjacentHTML("beforeend", clsOverlay(p));
   if(UI.rsFinish){
     var gaps = info.gaps;
-    $("app").insertAdjacentHTML("beforeend", '<div class="overlay" role="dialog" aria-modal="true" aria-label="Finish the run sheet"><div class="pop setpop"><h3 style="margin-bottom:8px">' + (gaps.length ? gaps.length + " still unmarked" : "Everything is marked") + '</h3>' +
-      (gaps.length ? '<p class="muted" style="margin:0;font-size:16px">Unmarked lines are asked about at Phase B. Mark them now if you know.</p><ol class="rs-gaplist">' + gaps.slice(0, 30).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ol>' : '<p class="muted" style="font-size:16px">Saved with the lesson for the after-class report.</p>') +
-      '<div class="row" style="margin-top:8px">' + (gaps.length ? '<button class="btn" data-a="rs-gaps">Show them</button>' : "") + '<button class="btn' + (gaps.length ? " ghost" : "") + '" data-a="rs-done">' + (gaps.length ? "Finish anyway" : "Finish") + '</button><button class="btn ghost" data-a="rs-finish-x">Back</button></div></div></div>');
+    $("app").insertAdjacentHTML("beforeend", '<div class="overlay" role="dialog" aria-modal="true" aria-label="Finish the run sheet"><div class="pop setpop"><h3 style="margin-bottom:var(--s2)">' + (gaps.length ? gaps.length + " still unmarked" : "Everything is marked") + '</h3>' +
+      (gaps.length ? '<p class="muted" style="margin:0;font-size:var(--t-note)">Unmarked lines are asked about at Phase B. Mark them now if you know.</p><ol class="rs-gaplist">' + gaps.slice(0, 30).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ol>' : '<p class="muted" style="font-size:var(--t-note)">Saved with the lesson for the after-class report.</p>') +
+      '<div class="row" style="margin-top:var(--s2)">' + (gaps.length ? '<button class="btn" data-a="rs-gaps">Show them</button>' : "") + '<button class="btn' + (gaps.length ? " ghost" : "") + '" data-a="rs-done">' + (gaps.length ? "Finish anyway" : "Finish") + '</button><button class="btn ghost" data-a="rs-finish-x">Back</button></div></div></div>');
   }
   /* keep the saved reading up to date when a game result arrives */
   var saved = SHEETS[pid];
@@ -9030,7 +9030,7 @@ function rsIconHtml(p, cur){
 /* Advanced: a way in for a run sheet the planning chat couldn't save itself (it gives the JSON instead). */
 function rsPasteSection(p){
   var spec = rsSpec(p);
-  return '<details class="section fold" id="rsPasteSec"><summary><h3>' + (spec ? "Replace the run sheet" : "Paste a run sheet") + '</h3></summary><p class="muted" style="margin-top:0;font-size:15px">Only needed if a planning chat couldn’t save the run sheet itself and gave you its JSON instead. Paste the whole thing, from { to }.' + (spec ? " It replaces this lesson’s run sheet; ticks on lines that didn’t change are kept." : "") + '</p><textarea id="rsSpecIn" spellcheck="false" style="min-height:140px;font-size:14px;width:100%"></textarea><p class="err" id="rsSpecErr" role="alert"></p><button class="btn sm" data-a="rs-spec">Save run sheet</button></details>';
+  return '<details class="section fold" id="rsPasteSec"><summary><h3>' + (spec ? "Replace the run sheet" : "Paste a run sheet") + '</h3></summary><p class="muted" style="margin-top:0;font-size:var(--t-note)">Only needed if a planning chat couldn’t save the run sheet itself and gave you its JSON instead. Paste the whole thing, from { to }.' + (spec ? " It replaces this lesson’s run sheet; ticks on lines that didn’t change are kept." : "") + '</p><textarea id="rsSpecIn" spellcheck="false" style="min-height:140px;font-size:var(--t-note)"></textarea><p class="err" id="rsSpecErr" role="alert"></p><button class="btn sm" data-a="rs-spec">Save run sheet</button></details>';
 }
 function rsSpecFrom(text){
   var o; try{ o = JSON.parse(String(text || "").trim()); }catch(e){ return { err: "That isn’t valid JSON. Paste the whole spec, from { to }." }; }
@@ -9211,10 +9211,10 @@ function plFilesBtn(p){ return plFilesItems(p).length ? '<button class="btn ghos
 function plBlockedHtml(){ return PL_BLOCKED ? '<li class="pl-blocked" role="status">Chrome blocked some tabs: click the pop-up icon in the address bar → Always allow, then Open all again.</li>' : ""; }
 function plFilesHtml(p){
   var it = plFilesItems(p), n = plOpenAllUrls(p).length;
-  return '<div class="overlay" role="dialog" aria-modal="true" aria-label="Files" id="plFiles"><div class="pop setpop"><h3 style="margin-bottom:4px">Files</h3><ul class="pl-files">' +
+  return '<div class="overlay" role="dialog" aria-modal="true" aria-label="Files" id="plFiles"><div class="pop setpop"><h3 style="margin-bottom:var(--s1)">Files</h3><ul class="pl-files">' +
     (n ? '<li><button class="pl-all" data-a="pl-openall"><span aria-hidden="true">🗂️</span><span>Open all</span><small>' + n + (n === 1 ? " tab" : " tabs") + '</small></button></li>' + plBlockedHtml() : "") +
     it.map(function(x){ return (x.sep ? '<li class="sep">This lesson’s materials</li>' : x.nd ? '<li class="sep">Every lesson</li>' : "") + '<li><a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer" data-a="pl-files-x"><span aria-hidden="true">' + x.ic + '</span><span>' + esc(x.t) + '</span>' + (x.p ? '<small>' + esc(x.p) + '</small>' : x.hint ? '<small>' + esc(x.hint) + '</small>' : "") + '</a></li>'; }).join("") +
-    '</ul>' + (plDocId(p) && !plFolder(p) ? '<p class="muted" style="font-size:15px;margin:0 0 8px">Folder shows once the plan has been fetched on this device (open 📖, or ↻).</p>' : "") +
+    '</ul>' + (plDocId(p) && !plFolder(p) ? '<p class="muted" style="font-size:var(--t-note);margin:0 0 var(--s2)">Folder shows once the plan has been fetched on this device (open 📖, or ↻).</p>' : "") +
     '<div class="row"><button class="btn ghost" data-a="pl-files-x">Close</button></div></div></div>';
 }
 
@@ -9527,7 +9527,7 @@ function viewPlan(){
      hwPrev ? '<button class="btn sm pl-hwb" data-a="pl-hw" aria-label="HW Key: open the homework file (key at the end)" title="The plan has no homework key: open the homework file">HW Key</button>' : "") });
   var body = "";
   if(!id || UI.plEdit){
-    body = '<section class="pl-paste"><h3 style="margin:0 0 4px">' + (id ? "Change the plan’s link" : "Which plan goes with this lesson?") + '</h3><p class="muted" style="margin:0;font-size:16px">Paste the link to the lesson plan (in Drive or Docs: Share → Copy link). You only do this once for a lesson.</p>' +
+    body = '<section class="pl-paste"><h3 style="margin:0 0 var(--s1)">' + (id ? "Change the plan’s link" : "Which plan goes with this lesson?") + '</h3><p class="muted" style="margin:0;font-size:var(--t-note)">Paste the link to the lesson plan (in Drive or Docs: Share → Copy link). You only do this once for a lesson.</p>' +
       '<input id="plLink" type="url" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/…" aria-label="Plan link"><p class="err" id="plErr" role="alert"></p><div class="row"><button class="btn" data-a="pl-save">Save</button>' + (id ? '<button class="btn ghost" data-a="pl-edit-x">Cancel</button>' : "") + '</div></section>';
   } else {
     /* the "fetched HH:MM" chip is the refresh button (it was ↻ in the header) */
@@ -9562,13 +9562,13 @@ function plFitHead(){
 window.addEventListener("resize", function(){ if(UI.view === "plan") plFitHead(); });
 function plOutlineHtml(){
   var o = (PL.built && PL.built.outline) || [];
-  return '<div class="overlay" role="dialog" aria-modal="true" aria-label="Plan outline" id="plOut"><div class="pop setpop"><h3 style="margin-bottom:4px">Outline</h3>' +
+  return '<div class="overlay" role="dialog" aria-modal="true" aria-label="Plan outline" id="plOut"><div class="pop setpop"><h3 style="margin-bottom:var(--s1)">Outline</h3>' +
     (o.length ? '<ul class="pl-out">' + o.map(function(x){ return '<li class="l' + x.lvl + '"><button data-a="pl-to" data-id="' + esc(x.id) + '">' + esc(x.text) + '</button></li>'; }).join("") + '</ul>' : '<p class="muted">This plan has no headings to jump to.</p>') +
     '<div class="row"><button class="btn ghost" data-a="pl-outline-x">Close</button><button class="btn ghost sm" data-a="pl-edit">Change the plan’s link</button></div></div></div>';
 }
 function plHwMenuHtml(){
   var hw = (PL.built && PL.built.hw) || [], prev = hw.length ? null : plPrevHw(getPack(UI.packId));
-  return '<div class="overlay" role="dialog" aria-modal="true" aria-label="Homework keys" id="plHwMenu"><div class="pop setpop"><h3 style="margin-bottom:4px">HW Key</h3><p class="muted" style="margin:0 0 6px;font-size:16px">' +
+  return '<div class="overlay" role="dialog" aria-modal="true" aria-label="Homework keys" id="plHwMenu"><div class="pop setpop"><h3 style="margin-bottom:var(--s1)">HW Key</h3><p class="muted" style="margin:0 0 var(--s2);font-size:var(--t-note)">' +
     (prev ? "This plan has no homework key. The homework file from the last lesson has one." : "This plan has more than one homework key.") + '</p>' +
     '<ul class="pl-out">' + (prev ? '<li class="l1"><a class="pl-hwf" href="' + esc(prev.url) + '" target="_blank" rel="noopener noreferrer" data-a="pl-hw-x">🔑 Open ' + esc(prev.t) + ' (key at the end)</a></li>' :
       hw.map(function(x){ return '<li class="l1"><button data-a="pl-hw" data-id="' + esc(x.id) + '">🔑 ' + esc(x.text) + '</button></li>'; }).join("")) + '</ul>' +
@@ -9865,13 +9865,13 @@ function viewPhaseb(){
   if(A.launch.length) done += '<li class="pb-row"><div class="pb-t"><b>Start-up</b><small>' + A.launch.length + (A.launch.length === 1 ? " lesson" : " lessons") + ' marked done in one go · ' + esc(fmtWhen(A.launch[0].at)) + '</small></div><div class="pb-b"><button class="btn ghost sm ic" data-a="pb-undo-launch" aria-label="Undo the start-up marks" title="Undo the start-up marks">↶</button></div></li>';
   var before = UI.pbBefore || today(), nBefore = pbBeforeIds(A, before).length, empty = ready && !Object.keys(PHASEB).length;
   var launch = '<details class="section fold" id="pbLaunch"' + (empty ? " open" : "") + '><summary><h3>Start-up</h3><span class="muted">one-off</span></summary>' +
-    '<p class="muted" style="margin-top:0;font-size:15px">Marks every lesson before the date as done, including the ones under Needs a look. Then tick off whatever is really still owed.</p>' +
+    '<p class="muted" style="margin-top:0;font-size:var(--t-note)">Marks every lesson before the date as done, including the ones under Needs a look. Then tick off whatever is really still owed.</p>' +
     '<div class="row" style="align-items:center"><label class="muted" for="pbBefore">Before</label><input type="date" id="pbBefore" value="' + esc(before) + '">' +
     '<button class="btn sm" data-a="pb-launch"' + (nBefore ? "" : " disabled") + '>' + (UI.pbLaunchArm ? "Tap again: mark " + nBefore : "Mark " + nBefore + " as done") + '</button></div></details>';
   $("app").innerHTML = navBar("phaseb", null, { noStu:true, title:"Phase B", right: statusPill() }) + '<main class="wrap pb">' +
     (!ready ? '<p class="notice">Loading…</p>' :
     '<section class="section pb-sec" id="pbOwed"><h3>Owed <span class="muted pb-n">' + A.owed.length + '</span></h3>' + (owed ? '<ul class="pb-list">' + owed + '</ul>' : '<p class="notice">Nothing owed. Every taught lesson has its Phase B.</p>') + '</section>' +
-    '<details class="section fold" id="pbLook"' + (A.look.length ? " open" : "") + '><summary><h3>Needs a look</h3><span class="muted">' + A.look.length + '</span></summary>' + (look ? '<p class="muted" style="margin-top:0;font-size:15px">Past lessons with nothing marked in the app: a paper run sheet, or postponed?</p><ul class="pb-list">' + look + '</ul>' : '<p class="notice">Nothing here.</p>') + '</details>' +
+    '<details class="section fold" id="pbLook"' + (A.look.length ? " open" : "") + '><summary><h3>Needs a look</h3><span class="muted">' + A.look.length + '</span></summary>' + (look ? '<p class="muted" style="margin-top:0;font-size:var(--t-note)">Past lessons with nothing marked in the app: a paper run sheet, or postponed?</p><ul class="pb-list">' + look + '</ul>' : '<p class="notice">Nothing here.</p>') + '</details>' +
     '<details class="section fold" id="pbDone"><summary><h3>Done lately</h3><span class="muted">' + (A.done.length + A.launch.length) + ' · last 14 days</span></summary>' + (done ? '<ul class="pb-list">' + done + '</ul>' : '<p class="notice">Nothing in the last 14 days.</p>') + '</details>' + launch) + '</main>';
   /* folds keep how they were left, except Needs a look follows whether it has anything (collapsed when empty) */
   foldRestore();
@@ -10008,14 +10008,14 @@ function sbxOpenStudent(p){
 function viewTest(){
   var list = SBX_STUDENTS.map(function(s){
     var o = STUDENTS[s.id], mine = packsByDate(PACKS.filter(function(p){ return (p.student || "") === s.name; })), ps = sbxPlayers(s);
-    return '<section class="section sbx-stu"><div class="spread"><h3>' + esc(s.name) + (ps.length > 1 ? ' <span class="muted" style="font-weight:400;font-size:16px">(' + esc(ps.join(" & ")) + ')</span>' : "") + '</h3>' + (o && o.test === true ? "" : '<span class="muted">not set up yet</span>') + '</div>' +
+    return '<section class="section sbx-stu"><div class="spread"><h3>' + esc(s.name) + (ps.length > 1 ? ' <span class="muted" style="font-weight:400;font-size:var(--t-note)">(' + esc(ps.join(" & ")) + ')</span>' : "") + '</h3>' + (o && o.test === true ? "" : '<span class="muted">not set up yet</span>') + '</div>' +
       (mine.length ? '<ul class="list">' + mine.map(function(p){ return packItemHtml(p).replace('</button></li>', '</button>' + (SB_MODE && SB ? '<button class="btn ghost sm sbx-open" data-a="tst-open" data-id="' + esc(p.id) + '">Open student screen</button>' : "") + '</li>'); }).join("") + '</ul>' : '<p class="muted">No lessons. Reset sandbox makes one.</p>') + '</section>';
   }).join("");
   $("app").innerHTML = navBar("test", null, { noStu:true, right: statusPill() }) + '<div class="wrap"><div class="head"><h2>🧪 Test sandbox</h2><p class="muted">Test students’ lessons, results and kept games stay out of the day list, Phase B, missed words and progress. Backups still include them.</p></div>' + list +
-    '<section class="section"><h3>Reset sandbox</h3><p class="muted" style="margin-top:4px">Deletes the test students’ lessons, results, run sheet marks and kept games, then makes one “Every game” lesson each: a saved game of every kind, a word bank, a run sheet and a materials entry. Real students are never touched. To try the time cues, open a run sheet right after a reset: Demo’s “Spine not started” comes about 1 minute later, Demo Pair’s “Close in 2 min” too, then “Close now” 2 minutes after that.</p>' +
+    '<section class="section"><h3>Reset sandbox</h3><p class="muted" style="margin-top:var(--s1)">Deletes the test students’ lessons, results, run sheet marks and kept games, then makes one “Every game” lesson each: a saved game of every kind, a word bank, a run sheet and a materials entry. Real students are never touched. To try the time cues, open a run sheet right after a reset: Demo’s “Spine not started” comes about 1 minute later, Demo Pair’s “Close in 2 min” too, then “Close now” 2 minutes after that.</p>' +
     (UI.sbxAsk ? '<div class="row sbx-ask" role="alert"><b>Wipe the sandbox and start again?</b><button class="btn danger sm" data-a="tst-reset-go">Yes, reset</button><button class="btn ghost sm" data-a="tst-reset-no">Cancel</button></div>' : '<div class="row"><button class="btn sm" data-a="tst-reset">Reset sandbox</button></div>') + '</section>' +
     scSectionHtml() +
-    '<section class="section"><h3>From a planning chat</h3><p class="muted" style="margin-top:4px">A planning chat can save a lesson to “Demo” in the usual way. It lands here, not on the day list, so you can try the planning → app → Phase B route end to end. (Phase B for a test lesson isn’t counted as owed.)</p></section></div>';
+    '<section class="section"><h3>From a planning chat</h3><p class="muted" style="margin-top:var(--s1)">A planning chat can save a lesson to “Demo” in the usual way. It lands here, not on the day list, so you can try the planning → app → Phase B route end to end. (Phase B for a test lesson isn’t counted as owed.)</p></section></div>';
 }
 function tstHandle(a, el){
   if(a === "tst-open-page"){ UI.sbxAsk = false; sbxEnsure().then(function(){ if(UI.view === "test") render(); }, saveErr); go("test"); return true; }
@@ -10437,11 +10437,11 @@ function gstListHtml(){
 function scSectionHtml(){
   var n = RAW.packs.filter(function(p){ return typeof p.id === "string" && p.id.indexOf(SC_PRE) === 0 && isShowcaseName(p.student); }).length;
   var clash = SC_STUDENTS.filter(function(s){ return SC_CLASH[s.id]; });
-  return '<section class="section sc-sec"><h3>Showcase for guests</h3><p class="muted" style="margin-top:4px">A made-up school (' + esc(SC_STUDENTS.map(function(s){ return s.name; }).join(", ")) + '): ' + n + (n === 1 ? " lesson" : " lessons") + '. Guests see only these, as if they were real students, and the database lets them reach nothing else. They stay out of your day list, Phase B and progress; backups include them.</p>' +
+  return '<section class="section sc-sec"><h3>Showcase for guests</h3><p class="muted" style="margin-top:var(--s1)">A made-up school (' + esc(SC_STUDENTS.map(function(s){ return s.name; }).join(", ")) + '): ' + n + (n === 1 ? " lesson" : " lessons") + '. Guests see only these, as if they were real students, and the database lets them reach nothing else. They stay out of your day list, Phase B and progress; backups include them.</p>' +
     (clash.length ? '<p class="notice" role="alert">A real lesson uses the name ' + esc(clash.map(function(s){ return s.name; }).join(", ")) + ': that demo student is switched off for guests. Rename one of them.</p>' : "") +
     '<div class="row"><button class="btn sm" data-a="tst-preview">Preview as guest</button>' +
     (UI.scAsk ? '<span class="row sc-ask" role="alert"><b>Wipe the showcase and seed it again?</b><button class="btn danger sm" data-a="tst-sc-go">Yes, reset</button><button class="btn ghost sm" data-a="tst-sc-no">Cancel</button></span>' : '<button class="btn ghost sm" data-a="tst-sc-reset">Reset showcase</button>') + '</div>' +
-    '<h4 style="margin:14px 0 4px">Guests</h4><p class="muted" style="margin:0 0 8px;font-size:15px">An email here can sign in and use the showcase. Adding one also makes their sign-in (sign-ups are closed).</p>' + gstListHtml() + '</section>';
+    '<h4 style="margin:var(--s3) 0 var(--s1)">Guests</h4><p class="muted" style="margin:0 0 var(--s2);font-size:var(--t-note)">An email here can sign in and use the showcase. Adding one also makes their sign-in (sign-ups are closed).</p>' + gstListHtml() + '</section>';
 }
 
 /* ---------- score pad (27 Nov): manual points and coins ----------
