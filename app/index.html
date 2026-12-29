@@ -1024,6 +1024,19 @@ li > .pl-ans{margin-bottom:var(--s1)}
   .kx-ga{font-size:var(--t-body)}
 }
 @media (max-width:440px){.bar{gap:var(--s2);padding:var(--s2) var(--s2)}.bar .lp{font-size:var(--t-note);padding:var(--s1) var(--s2)}.bar .clock{font-size:var(--t-note)}.bar .btn.ic{padding:0;width:var(--tap);min-width:var(--tap)}.window{font-size:var(--t-head)}}
+/* a game on Sam's phone: its name on a line of its own under the buttons (beside them it was cut to a letter or two). The room comes
+   from the space round the game, so nothing in it is drawn smaller. The student's own screen has fewer buttons and keeps one line. */
+@media (max-width:440px){
+  .bar:not(.nav):has(>[data-a=lesson]){flex-wrap:wrap;padding:var(--s1) var(--s2) var(--s0);row-gap:var(--s0)}
+  .bar:not(.nav):has(>[data-a=lesson]) .t{order:9;flex:1 0 100%;font-size:var(--t-note);line-height:1.2}
+  .bar:not(.nav):has(>[data-a=lesson]) .clock{margin-right:auto}
+  .bar:not(.nav):has(>[data-a=lesson]) .cue-dot{top:var(--s1);transform:none}
+  .bar:not(.nav):has(>[data-a=lesson])~.stage{padding-top:var(--s1);padding-bottom:var(--s1)}
+}
+@media (max-width:385px){   /* the small phones: Challenge makes five buttons, still on one line */
+  .bar:not(.nav):has(>[data-a=lesson]){padding-left:var(--s1);padding-right:var(--s1)}
+  .bar:not(.nav):has(>[data-a=lesson]) :is(.clock,.lp){font-size:var(--t-mark);padding-left:0;padding-right:0}
+}
 .livepill{position:fixed;left:12px;bottom:12px;z-index:50;font:700 var(--t-mark)/1 system-ui,sans-serif;padding:var(--s2) var(--s3);border-radius:var(--pill);background:var(--surface);border:2px solid var(--line);color:var(--muted)}
 .livepill.on{border-color:var(--ok);color:var(--ok)}
 .notmine{opacity:.45}

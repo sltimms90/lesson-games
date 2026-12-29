@@ -49,7 +49,7 @@ Measured as drawn, after `fitStage()` has zoomed the game.
 | Dialog | `.overlay` | `--r3`, `--shadow`, page dimmed with `--scrim`; main button first |
 | Toast | `.toast` | `--ink` fill, bottom centre |
 | Teacher nav bar | `.nav` | Icon buttons left, `--s2` apart, page action right. On a phone the title has its own line |
-| Game header | `.bar` | Back, clock, title, points, then ⚡ pause settings close |
+| Game header | `.bar` | Back, clock, title, points, then ⚡ pause settings close. On Sam’s phone the title has its own line under them |
 | Class-link bar | `.clsbar` | Card with status left and one button right |
 | List row | `.list .item` | Whole row taps; bold title, `--muted` line under it, `--line` between rows |
 | Table / grid cell | `.cell`, `.bs-c`, `.ty-box` | `--r1` or `--r2`; text sized to the square |
