@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-PrHqopCGZ95011ra8gG81NOXQ3SHx11f4ZCYds/ncDg='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-rKdmIwCZd8NQ2ulT6Gg1qw6ysAd8AV7p+8yMYvXVjDY='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1387,7 +1387,7 @@ var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email
 /* #i= is the iPad seat (22 Dec): its own key, so a class-link tab and the seat tab in one browser never share a screen state */
 var LKEY = /^#i=/.test(location.hash) ? "lessonGames.seat.v1" : STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "d16cf04357";   /* build id, stamped by dev/build.py */
+var APP_B = "0f7afeb0f2";   /* build id, stamped by dev/build.py */
 /* Spelling Test is off this list (19 Dec): it has no audio yet, so at home the student would see "Listen, then type the word" in
    silence. Links already sent still open (the student page doesn't check this list). */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "build", "spot", "odd", "phon", "bingo", "hilo"];
@@ -7388,8 +7388,8 @@ function viewPlay(){
       (function(){ /* Finish later: Typhoon / Battleships carry on next lesson */
         if(SMODE || !t.pausable) return "";
         var fp = getPack(run.packId), old = fp && flPaused(fp)[run.type], other = old && old.id !== (run.cont && run.cont.id);
-        if(UI.flAsk && other) return '<p class="notice" style="margin:var(--s1) 0 0">' + esc((fp.student || "This student") + " already has a " + t.label + " game kept from " + fmtDateShort(old.started)) + '. Keep this one instead? The older one is thrown away.</p><div class="row" style="margin-top:var(--s2)"><button class="btn" data-a="fl-replace">Keep this one</button><button class="btn ghost" data-a="fl-cancel">Back</button></div>';
-        return '<div class="row" style="margin-top:var(--s2)"><button class="btn" data-a="fl-later">Finish later</button><span class="muted" style="font-size:var(--t-note);align-self:center">Saves this lesson’s part; carry on next lesson.</span></div>';
+        if(UI.flAsk && other) return '<p class="notice" style="margin:var(--s1) 0 0">' + esc((fp.student || "This student") + " already has a " + t.label + " game kept from " + fmtDateShort(old.started)) + '. Keep this one instead? The older one is thrown away.</p><div class="row" style="margin-top:var(--s2)"><button class="btn ghost" data-a="fl-replace">Keep this one</button><button class="btn ghost" data-a="fl-cancel">Back</button></div>';
+        return '<div class="row" style="margin-top:var(--s2)"><button class="btn ghost" data-a="fl-later">Finish later</button><span class="muted" style="font-size:var(--t-note);align-self:center">Saves this lesson’s part; carry on next lesson.</span></div>';
       })() +
       '<div class="row" style="margin-top:var(--s3)"><button class="btn' + (played ? "" : " ghost") + '" data-a="finish">Save results</button><button class="btn ' + (played ? "ghost" : "") + '" data-a="discard">Quit without saving</button><button class="btn ghost" data-a="finish-cancel">Keep playing</button>' + '</div>' + (SMODE ? "" : '<p class="muted" style="margin:var(--s3) 0 0;font-size:var(--t-note)">To leave it for later, tap ‹ (top left): it goes back to the lesson with this game kept as it is — tap Resume on it to carry on. You can leave several games like this.</p>') + '</div></div>');
   }

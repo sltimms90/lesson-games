@@ -152,6 +152,7 @@ with sync_playwright() as p:
     check("grid" not in st(s) and not leaks(s, ["Q71", "W64"]), "swap back: the grid is gone from the student's state %s" % leaks(s, ["Q71", "W64"]))
     # ---- 5. saving: Phase B line
     t.click("[data-a=finish-ask]"); check(t.locator("[data-a=fl-later]").count() == 1, "Finish choices include Finish later")
+    check(t.evaluate("[...document.querySelectorAll('.overlay .btn')].filter(b => !b.classList.contains('ghost')).map(b => b.dataset.a)") == ["finish"], "Save results is the one main button; Finish later is an ordinary one")
     t.click("[data-a=finish]"); t.wait_for_timeout(500)
     r = [x for x in t.evaluate("__T.RESULTS") if x["gameId"] == "ty1"][0]
     check(r["summary"].startswith("Typhoon 3×3: 3 picks (Cathy 0, Lily 85, Teacher 5)"), "Phase B line: %s" % r["summary"])
