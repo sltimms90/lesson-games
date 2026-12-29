@@ -6,7 +6,8 @@
     python3 design_check.py lesson play1 --seed normal --only run-sheet -v
 
 Fails on: sideways scrolling anywhere, any scrolling of a game on the landscape iPad or desktop; something sticking out of
-the screen; a game's name squeezed in beside the buttons on Sam's phone; two main buttons in the Finish pop-up; the Chalkboard's shading starting again part-way down; text cut off with no ellipsis; a tap target under 44 px, or closer than 8 px to the next, or two on top of each other;
+the screen; a game's name squeezed in beside the buttons on Sam's phone; the "Marked" message over a button, or its undo too small;
+two main buttons in the Finish pop-up; the Chalkboard's shading starting again part-way down; text cut off with no ellipsis; a tap target under 44 px, or closer than 8 px to the next, or two on top of each other;
 text under the smallest sizes; contrast under 4.5 (3 for large text and control outlines), in every look; a font size, gap,
 radius or colour that isn't a token. Phones and split view with the stress seed: NOTE, not FAIL (as in fit.py). So are sizes in a game that fitStage
 made smaller to fit the screen (no scrolling wins), except on the landscape iPad with the normal seed. A game zoomed below
@@ -102,6 +103,17 @@ JS = r"""([size, game, side, stress, only, BOARD, JOINED, MARKS]) => {
  const st = document.querySelector('main.stage'), z = st ? zoom(st) : 1; if (game && size === 'ipad' && z < .75) say('zoom', st, 'drawn at ' + z.toFixed(2));
  return out; }"""
 
+# The "Marked" message (3 seconds after a judging tap), put on every screen of Sam's games and their results: over no button, on screen, ↶ thumb-sized.
+MARKED = r"""([size, long, scroll]) => { if (document.querySelector('.overlay, .spad-back') || !__W.undoToast) return [];
+ __W.undoToast(__T.UI.run, 'x', { textContent: long ? 'She has never been to the seaside before this' : 'Good' }); if (scroll) { window.scrollTo(0, 99999); window.dispatchEvent(new Event('scroll')); }
+ const t = document.querySelector('.toast.undo'), out = [], W = innerWidth, H = innerHeight, bx = t.classList.contains('two') ? [...t.children] : [t], u = t.querySelector('button').getBoundingClientRect(), hb = document.querySelector('header.bar'), under = hb ? hb.getBoundingClientRect().bottom - 1 : -1;
+ for (const b of bx) { const r = b.getBoundingClientRect();
+  if (r.left < 0 || r.top < 0 || r.right > W || r.bottom > H) out.push(['marked', 'toast', 'off the screen ' + [r.left, r.top, r.right, r.bottom].map(Math.round), '']);
+  for (const e of document.querySelectorAll('#app button, #app a[href], #app input, #app select, #app textarea, #app summary, .livepill')) { const q = e.getBoundingClientRect(); if (!q.width || getComputedStyle(e).visibility === 'hidden' || e.closest('main') && q.top < under) continue;   // slid under the bar: not to be tapped anyway
+   if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > .5 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > .5) out.push(['marked', 'toast', 'over ' + (e.dataset.a || e.tagName) + ' “' + e.textContent.trim().slice(0, 20) + '”', '']); } }
+ if (u.width < 43.5 || u.height < 43.5) out.push(['marked', 'toast', '↶ is ' + Math.round(u.width) + '×' + Math.round(u.height), '']);
+ t.remove(); window.scrollTo(0, 0); return out; }"""
+
 # ---------- the style sheet ----------
 # Pictures drawn in CSS (a coin, the bingo ball's shine, a mole's eyes, the backs of playing cards): their colours are the picture's own.
 DRAWN = (".gcoin", ".ball", ".wh-mole::before", ".hlc .b", ".td-f.back", ".sn-tok")
@@ -173,7 +185,10 @@ if __name__ == "__main__":
                     if a.sizes and size not in a.sizes.split(",") or a.looks and look not in a.looks.split(","): continue
                     v.show(size, look); n += 1
                     z = v.pg.evaluate("() => { const s = document.querySelector('main.stage'); return s ? s.currentCSSZoom || 1 : 1; }")
-                    for rule, el, what, txt in v.pg.evaluate(JS, [size, v.game, "T" if v.name.endswith("-T") else v.side, seed == "stress", "contrast" if look != "bright" else "", BOARD, JOINED, MARKS]):
+                    rows = v.pg.evaluate(JS, [size, v.game, "T" if v.name.endswith("-T") else v.side, seed == "stress", "contrast" if look != "bright" else "", BOARD, JOINED, MARKS])
+                    if look == "bright" and v.side != "s" and (v.game or v.name.endswith("-result")):
+                        for sc in (0, 1): rows += v.pg.evaluate(MARKED, [size, seed == "stress", sc])
+                    for rule, el, what, txt in rows:
                         # no scrolling wins over size: a game made smaller to fit is reported, not failed, except on the landscape iPad with an ordinary lesson
                         small = rule in ("text-size", "tap-size", "tap-gap") and v.game and z < .995 and (size != "ipad" or seed == "stress")
                         note = rule == "zoom" or (seed == "stress" and size in ("phone", "split")) or small

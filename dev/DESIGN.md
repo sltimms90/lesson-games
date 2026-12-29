@@ -47,7 +47,7 @@ Measured as drawn, after `fitStage()` has zoomed the game.
 | Toggle | `.setopt`, `.check` | Full-width row: bold name, one line under it |
 | Segmented choice | `.choice`, `.rs-seg`, `.bgtabs` | Same height, chosen one filled |
 | Dialog | `.overlay` | `--r3`, `--shadow`, page dimmed with `--scrim`; main button first |
-| Toast | `.toast` | `--ink` fill, bottom centre |
+| Toast | `.toast` | `--ink` fill, bottom centre. “Marked” with ↶ never covers a button: on the title in a game, at the top of the results |
 | Teacher nav bar | `.nav` | Icon buttons left, `--s2` apart, page action right. On a phone the title has its own line |
 | Game header | `.bar` | Back, clock, title, points, then ⚡ pause settings close. On Sam’s phone the title has its own line under them |
 | Class-link bar | `.clsbar` | Card with status left and one button right |
