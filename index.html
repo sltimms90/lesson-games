@@ -10,42 +10,68 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
 <style>
+/* ---------- design tokens: dev/DESIGN.md says what each is for. Use these, never a raw size or colour ---------- */
+:root{
+  /* space */
+  --s0:2px; --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  /* type: one job each. Text of a game shown to the student is never under 18px (main.stage lifts --t-note) */
+  --t-mark:14px; --t-note:16px; --t-body:18px; --t-head:22px; --t-title:clamp(26px,4vw,34px); --t-answer:clamp(28px,4.6vw,44px); --t-display:clamp(36px,6vw,56px);
+  --display:"Baloo 2","Atkinson Hyperlegible",system-ui,sans-serif; --text:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  /* corners: squares of a board and tags; buttons, inputs and tiles; cards and dialogs; chips */
+  --r1:4px; --r2:12px; --r3:16px; --pill:999px;
+  /* one floating shadow (menus, pop-ups, a card in the air); the lip that makes a tile look pressable */
+  --shadow:0 6px 20px rgba(10,14,30,.25); --lip:inset 0 -5px 0 rgba(0,0,0,.18); --shade:inset -.6em -.8em 0 rgba(0,0,0,.14); --dent:inset 0 12px 12px -9px rgba(0,0,0,.35),inset 0 -12px 12px -9px rgba(0,0,0,.35);
+  /* tap targets: the least, and the aim for the student's controls in a game */
+  --tap:44px; --tap-big:56px;
+  /* the same in every look: things that are white paper wherever they are (bingo ball, dice, playing cards), what lies over a dimmed screen or
+     map, key labels (always white on a solid fill: classroom glare), time cues, the student-preview stripe */
+  --paper:#FFFFFF; --paper-ink:#1C2445; --paper-red:#C8102E; --paper-ok:#23813F; --paper-no:#C93636; --paper-note:#555B70;
+  --scrim:rgba(10,14,30,.6); --scrim-ink:#FFFFFF; --scrim-edge:rgba(255,255,255,.75); --scrim-ok:#BFF5C9; --scrim-no:#FFD0D0; --scrim-gold:#FFE27A;
+  --tag:#234FA8; --tag-no:#A3271F; --tag-ok:#2C6B3F; --stripe:#2559C4; --sunk:#4A4F5C;
+  --cue:#3B7BE0; --soon:#FFD98A; --soon-edge:#C98A00; --soon-ink:#1B1B1B; --now:#B3261E;
+  --gold:#F5C518; --gold-ok:#3DD16B; --gold-no:#E04848;
+}
+/* colours of the everyday (Bright) look; every look and the dark theme below must define all of them */
 :root{
   --bg:#EEF2F8; --surface:#FFFFFF; --ink:#1C2445; --muted:#59627F; --line:#D3DAE8;
-  --soft:#E4EAF6; --ball:#2F6FDB; --ok:#1F8A57; --no:#D33B31; --amber:#B7791F;
-  --c-bingo:#2F6FDB; --c-hangman:#D9483B; --c-anagrams:#1F8A57; --c-wheel:#7A4FD1;
-  --c-slot:#EFA92E; --c-quiz:#0E8C9B; --c-taboo:#C2397A; --c-auction:#9A5B2E; --c-spelling:#5E7A12; --c-cards:#B5562B; --c-typeit:#3B5BA8; --c-match:#2E7D6B; --c-whack:#8A5A2B; --c-cross:#5A4FB0; --c-snakes:#1E8A5A; --c-hilo:#2B4FA8; --c-typhoon:#1F7A99; --c-battleships:#2F4A6B; --c-td:#3C8D2F; --pk:rgba(110,120,140,.32); --c-build:#B8860B; --c-spot:#C2304F; --c-odd:#A04478; --c-dice:#D2691E; --c-phon:#2A6F97;
-  --stamp:rgba(47,111,219,.20);
+  --soft:#E4EAF6; --ball:#2464D0; --ok:#1F764D; --no:#C0362C; --amber:#87611F;
+  --c-bingo:#2464D0; --c-hangman:#CE3326; --c-anagrams:#1F7C50; --c-wheel:#7A4FD1;
+  --c-slot:#EFA92E; --c-quiz:#0E7887; --c-taboo:#C03979; --c-auction:#9A5B2E; --c-spelling:#5C7612; --c-cards:#AD522B; --c-typeit:#3B5BA8; --c-match:#2B7968; --c-whack:#8A5A2B; --c-cross:#5A4FB0; --c-snakes:#1E7C53; --c-hilo:#2B4FA8; --c-typhoon:#1F7691; --c-battleships:#2F4A6B; --c-td:#337B28; --pk:rgba(110,120,140,.32); --c-build:#84690B; --c-spot:#C2304F; --c-odd:#A04478; --c-dice:#AA551E; --c-phon:#2A6F97;
+  --stamp:rgba(36,100,208,.20);
   color-scheme:light;
+  --on:#FFFFFF;
+  --edge:#7B8290;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#11172A; --surface:#1B2340; --ink:#EDF0FA; --muted:#A5AECB; --line:#323C5E;
-    --soft:#242E50; --ball:#5B8EF0; --ok:#45BC85; --no:#F06A61; --amber:#E7B04A;
+    --soft:#242E50; --ball:#6B96F0; --ok:#45BC85; --no:#F07C74; --amber:#E7B04A;
     --c-bingo:#5B8EF0; --c-hangman:#F06A61; --c-anagrams:#45BC85; --c-wheel:#A483F0;
     --c-slot:#F2B94F; --c-quiz:#3DBFCD; --c-taboo:#E66BA6; --c-auction:#D08B55; --c-spelling:#A6C24A; --c-cards:#E8875A; --c-typeit:#7F9CF0; --c-match:#4FC2A6; --c-whack:#D39A5E; --c-cross:#A79CF2; --c-snakes:#5FCB8E; --c-hilo:#7F9CF0; --c-typhoon:#4FB3D9; --c-battleships:#7F97B8; --c-td:#6CC25A; --pk:rgba(190,200,220,.30); --c-build:#E0B44A; --c-spot:#F0708A; --c-odd:#D47FB0; --c-dice:#F0A060; --c-phon:#6FAFD8;
     --stamp:rgba(91,142,240,.30);
     color-scheme:dark;
+    --on:#11172A; --edge:#737DA0;
   }
 }
 :root[data-theme="dark"]{
   --bg:#11172A; --surface:#1B2340; --ink:#EDF0FA; --muted:#A5AECB; --line:#323C5E;
-  --soft:#242E50; --ball:#5B8EF0; --ok:#45BC85; --no:#F06A61; --amber:#E7B04A;
+  --soft:#242E50; --ball:#6B96F0; --ok:#45BC85; --no:#F07C74; --amber:#E7B04A;
   --c-bingo:#5B8EF0; --c-hangman:#F06A61; --c-anagrams:#45BC85; --c-wheel:#A483F0;
   --c-slot:#F2B94F; --c-quiz:#3DBFCD; --c-taboo:#E66BA6; --c-auction:#D08B55; --c-spelling:#A6C24A; --c-cards:#E8875A; --c-typeit:#7F9CF0; --c-match:#4FC2A6; --c-whack:#D39A5E; --c-cross:#A79CF2; --c-snakes:#5FCB8E; --c-hilo:#7F9CF0; --c-typhoon:#4FB3D9; --c-battleships:#7F97B8; --c-td:#6CC25A; --pk:rgba(190,200,220,.30); --c-build:#E0B44A; --c-spot:#F0708A; --c-odd:#D47FB0; --c-dice:#F0A060; --c-phon:#6FAFD8;
   --stamp:rgba(91,142,240,.30);
   color-scheme:dark;
+  --on:#11172A;
+  --edge:#737DA0;
 }
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*,*::before,*::after{box-sizing:inherit}
-select,textarea,input{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box}   /* not inherit: a <details> body doesn't pass it down in Chrome */
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:var(--t-body);line-height:1.45;-webkit-text-size-adjust:100%}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-h1,h2,h3,.display{font-family:"Baloo 2","Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.1;margin:0}
-h1{font-size:clamp(34px,6vw,52px);font-weight:800}
-h2{font-size:clamp(26px,4vw,34px);font-weight:800}
-h3{font-size:22px;font-weight:800}
+h1,h2,h3,.display{font-family:var(--display);line-height:1.1;margin:0}
+h1{font-size:var(--t-display);font-weight:700}
+h2{font-size:var(--t-title);font-weight:700}
+h3{font-size:var(--t-head);font-weight:700}
 .muted{color:var(--muted)}
 .wrap{max-width:780px;margin:0 auto;padding:22px 18px 56px}
 button{font:inherit;color:inherit}
@@ -488,11 +514,11 @@ button.cell:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 }
 
 /* ---------- looks (chosen per student, or per lesson) ---------- */
-.cluewarn{font-size:15px;font-weight:700;color:var(--amber);margin:2px 0 6px}
-.lookrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.cluewarn{font-size:var(--t-note);font-weight:700;color:var(--amber);margin:var(--s0) 0 var(--s2)}
+.lookrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s3)}
 .lookrow > *{min-width:0}
-.lookrow select{font:inherit;font-size:17px;min-height:46px;width:100%;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 10px}
-.hmlives{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:76px;align-items:flex-end}
+.lookrow select{font:inherit;font-size:var(--t-body);min-height:var(--tap);width:100%;border-radius:var(--r2);border:2px solid var(--edge);background:var(--surface);color:var(--ink);padding:var(--s2) var(--s2)}
+.hmlives{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2);min-height:76px;align-items:flex-end}
 .hmlife{width:44px;height:50px;display:block;transition:opacity .35s,transform .35s,filter .35s}
 .hmlife svg{width:100%;height:100%;display:block}
 .hmlife.gone{opacity:.18;filter:grayscale(1);transform:translateY(10px) rotate(-14deg)}
@@ -506,23 +532,43 @@ button.cell:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 
 :root[data-look="chalk"]{
   --bg:#1E3A2F; --surface:#264738; --ink:#F1EFE4; --muted:#B4C4B4; --line:#4C6C5C; --soft:#2D5242;
-  --ball:#F2D16B; --ok:#8FD694; --no:#F2938A; --amber:#F2D16B;
+  --ball:#F2D16B; --ok:#8FD694; --no:#F2A9A0; --amber:#F2D16B;
   --c-bingo:#F2D16B; --c-hangman:#F1EFE4; --c-anagrams:#8FD694; --c-wheel:#C9B3F2; --c-slot:#F2D16B;
   --c-quiz:#8FD3DE; --c-taboo:#F2A6C8; --c-auction:#E3B98A; --c-spelling:#C9DE8A; --stamp:rgba(242,209,107,.22);
   /* the 15 newer games (19 Dec): the dark theme's colours, made for dark backgrounds */
-  --c-cards:#E8875A; --c-typeit:#7F9CF0; --c-match:#4FC2A6; --c-whack:#D39A5E; --c-cross:#A79CF2; --c-snakes:#5FCB8E; --c-hilo:#7F9CF0; --c-typhoon:#4FB3D9; --c-battleships:#7F97B8; --c-td:#6CC25A; --pk:rgba(190,200,220,.30); --c-build:#E0B44A; --c-spot:#F0708A; --c-odd:#D47FB0; --c-dice:#F0A060; --c-phon:#6FAFD8;
+  --c-cards:#E8987C; --c-typeit:#99A9F0; --c-match:#4FC2A6; --c-whack:#D9AC7B; --c-cross:#B4AAF5; --c-snakes:#5FCB8E; --c-hilo:#99A9F0; --c-typhoon:#62BDDD; --c-battleships:#9AB2D2; --c-td:#6CC25A; --pk:rgba(190,200,220,.30); --c-build:#E0B44A; --c-spot:#F2A0B0; --c-odd:#DFA0C2; --c-dice:#F0A060; --c-phon:#80B9DC;
   color-scheme:dark;
+  --on:#1A3329;
+  --edge:#84A494;
 }
 :root[data-look="chalk"] body{background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.05),transparent 40%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.04),transparent 45%),var(--bg)}
 :root[data-look="chalk"] .slot,:root[data-look="chalk"] .verdict,:root[data-look="chalk"] .wrong b,:root[data-look="chalk"] .key,:root[data-look="chalk"] h1,:root[data-look="chalk"] h2{font-family:"Kalam","Baloo 2",cursive}
 :root[data-look="chalk"] .btn:not(.ghost):not(.ok):not(.no):not(.danger){background:var(--ink);color:var(--bg)}
 
 :root[data-look="clouds"]{
-  --bg:#F3EEFB; --surface:#FFFFFF; --ink:#3D3450; --muted:#776C8C; --line:#DED2EE; --soft:#ECE3F8;
-  --ball:#8E6CC8; --ok:#3F9670; --no:#D35D74; --amber:#B9802A;
-  --c-bingo:#8E6CC8; --c-hangman:#B48CDB; --c-anagrams:#4FA88A; --c-wheel:#9F7BD8; --c-slot:#E0A045;
-  --c-quiz:#4C9FB0; --c-taboo:#D1709A; --c-auction:#B07A55; --c-spelling:#7FA03A; --stamp:rgba(142,108,200,.2);
+  --bg:#F3EEFB; --surface:#FFFFFF; --ink:#3D3450; --muted:#6A5F80; --line:#DED2EE; --soft:#ECE3F8;
+  --ball:#7654B0; --ok:#2A7357; --no:#B5304F; --amber:#7D6229;
+  --c-bingo:#7654B0; --c-hangman:#8A55B8; --c-anagrams:#2C7862; --c-wheel:#7F55C4; --c-slot:#E0A045;
+  --c-quiz:#2B747F; --c-taboo:#B03C70; --c-auction:#90603E; --c-spelling:#61702A; --stamp:rgba(118,84,176,.2);
   color-scheme:light;
+  --on:#FFFFFF;
+  --edge:#867A97;
+  --pk:rgba(110,120,140,.32);
+  --c-cards:#AD522B;
+  --c-typeit:#3B5BA8;
+  --c-match:#2B7968;
+  --c-whack:#8A5A2B;
+  --c-cross:#5A4FB0;
+  --c-snakes:#1E7C53;
+  --c-hilo:#2B4FA8;
+  --c-typhoon:#1F7691;
+  --c-battleships:#2F4A6B;
+  --c-td:#337B28;
+  --c-build:#84690B;
+  --c-spot:#C2304F;
+  --c-odd:#A04478;
+  --c-dice:#AA551E;
+  --c-phon:#2A6F97;
 }
 :root[data-look="clouds"] body{background:radial-gradient(circle,rgba(180,140,219,.13) 1.5px,transparent 2px) 0 0/26px 26px,var(--bg)}
 
@@ -534,25 +580,47 @@ button.cell:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
   /* the 15 newer games (19 Dec): the dark theme's colours, made for dark backgrounds */
   --c-cards:#E8875A; --c-typeit:#7F9CF0; --c-match:#4FC2A6; --c-whack:#D39A5E; --c-cross:#A79CF2; --c-snakes:#5FCB8E; --c-hilo:#7F9CF0; --c-typhoon:#4FB3D9; --c-battleships:#7F97B8; --c-td:#6CC25A; --pk:rgba(190,200,220,.30); --c-build:#E0B44A; --c-spot:#F0708A; --c-odd:#D47FB0; --c-dice:#F0A060; --c-phon:#6FAFD8;
   color-scheme:dark;
+  --on:#1D1327;
+  --edge:#8A74A0;
 }
 :root[data-look="bats"] body{background:radial-gradient(circle,rgba(255,255,255,.18) 1px,transparent 1.5px) 0 0/44px 44px,radial-gradient(circle,rgba(255,143,194,.12) 1px,transparent 1.5px) 22px 22px/44px 44px,var(--bg)}
 
 :root[data-look="pumpkins"]{
   --bg:#231A2D; --surface:#2F2340; --ink:#FFF0DE; --muted:#CDB7A6; --line:#4D3A5E; --soft:#3A2B4D;
-  --ball:#FF9A2E; --ok:#9BD46B; --no:#FF6B4A; --amber:#FFC24A;
+  --ball:#FF9A2E; --ok:#9BD46B; --no:#FF7C5E; --amber:#FFC24A;
   --c-bingo:#FF9A2E; --c-hangman:#FF9A2E; --c-anagrams:#9BD46B; --c-wheel:#B48CF0; --c-slot:#FFC24A;
   --c-quiz:#6FD0C6; --c-taboo:#FF8A6B; --c-auction:#E0A060; --c-spelling:#C2DE6E; --stamp:rgba(255,154,46,.22);
   /* the 15 newer games (19 Dec): the dark theme's colours, made for dark backgrounds */
   --c-cards:#E8875A; --c-typeit:#7F9CF0; --c-match:#4FC2A6; --c-whack:#D39A5E; --c-cross:#A79CF2; --c-snakes:#5FCB8E; --c-hilo:#7F9CF0; --c-typhoon:#4FB3D9; --c-battleships:#7F97B8; --c-td:#6CC25A; --pk:rgba(190,200,220,.30); --c-build:#E0B44A; --c-spot:#F0708A; --c-odd:#D47FB0; --c-dice:#F0A060; --c-phon:#6FAFD8;
   color-scheme:dark;
+  --on:#231A2D;
+  --edge:#907DA1;
 }
 
 :root[data-look="snow"]{
-  --bg:#E8F2EF; --surface:#FFFFFF; --ink:#173B33; --muted:#557169; --line:#CCDFD9; --soft:#DCEBE6;
-  --ball:#C8323B; --ok:#1E8A5A; --no:#C8323B; --amber:#B07A12;
-  --c-bingo:#C8323B; --c-hangman:#C8323B; --c-anagrams:#1E8A5A; --c-wheel:#2F6FDB; --c-slot:#C99A1E;
-  --c-quiz:#147F8C; --c-taboo:#B5397A; --c-auction:#8A5A2E; --c-spelling:#4F7A12; --stamp:rgba(200,50,59,.18);
+  --bg:#E8F2EF; --surface:#FFFFFF; --ink:#173B33; --muted:#506C64; --line:#CCDFD9; --soft:#DCEBE6;
+  --ball:#BE323B; --ok:#1E744F; --no:#BE323B; --amber:#7F6112;
+  --c-bingo:#BE323B; --c-hangman:#BE323B; --c-anagrams:#1E744F; --c-wheel:#2464D0; --c-slot:#C99A1E;
+  --c-quiz:#147784; --c-taboo:#B5397A; --c-auction:#8A5A2E; --c-spelling:#4E7812; --stamp:rgba(200,50,59,.18);
   color-scheme:light;
+  --on:#FFFFFF;
+  --edge:#70837D;
+  --pk:rgba(110,120,140,.32);
+  --c-cards:#AD522B;
+  --c-typeit:#3B5BA8;
+  --c-match:#2B7968;
+  --c-whack:#8A5A2B;
+  --c-cross:#5A4FB0;
+  --c-snakes:#1E7C53;
+  --c-hilo:#2B4FA8;
+  --c-typhoon:#1F7691;
+  --c-battleships:#2F4A6B;
+  --c-td:#337B28;
+  --c-build:#84690B;
+  --c-spot:#C2304F;
+  --c-odd:#A04478;
+  --c-dice:#AA551E;
+  --c-phon:#2A6F97;
 }
 :root[data-look="snow"] body{background:radial-gradient(circle,rgba(23,59,51,.10) 2px,transparent 2.5px) 0 0/34px 34px,radial-gradient(circle,rgba(23,59,51,.07) 1.5px,transparent 2px) 17px 17px/34px 34px,var(--bg)}
 
