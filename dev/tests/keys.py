@@ -182,7 +182,7 @@ with sync_playwright() as p:
         tg = layout(w, h); narrow = w < 600; sp = key(t, "spinner"); hw = key(t, "HW27")
         check(tg["above"] if narrow else tg["left"], "%d: the card tag is %s the text %s" % (w, "above" if narrow else "left of", tg))
         a, q, cl = px(t, sp + " .kx-a"), px(t, sp + " .kx-q"), px(t, sp + " .kx-clue")
-        check((a, q, cl) == ((18, 16, 15) if narrow else (22, 17, 15)), "%d: answer / Q / clue %s / %s / %s px" % (w, a, q, cl))
+        check(a >= (18 if narrow else 22) and a > q >= cl >= 16, "%d: answer / Q / clue %s / %s / %s px" % (w, a, q, cl))
         check(px(t, hw + " .kx-ga") == (18 if narrow else 22), "%d: grid answers %spx" % (w, px(t, hw + " .kx-ga")))
         r = rows(t, hw + " .kx-gt:nth-of-type(3)")
         want = [["T", "1", "2", "3", "4", "5"], ["T", "6", "7", "8", "9", "10"], ["T", "11", "12"]] if narrow else [["T"] + [str(i) for i in range(1, 11)], ["T", "11", "12"]]

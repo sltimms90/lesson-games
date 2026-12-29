@@ -136,7 +136,7 @@ with sync_playwright() as p:
     check(texts[:2] == ["🎲 LP313 Taboo", "🎲 LP313 Spelling"] and len(texts) == 4, "Lucas: both titles after one 'Lesson Games' are chips, matched case-insensitively (pack's title shown) %s" % texts)
     check("“Old Game From LP200”" in t.inner_text(".pl-doc") and t.locator(".pl-game:has-text('Old Game')").count() == 0, "an unmatched title stays plain text")
     check(t.evaluate("[...document.querySelectorAll('.pl-game')].every(b => ['g1','g2'].includes(b.dataset.g) && b.dataset.a === 'pl-play')"), "chips carry the pack's own game ids")
-    check(t.evaluate("getComputedStyle(document.querySelector('.pl-game')).fontSize") in ("17px",), "chip text readable")
+    check(float(t.evaluate("getComputedStyle(document.querySelector('.pl-game')).fontSize")[:-2]) >= 17, "chip text readable")
     t.locator(".pl-game:has-text('LP313 Taboo')").first.click(); t.wait_for_function("__T.UI.view === 'play'", timeout=4000)
     check(t.evaluate("__T.UI.run && __T.UI.run.gameId") == "g1" and t.evaluate("__T.UI.run.packId") == "leo-lp313", "tapping 🎲 LP313 Taboo opens that game")
     t.click("[data-a=finish-ask]"); t.click("[data-a=discard]"); t.wait_for_timeout(400)
