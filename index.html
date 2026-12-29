@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-rKdmIwCZd8NQ2ulT6Gg1qw6ysAd8AV7p+8yMYvXVjDY='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-5H9Xxe/2+rDFXj3Z7E75Dmw4OIBY6VmLd48sZ4Riy9Q='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -663,6 +663,11 @@ button.cell{border:0;font-family:inherit;color:inherit;cursor:pointer;touch-acti
 .mp-tile.open{overflow-wrap:anywhere;min-width:0;background:var(--surface);color:var(--ink);border:3px solid var(--c-match);font:700 var(--t-body)/1.2 var(--text)}
 .mp-tile.open.no{border-color:var(--no)} .mp-tile.open.yes{border-color:var(--ok)}
 .mp-tile.done{background:transparent;color:var(--muted);border:2px dashed var(--line);font:700 var(--t-note)/1.2 var(--text);cursor:default}
+/* pairs with whole sentences: fewer, wider tiles (four across a tablet, five when there are many; two on a phone), as low as the text lets them be */
+.mp-grid.long{--cols:4;max-width:1120px;grid-template-columns:repeat(auto-fill,minmax(max(160px,calc((100% - (var(--cols) - 1)*var(--s2))/var(--cols))),1fr))}
+.mp-grid.long.many{--cols:5}
+.mp-grid.long .mp-tile{aspect-ratio:auto;min-height:clamp(84px,13vh,112px)}
+@media (max-width:440px){.mp-grid.long .mp-tile{min-height:64px}}   /* two columns make more rows: lower ones, so the game is no smaller */
 .score .n.mu{color:var(--c-match)} .score .n.wh{color:var(--c-whack)} .score .n.cw{color:var(--c-cross)}
 /* whack-a-mole */
 .wh-prompt{font:700 var(--t-title)/1.2 var(--display);max-width:26ch}
@@ -1389,7 +1394,7 @@ var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email
 /* #i= is the iPad seat (22 Dec): its own key, so a class-link tab and the seat tab in one browser never share a screen state */
 var LKEY = /^#i=/.test(location.hash) ? "lessonGames.seat.v1" : STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "0f7afeb0f2";   /* build id, stamped by dev/build.py */
+var APP_B = "61fd528e55";   /* build id, stamped by dev/build.py */
 /* Spelling Test is off this list (19 Dec): it has no audio yet, so at home the student would see "Listen, then type the word" in
    silence. Links already sent still open (the student page doesn't check this list). */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "build", "spot", "odd", "phon", "bingo", "hilo"];
@@ -3830,6 +3835,7 @@ function muSortAct(run, a, el, i){
   if(a === "mu-again"){ s.use.forEach(function(x){ if(s.place[x] !== s.items[x].g) delete s.place[x]; }); s.checked = false; return true; }
   return false;
 }
+var MP_LONG = 28;   /* letters: more than this is a sentence, four lines or more in the narrow tile */
 function muPairsView(run){
   var s = run.st, found = Object.keys(s.done).length;
   var grid = s.tiles.map(function(t, k){
@@ -3839,10 +3845,11 @@ function muPairsView(run){
     if(open) return '<button class="mp-tile open' + (s.phase === "miss" ? " no" : s.phase === "claim" ? " yes" : "") + '" data-a="mp-tile" data-i="' + k + '">' + esc(txt) + '</button>';
     return '<button class="mp-tile" data-a="mp-tile" data-i="' + k + '" aria-label="Tile ' + (k + 1) + '">' + (k + 1) + '</button>';
   }).join("");
+  var long = s.pairs.some(function(p){ return Math.max(p.f.length, p.b.length) > MP_LONG; });   /* the whole set, so the columns never change during a game */
   var bar = s.phase === "miss" ? '<div class="row" style="justify-content:center"><span class="verdict no" style="font-size:var(--t-title)">Not a pair</span><button class="btn" data-a="mp-close">Turn them back</button></div>'
     : s.phase === "claim" ? '<div class="row" style="justify-content:center"><span class="verdict ok" style="font-size:var(--t-title)">A pair! Say a sentence with it.</span><button class="btn ok" data-a="mp-good">Good sentence</button><button class="btn no" data-a="mp-not">Not yet</button></div>'
     : found >= s.use.length ? '<div class="verdict ok">All pairs found!</div><button class="btn big-btn" data-a="finish">Finish</button>' : '<p class="notice">Tap two tiles' + (run.student ? " (online: " + esc(run.student) + " calls the numbers)" : "") + '.</p>';
-  return '<section class="center"><div class="score"><span><span class="n mu">' + found + '/' + s.use.length + '</span><small>pairs</small></span><span><span class="n mu">' + s.turns + '</span><small>turns</small></span></div>' + bar + '<div class="mp-grid">' + grid + '</div></section>';
+  return '<section class="center"><div class="score"><span><span class="n mu">' + found + '/' + s.use.length + '</span><small>pairs</small></span><span><span class="n mu">' + s.turns + '</span><small>turns</small></span></div>' + bar + '<div class="mp-grid' + (long ? " long" + (s.tiles.length > 16 ? " many" : "") : "") + '">' + grid + '</div></section>';
 }
 function muPairsAct(run, a, k){
   var s = run.st;
