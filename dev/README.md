@@ -12,6 +12,7 @@ tabs in one browser can play a live game together). Nothing here talks to the re
     python3 reject.py                   # the teacher's app undoes a student move on the teacher's turn
     python3 t3.py                       # student folders, override, live Taboo
     python3 fit.py [type ...]           # screen fit: every game, long content, iPad/desktop/phone (shots/ has screenshots)
+    python3 design_check.py [group ...] # the rules in dev/DESIGN.md on every screen, size and look: sizes, gaps, contrast, scrolling, tokens
     python3 cls.py                      # class link: teacher puts games on the student's screen; solo games mirrored
     python3 ch.py                       # Challenge button (Snakes & Ladders, Higher or Lower)
     python3 prog.py                     # missed-words warm-up and the student progress view
@@ -241,6 +242,9 @@ Tower Defence safety net (20 Dec, after LP580 where ▶ Resume showed the map ch
 it; `td-best` (use) puts it back as a new game number so the student's screen takes it. Connection log: `llog(ev, run, info)`
 writes `lessonGames.liveLog.v1` (last 300; time, event, type:game, game number, phase/cleared, detail), never on a student's
 page; ⚙ → Copy connection log (`llogText`). Both cleared by `signOutClear`.
+
+Design: `DESIGN.md` has the values and the rules for every part. `python3 dev/shots.py OUT [group ...]` takes a picture of every screen
+(`walk.py` is the list of screens, shared with `tests/design_check.py`); `OUT` holds real pictures, keep it out of the repo.
 
 **After editing `app/index.html`, run `python3 dev/build.py`.** It stamps the Content-Security-Policy with the
 script's hash (otherwise the app won't run at all) and copies the app over `index.html`. Tests strip the CSP because
