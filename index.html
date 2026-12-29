@@ -1151,56 +1151,56 @@ button.seatst:hover{background:var(--soft)}
 .folder b{font-size:var(--t-body)}.folder small{color:var(--muted)}
 .folder:hover,.folder:focus-visible{border-color:var(--ink)}
 /* Typhoon */
-.ty{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
-.ty-msg{margin:0;font:800 clamp(20px,3vw,28px)/1.15 "Baloo 2",sans-serif;color:var(--muted);text-align:center}
+.ty{display:flex;flex-direction:column;align-items:center;gap:var(--s3);width:100%}
+.ty-msg{margin:0;font:700 var(--t-title)/1.15 var(--display);color:var(--muted);text-align:center}
 .ty-msg.go{color:var(--ok)}
-.ty-grid{display:grid;grid-template-columns:1.4em repeat(var(--n),minmax(0,1fr));gap:6px;width:100%;max-width:max(300px,calc(100vh - 290px));align-items:center;container-type:inline-size}
-.ty-master .ty-grid{max-width:max(300px,calc(100vh - 360px))}
+.ty-grid{display:grid;grid-template-columns:1.4em repeat(var(--n),minmax(0,1fr));gap:var(--s2);width:100%;max-width:max(300px,calc(100vh - 340px));align-items:center;container-type:inline-size}
+.ty-master .ty-grid{max-width:max(300px,calc(100vh - 440px))}
 .ty-edgrid{max-width:520px}
-.ty-h{text-align:center;font:700 15px/1 "Atkinson Hyperlegible",sans-serif;color:var(--muted)}
-.ty-box{position:relative;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;text-align:center;padding:2px;min-width:0;font:800 clamp(13px,calc(100cqi / var(--n) * .26),40px)/1 "Baloo 2",sans-serif;overflow:hidden;overflow-wrap:anywhere}
-.ty-box.shut{border:0;background:var(--c-typhoon);color:#fff;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);touch-action:manipulation}
+.ty-h{text-align:center;font:700 var(--t-note)/1 var(--text);color:var(--muted)}
+.ty-box{position:relative;aspect-ratio:1;border-radius:var(--r2);display:grid;place-items:center;text-align:center;padding:var(--s0);min-width:0;font:700 clamp(13px,calc(100cqi / var(--n) * .26),40px)/1 var(--display);overflow:hidden;overflow-wrap:anywhere}
+.ty-box.shut{border:0;background:var(--c-typhoon);color:var(--on);cursor:pointer;box-shadow:var(--lip);touch-action:manipulation}
 .ty-box.shut:disabled{cursor:default;opacity:.72}
 .ty-box.shut.picked{outline:4px solid var(--amber);outline-offset:-4px}
 .ty-box.open{background:var(--surface);border:3px solid var(--c-typhoon);color:var(--ink)}
 .ty-box.m{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
 .ty-box.m.blank b{color:var(--muted)}
 .ty-box.m.done{opacity:.42}
-.ty-box.m i{position:absolute;top:2px;right:4px;font:800 14px/1 sans-serif;font-style:normal;color:var(--ok)}
+.ty-box.m i{position:absolute;top:2px;right:4px;font:700 var(--t-mark)/1 sans-serif;font-style:normal;color:var(--ok)}
 .ty-box.fresh{animation:tyPop .5s ease-out}
 .ty-box.long b{font-size:.8em}   /* codes of 4–6 characters (SWAP) stay on one line in a phone-sized box */
-.ty-box.ed{background:var(--surface);border:2px dashed var(--line);padding:0}
+.ty-box.ed{background:var(--surface);border:2px dashed var(--edge);padding:0}
 .ty-box.ed.sel{border-color:var(--c-typhoon);border-style:solid}
-.ty-in{width:100%;height:100%;border:0;background:transparent;text-align:center;font:800 clamp(13px,calc(100cqi / var(--n) * .22),30px)/1 "Baloo 2",sans-serif;color:var(--ink);padding:0;min-width:0}
+.ty-in{width:100%;height:100%;border:0;background:transparent;text-align:center;font:700 clamp(13px,calc(100cqi / var(--n) * .22),30px)/1 var(--display);color:var(--ink);padding:0;min-width:0}
 @keyframes tyPop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
-.ty-tally{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
-.ty-p{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.ty-tally{display:flex;flex-wrap:wrap;gap:var(--s2);justify-content:center;width:100%}
+.ty-p{display:flex;align-items:center;gap:var(--s2);padding:var(--s2);border-radius:var(--r2);border:2px solid var(--line);background:var(--surface);color:var(--ink)}
 .ty-p.now{border-color:var(--c-typhoon);box-shadow:0 0 0 2px var(--c-typhoon)}
-.ty-p .nm{font:700 17px/1.1 "Atkinson Hyperlegible",sans-serif;color:var(--ink);background:none;border:0;padding:4px 2px;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ty-p .nm{font:700 var(--t-body)/1.1 var(--text);color:var(--ink);background:none;border:0;min-width:var(--tap);min-height:var(--tap);padding:var(--s1) var(--s0);max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button.nm{cursor:pointer;text-decoration:underline dotted var(--line)}
-.ty-p .sc{font:800 26px/1 "Baloo 2",sans-serif;min-width:2.2ch;text-align:center;color:var(--ink);background:none;border:0;padding:4px}
+.ty-p .sc{font:700 var(--t-title)/1 var(--display);min-width:max(2.2ch,var(--tap));min-height:var(--tap);text-align:center;color:var(--ink);background:none;border:0;padding:var(--s1)}
 button.sc{cursor:pointer;border-bottom:2px dashed var(--line)}
-.ty-ctl{display:flex;align-items:center;gap:4px}
-.ty-ctl .btn.sm{min-width:44px;padding:6px 8px;font-size:20px}
-.ty-scorein{width:5.5em;font:700 20px/1 "Atkinson Hyperlegible",sans-serif;padding:6px;border-radius:8px;border:2px solid var(--c-typhoon);background:var(--surface);color:var(--ink)}
-.ty-legend{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;margin:0;font-size:15px;color:var(--muted)}
+.ty-ctl{display:flex;align-items:center;gap:var(--s1)}
+.ty-ctl .btn.sm{padding:var(--s2);font-size:var(--t-head)}
+.ty-scorein{width:5.5em;font:700 var(--t-head)/1 var(--text);padding:var(--s2);border-radius:var(--r2);border:2px solid var(--c-typhoon);background:var(--surface);color:var(--ink)}
+.ty-legend{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);justify-content:center;margin:0;font-size:var(--t-note);color:var(--muted)}
 .ty-legend b{color:var(--ink)}
-.ty-tools,.ty-row2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
-.ty-step button[aria-pressed=true]{background:var(--c-typhoon);color:#fff}
-.ty-big{display:flex;flex-direction:column;align-items:center;gap:6px}
-.btn.ty-unlock{background:var(--c-typhoon);color:#fff;min-width:260px}
-.ty-edtools{display:flex;flex-direction:column;gap:8px;width:100%;max-width:640px}
-.ty-pled{display:flex;flex-direction:column;gap:6px;width:100%;max-width:420px}
-.ty-pled input{flex:1;font:inherit;padding:8px;border-radius:8px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
-.ty-solo{margin:0;font-size:15px;text-align:center}
-.ty-last{margin:0;font-size:18px;text-align:center;color:var(--ink)}
-.ty-last .ty-lt{color:var(--c-typhoon);font:800 24px/1 "Baloo 2",sans-serif}
+.ty-tools,.ty-row2{display:flex;flex-wrap:wrap;gap:var(--s2);justify-content:center;align-items:center}
+.ty-step button[aria-pressed=true]{background:var(--c-typhoon);color:var(--on)}
+.ty-big{display:flex;flex-direction:column;align-items:center;gap:var(--s2)}
+.btn.ty-unlock{background:var(--c-typhoon);color:var(--on);min-width:260px}
+.ty-edtools{display:flex;flex-direction:column;gap:var(--s2);width:100%;max-width:640px}
+.ty-pled{display:flex;flex-direction:column;gap:var(--s2);width:100%;max-width:420px}
+.ty-pled input{flex:1;font:inherit;padding:var(--s2);border-radius:var(--r2);border:2px solid var(--edge);background:var(--surface);color:var(--ink)}
+.ty-solo{margin:0;font-size:var(--t-note);text-align:center}
+.ty-last{margin:0;font-size:var(--t-body);text-align:center;color:var(--ink)}
+.ty-last .ty-lt{color:var(--c-typhoon);font:700 var(--t-head)/1 var(--display)}
 .ty-rev{cursor:pointer}
 .ty-revpop{max-width:520px}
-.ty-rc{font:700 22px/1 "Atkinson Hyperlegible",sans-serif;color:var(--muted)}
-.ty-rt{font:800 clamp(72px,16vw,140px)/1.05 "Baloo 2",sans-serif;color:var(--c-typhoon);overflow-wrap:anywhere;animation:tyPop .5s ease-out}
-.ty-rm{font:700 clamp(22px,4vw,32px)/1.2 "Baloo 2",sans-serif;color:var(--ink)}
-@media (max-width:560px){.ty-tally.set{flex-direction:column;align-items:stretch}.ty-tally.set .ty-p{justify-content:space-between;padding:6px 8px;gap:6px}.ty-tally.set .spad-q{flex-wrap:nowrap;margin-top:0;gap:3px}.ty-tally.set .spad-q .btn{flex:none}.ty-tally.set .ty-row{min-width:0;flex:1 1 auto}.ty-tally.set .ty-p .nm{min-width:0;flex:0 1 auto}.ty-grid{gap:4px}.ty-box{border-radius:8px}}
+.ty-rc{font:700 var(--t-head)/1 var(--text);color:var(--muted)}
+.ty-rt{font:700 var(--t-display)/1.05 var(--display);color:var(--c-typhoon);overflow-wrap:anywhere;animation:tyPop .5s ease-out}
+.ty-rm{font:700 var(--t-title)/1.2 var(--display);color:var(--ink)}
+@media (max-width:560px){.ty-tally.set{flex-direction:column;align-items:stretch}.ty-tally.set .ty-p{justify-content:space-between;padding:var(--s2) var(--s2);gap:var(--s2)}.ty-tally.set .spad-q{flex-wrap:nowrap;margin-top:0;gap:var(--s1)}.ty-tally.set .spad-q .btn{flex:none}.ty-tally.set .ty-row{min-width:0;flex:1 1 auto}.ty-tally.set .ty-p .nm{min-width:0;flex:0 1 auto}.ty-grid{gap:var(--s1)}.ty-box{border-radius:var(--r2)}}
 @media (prefers-reduced-motion:reduce){.ty-box.fresh,.ty-rt{animation:none}}
 /* Battleships */
 .bs{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
