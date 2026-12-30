@@ -211,6 +211,44 @@ with sync_playwright() as p:
     check(r == "refused", "the old token asked directly: refused")
     check(not e20, "no page errors (seat) %s" % e20[:3])
     c20.close()
+    # "Show it" slides (30 Dec): the student's screen takes a slide only from the teacher's side, only its known parts, as text.
+    ctxs = b.new_context(viewport={"width":1180, "height":820}); es = []; X = EVIL
+    evil_slides = [{"id":"s1", "layout":"grammar", "title":X, "say":[X, "SAYSECRET"], "part":X, "examples":[X, "**" + X + "**"], "moves":[X + " → " + X, X], "right":X, "wrong":X, "zh":{"zh":X, "en":X}, "edge":{"watch":{"right":X, "wrong":X}, "real":X, "test":X}},
+      {"id":"s2", "layout":"word", "title":X, "word":X, "stress":X, "sentence":X, "img":{"url":'https://pics.example.org/a.jpg" onerror="window.__pwn=1', "search":X, "source":"SOURCESECRET " + X}},
+      {"id":"s3", "layout":"word", "title":"js", "word":"cat", "img":{"url":"javascript:window.__pwn=1", "search":"cat"}},
+      {"id":"s4", "layout":"sound", "title":X, "letters":X, "words":[X, "boat"]},
+      {"id":"s5", "layout":"topic", "title":X, "ask":X, "story":[X, X], "clip":{"url":'https://www.youtube.com/watch?v=jNQXAC9IVRw"onload="window.__pwn=1', "start":X, "end":X}},
+      {"id":"s6", "layout":"skill", "title":X, "why":X, "turn":[X, X], "tip":X},
+      {"id":"s7", "layout":X, "title":X, "page":X, "edge":{"real":X}}, {"id":X, "layout":"word", "word":"x"}, X, None, 5, [X], {"id":"s8"}]
+    ts = teacher(ctxs, seed_db([dict(pack, slides=evil_slides, runsheet={"student":"Mia", "lp":9, "blocks":[{"label":"1 A", "mins":5, "lines":[{"type":"cue", "label":"1A x", "slide":"s1"}, {"type":"cue", "label":"1B y", "slide":X}]}]})]), es); go_lesson(ts, "Mia · LP9"); ts.wait_for_timeout(300)
+    check(ts.locator("#app img[src='x']").count() == 0 and ts.evaluate("window.__pwn") is None and ts.locator(".rs [data-a=sw-open]").count() == 1, "a run sheet pointing at slides full of markup: text, one Show button"); ts.click("[data-a=nav-games]"); ts.wait_for_timeout(200)
+    check(ts.locator("#app img[src='x']").count() == 0 and ts.evaluate("window.__pwn") is None and ts.locator("#slSec [data-a=sw-open]").count() == 8, "slides full of markup: the lesson page shows text, junk entries are dropped (%d slides)" % ts.locator("#slSec [data-a=sw-open]").count())
+    ts.click("#clsBar [data-a=clink]"); ts.wait_for_selector("#slinkUrl"); us = ts.input_value("#slinkUrl"); ts.click("[data-a=clink-close]")
+    ss = student(ctxs, us, es); ss.wait_for_timeout(900)
+    BADTAG = """() => [...document.querySelectorAll('#app img, #app iframe, #app a')].filter(e => !/^(https:|#|$)/.test(e.getAttribute('src') || e.getAttribute('href') || '')).length + [...document.querySelectorAll('#app *')].filter(e => e.hasAttribute('onerror') || e.hasAttribute('onload')).length"""
+    for i in range(1, 9):
+        ts.click("#slSec [data-id=s%d]" % i); ts.wait_for_timeout(250)
+        for _ in range(9 if i in (1, 5) else 4): ts.keyboard.press("ArrowRight") if i in (1, 5) and ts.evaluate("__T.UI.sl.id") == "s%d" % i else None; ts.wait_for_timeout(30)
+        ss.wait_for_timeout(250); r = [(q.evaluate("window.__pwn"), q.evaluate(BADTAG)) for q in (ts, ss)]
+        check(r == [(None, 0)] * 2 and ss.evaluate("__T.UI.view") == "show" and "SECRET" not in ss.content(), "slide s%d full of markup: plain text on both screens, nothing of the teacher's on hers %s" % (i, r))
+        ts.click("[data-a=sw-close]"); ts.wait_for_timeout(250)
+    # messages: one wrong thing at a time (the good one, last, is taken: so the refusals mean something)
+    MSG = """over => { const L = __T.LIVE, m = Object.assign({ t:'sl', p:'mia-lp9', gen:'gen' + Math.random().toString(36).slice(2, 8), t0:Date.now() + 1000, rev:3, k:'bright', step:0, s:{ id:'s1', layout:'word', title:'T', word:'castle' }, from:'zzzz', r:'t' }, over);
+      Object.keys(m).forEach(k => { if (m[k] === '__drop') delete m[k]; }); if (!L.chan) return 'no channel'; L.chan.send({ type:'broadcast', event:'m', payload:m }); return 'sent'; }"""
+    waiting = ss.evaluate("__T.UI.view")
+    for over, what in (({"r":"s"}, "sent as a student"), ({"r":"__drop"}, "no side"), ({"say":["SAYSECRET"]}, "a teacher line beside it"), ({"p":X}, "a bad lesson id"), ({"gen":X}, "a bad number for the showing"), ({"t0":"1"}, "a time that is text"),
+                       ({"rev":X}, "a count that is markup"), ({"step":-1}, "a negative tap"), ({"step":1.5}, "half a tap"), ({"step":"2"}, "a tap that is text"), ({"step":1e9}, "a huge tap"), ({"step":"__drop"}, "no tap"), ({"s":X}, "a slide that is markup"),
+                       ({"s":None}, "no slide"), ({"s":[1]}, "a list for a slide"), ({"s":{"id":X, "layout":"word"}}, "a bad slide id"), ({"off":"yes"}, "a close that isn't one"), ({"from":5}, "no sender")):
+        r = ts.evaluate(MSG, over); ss.wait_for_timeout(150)
+        check(r == "sent" and ss.evaluate("__T.UI.view") == waiting and ss.evaluate("window.__pwn") is None, "slide message, %s: dropped by the student's page (%s)" % (what, r))
+    ts.evaluate(MSG, {}); ss.wait_for_timeout(400); check(ss.evaluate("__T.UI.view") == "show" and "castle" in ss.inner_text("#app"), "slide message, a good one: taken")
+    ts.evaluate(MSG, {"t0":int(__import__("time").time() * 1000) + 60000, "k":X, "s":{"id":"s1", "layout":"topic", "title":X, "ask":X, "story":[X, {"a":X}, 5], "say":["SAYSECRET"], "source":"SOURCESECRET", "search":"SEARCHSECRET", "clip":{"yt":'x" onload="window.__pwn=1', "url":"javascript:window.__pwn=1", "start":EVILN, "end":EVILN}, "img":'data:text/html,<script>window.__pwn=1</script>', "edge":{"real":X, "key":"SAYSECRET"}}, "step":3}); ss.wait_for_timeout(500)
+    check(ss.evaluate("__T.UI.view") == "show" and ss.evaluate("window.__pwn") is None and ss.evaluate(BADTAG) == 0 and "SECRET" not in ss.evaluate("JSON.stringify(__T.UI) + document.documentElement.outerHTML + JSON.stringify(Object.assign({}, localStorage, sessionStorage))"),
+          "a poisoned slide with teacher lines in it: text only, and the teacher's lines are dropped again on arrival, not kept anywhere")
+    v0 = ts.evaluate("[__T.UI.view, __T.UI.packId]"); r0 = ts.evaluate("JSON.stringify(__MOCK.db.results)")
+    for over in ({}, {"r":"s"}, {"off":True, "s":"__drop", "step":"__drop"}): ss.evaluate(MSG, over); ts.wait_for_timeout(200)
+    check(ts.evaluate("[__T.UI.view, __T.UI.packId]") == v0 and ts.evaluate("JSON.stringify(__MOCK.db.results)") == r0, "a student's page can't open, move or close a slide on the teacher's screen, or write to the record")
+    check(not es, "no page errors (slides) %s" % es[:3]); ctxs.close()
     # the real page, untouched: it runs under its CSP, and injected inline code is blocked
     raw = open(ROOT + "/index.html", encoding="utf-8").read()
     c = b.new_context(); pg = c.new_page(); perr = []; pg.on("pageerror", lambda e: perr.append(str(e)))

@@ -15,10 +15,10 @@ from lg import HERE, JPG, MOCK, seed_db, seat_device, make_seat
 SIZES = {"ipad":(1180, 820), "portrait":(820, 1180), "split":(590, 820), "phone":(390, 844), "desktop":(1440, 900)}
 DARK = "dark"                 # the device's dark mode (no look): what home, the run sheet and the plan have for a dark look
 LOOKS = ["bright", "bats", "chalk", "clouds", "pumpkins", "snow"]
-GROUPS = ["desk", "lesson", "edit", "play1", "play2", "play3", "student", "live"]
+GROUPS = ["desk", "lesson", "edit", "play1", "play2", "play3", "student", "live", "slides"]
 CACHE = os.path.join(HERE, "shots", "fonts")
 
-HOOK = """window.__W = { render:function(){ render(); }, go:go, startRun:startRun, finishRun:finishRun, getPack:getPack, TYPES:TYPES, scBuild:scBuild, sbxSeedPack:sbxSeedPack,
+HOOK = """window.__W = { render:function(){ render(); }, go:go, startRun:startRun, finishRun:finishRun, getPack:getPack, TYPES:TYPES, scBuild:scBuild, sbxSeedPack:sbxSeedPack, slides:function(){ return sbxSlidesPack().slides; },
   setTd:function(i){ TD_SEL = i; render(); }, toast:toast, undoToast:undoToast, runs:function(){ return UI; } };\n"""
 def app_html():
     a = lg.APP
@@ -322,4 +322,23 @@ def w_live(ctx, S, errs):
         else: tap(t, STEPS[ty][:1] if ty == "typhoon" else STEPS[ty]); s.wait_for_timeout(400); tap(s, STEPS[ty][1:] if ty == "typhoon" else [])
         t.wait_for_timeout(600)
         yield View(t, "live/%s-mid-T" % ty, game=True, looks=True); yield View(s, "live/%s-mid-S" % ty, side="s", game=True, looks=True)
-WALKS = {"desk":w_desk, "lesson":w_lesson, "edit":w_edit, "play1":w_play(0), "play2":w_play(1), "play3":w_play(2), "student":w_student, "live":w_live}
+def w_slides(ctx, S, errs):
+    """Show it: the sample lesson's slides on both screens, then full screen on Sam's own (30 Dec)."""
+    t = teacher(ctx, S, errs); t.wait_for_selector("#stuSec"); t.wait_for_timeout(400)
+    # its slides go on the every-game lesson, so the class link is that one's
+    t.evaluate("() => { const p = __W.getPack('every'); p.slides = JSON.parse(JSON.stringify(__W.slides())); p.runsheet = null; }"); url = class_url(t)
+    yield View(t, "slides/lesson-section", looks=True)
+    n = t.evaluate("__W.getPack('every').slides.length")
+    def last(pg):
+        for _ in range(12):
+            if "All of this" in pg.inner_text("#slLeft"): break
+            pg.click("[data-a=sw-next]"); pg.wait_for_timeout(60)
+    s = spage(ctx, url, S, errs); s.wait_for_function("document.body.innerText.includes('Waiting for your teacher')", timeout=6000); t.wait_for_timeout(300)
+    for i in range(1, n + 1):
+        ipad(t); ipad(s); t.evaluate("__W.render()"); t.click("#slSec [data-id=s%d]" % i); t.wait_for_timeout(400); last(t); s.wait_for_timeout(300)
+        yield View(t, "slides/s%d-T" % i, looks=True); yield View(s, "slides/s%d-S" % i, side="s", game=True, looks=True)
+        ipad(t); t.evaluate("__W.render()"); t.click("[data-a=sw-close]"); t.wait_for_timeout(150)
+    s.close(); t.wait_for_timeout(400); t.evaluate("() => { __T.LIVE.peers = 0; __W.render(); }")
+    t.click("#slSec [data-id=s1]"); t.wait_for_timeout(300); yield View(t, "slides/alone", side="s", game=True, looks=True)
+    ipad(t); t.evaluate("__W.render()"); t.click("[data-a=sw-peek]"); t.wait_for_timeout(100); yield View(t, "slides/alone-peek", game=True, looks=True)
+WALKS = {"slides":w_slides, "desk":w_desk, "lesson":w_lesson, "edit":w_edit, "play1":w_play(0), "play2":w_play(1), "play3":w_play(2), "student":w_student, "live":w_live}

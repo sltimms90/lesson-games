@@ -23,14 +23,14 @@ SECTIONS = re.compile(r"^(LESSON AT A GLANCE|BEFORE CLASS|BUFFER\b.*|PLANNING RE
 # ---- the viewer's link types, from the app's source: every data-a="pl-…" it can put on the page ----
 SRC = open(os.path.join(ROOT, "app", "index.html"), encoding="utf-8").read()
 FOUND = set(re.findall(r'data-a="(pl-[a-z-]+)"', SRC)) | set(re.findall(r'setAttribute\("data-a", "(pl-[a-z-]+)"\)', SRC))
-LINKS = {"pl-rs": "segment / step heading → run sheet", "pl-go": "run sheet → plan", "pl-play": "🎲 game chip → the game",
+LINKS = {"pl-rs": "segment / step heading → run sheet", "pl-go": "run sheet → plan", "pl-play": "🎲 game chip → the game", "pl-show": "Show it — [title] → the slide",
          "pl-hw": "HW Key → the homework key (one, or a menu of several)", "pl-to": "outline → heading",
          "pl-files-x": "📂 Files: Open plan · Folder · materials · notes doc (links)", "pl-openall": "📂 Files: Open all",
          "pl-hw-x": "HW Key menu: last lesson's HW file (link)"}
 CHROME = {"pl-open": "📖 nav button", "pl-files": "📂 menu button", "pl-outline": "☰ button", "pl-outline-x": "close", "pl-refresh": "fetch again",
           "pl-edit": "change the plan's link", "pl-edit-x": "cancel", "pl-save": "save a pasted link"}
 COVER = {k: set() for k in ["seg→rs", "step→rs", "rs→plan", "chip", "pack-line chips", "hw one", "hw menu", "hw prev file", "outline",
-                            "open plan", "folder", "material", "open all", "rs-file chip", "key fold", "answer fold"]}
+                            "open plan", "folder", "material", "open all", "rs-file chip", "key fold", "answer fold", "show it"]}
 
 def seed():
     """Sam resets the showcase; the database it leaves is what the guest signs in to."""
@@ -91,12 +91,17 @@ with sync_playwright() as p:
         if segs: COVER["seg→rs"].add(pid)
         if steps: COVER["step→rs"].add(pid)
         # -- 🎲 chips: every quoted title after "Lesson Games" is one; every game has one
-        chips = ev(g, "[...document.querySelectorAll('#plDoc .pl-game')].map(b => b.dataset.g)")
+        chips = ev(g, "[...document.querySelectorAll('#plDoc .pl-game[data-a=pl-play]')].map(b => b.dataset.g)")
         games = {x["id"]: x for x in pk["games"]}
         left = ev(g, r"""[...document.querySelectorAll('#plDoc p, #plDoc li')].map(e => e.textContent).filter(t => /lesson\s+games(\s+pack\s+[\w.~\-]+)?\s*:?\s*[“"]/i.test(t))""")
         check(not left and set(chips) == set(games), "%s: every Lesson Games title is a chip, every game has one (chips %s, games %s, left %s)" % (tag, sorted(set(chips)), sorted(games), left))
         if chips: COVER["chip"].add(pid)
-        if ev(g, r"""[...document.querySelectorAll('#plDoc p')].some(e => /Lesson Games pack ~sc-/.test(e.textContent) && e.querySelector('.pl-game'))"""): COVER["pack-line chips"].add(pid)
+        if ev(g, r"""[...document.querySelectorAll('#plDoc p')].some(e => /Lesson Games pack ~sc-/.test(e.textContent) && e.querySelector('.pl-game[data-a=pl-play]'))"""): COVER["pack-line chips"].add(pid)
+        # -- "Show it — [title]": every one is a link to a slide in the lesson, and every slide has one
+        shows = ev(g, "[...document.querySelectorAll('#plDoc [data-a=pl-show]')].map(b => b.dataset.g)"); slides = [x["id"] for x in pk.get("slides", [])]
+        left = ev(g, r"""[...document.querySelectorAll('#plDoc p, #plDoc li, #plDoc h3')].filter(e => /show it\s*[—–:-]/i.test(e.textContent) && !e.querySelector('[data-a=pl-show]')).map(e => e.textContent)""")
+        check(sorted(set(shows)) == sorted(slides) and not left, "%s: every Show it line opens its slide (links %s, slides %s, left %s)" % (tag, shows, slides, left))
+        if shows: COVER["show it"].add(pid)
         # -- folds: keys and the trap's answers
         kb = ev(g, r"""[...document.querySelectorAll('#plDoc p > b:first-child')].filter(b => b.closest('p').textContent.trim() === b.textContent.trim() && /(^key\b|\bkey\s*:?$|^key\s*[—–-])/i.test(b.textContent.trim())).map(b => b.textContent)""")
         check(not kb, "%s: every bold key line is folded: %s" % (tag, kb))
@@ -162,7 +167,7 @@ with sync_playwright() as p:
         COVER["rs→plan"].add(pid)
         # -- each chip opens its game in its own mode, and Back returns to the plan
         for gid in sorted(set(chips)):
-            g.click("#plDoc .pl-game[data-g='%s']" % gid); g.wait_for_timeout(350)
+            g.click("#plDoc .pl-game[data-a=pl-play][data-g='%s']" % gid); g.wait_for_timeout(350)
             run = ev(g, "__T.UI.run && { v:__T.UI.view, g:__T.UI.run.gameId, t:__T.UI.run.type, mode:__T.UI.run.st.mode || null, fb:__T.UI.run.st.feedback || null }")
             want = games[gid]
             ok = run and run["v"] == "play" and run["g"] == gid and run["t"] == want["type"] and (not want["options"].get("mode") or run["mode"] == want["options"]["mode"]) and (not want["options"].get("feedback") or run["fb"] == want["options"]["feedback"])

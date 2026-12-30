@@ -11,7 +11,8 @@ two main buttons in the Finish pop-up; the Chalkboard's shading starting again p
 text under the smallest sizes; contrast under 4.5 (3 for large text and control outlines), in every look; a font size, gap,
 radius or colour that isn't a token. Phones and split view with the stress seed: NOTE, not FAIL (as in fit.py). So are sizes in a game that fitStage
 made smaller to fit the screen (no scrolling wins), except on the landscape iPad with the normal seed. A game zoomed below
-0.75 on the iPad with the normal seed is a NOTE too. Exemptions are listed here, each with its reason."""
+0.75 on the iPad with the normal seed is a NOTE too. Exemptions are listed here, each with its reason. The slides' preview on Sam's phone (.sw-prev) is a
+small picture of the student's screen, so its text has no smallest size; the slides' Back / Next bar (.sw-nav) stays put while the list scrolls under it."""
 import argparse, collections, os, re, subprocess, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, ".."))
 from playwright.sync_api import sync_playwright
@@ -63,7 +64,7 @@ JS = r"""([size, game, side, stress, only, BOARD, JOINED, MARKS]) => {
   const px = parseFloat(c.fontSize) * zoom(e), bold = +c.fontWeight >= 700, mark = e.closest(MARKS);
   if (only !== 'contrast') {
    const inGame = game && side !== 'T' && e.closest('main.stage') && !top && size === 'ipad' && !stress, sam = size !== 'desktop' && (side === 'T' ? size === 'ipad' && !stress && e.closest('main.stage') : !game && e.closest('main.rs, main.pl'));   // side T: Sam's own screen of a live game
-   const min = mark ? 0 : field && (size === 'phone') ? 16 : inGame ? 18 : sam ? 16 : 13;
+   const min = mark || e.closest('.sw-prev') ? 0 : field && (size === 'phone') ? 16 : inGame ? 18 : sam ? 16 : 13;
    if (px < min - .05) say('text-size', e, Math.round(px * 10) / 10 + ' < ' + min + (inGame ? ' (in a game)' : sam ? ' (mid-lesson)' : field ? ' (input)' : ''));
    if (/hidden|clip/.test(c.overflowX) && c.textOverflow !== 'ellipsis' && e.scrollWidth > e.clientWidth + 2 && !e.closest('.reel, .calledbar')) say('cut-off', e, e.scrollWidth + ' > ' + e.clientWidth);
    if (e.matches('button, .btn, .cell, .ty-box, .chip, .pill, .rs-tag, .kx-tag') && c.overflowX === 'visible' && e.scrollWidth > e.clientWidth + 2) say('spills', e, e.scrollWidth + ' > ' + e.clientWidth);
@@ -81,7 +82,7 @@ JS = r"""([size, game, side, stress, only, BOARD, JOINED, MARKS]) => {
   if (bw > 0 && !off(e) && !e.closest(BOARD) && !(e.closest(JOINED) && !e.closest('.seg, .rs-seg'))) { const p = back(e.parentElement); if (p) { const o = fade(e.parentElement) * +c.opacity, m = s => { const x = rgb(s); return over([x[0], x[1], x[2], x[3] * o], p); }; const k = Math.max(con(m(c.borderTopColor), p), con(m(c.backgroundColor), p)); if (k < 2.98) say('outline', e, k.toFixed(1) + ' < 3'); } }
  }
  if (only === 'contrast') return out;
- const fixed = e => { for (let a = e; a; a = a.parentElement) if (S(a).position === 'fixed' && a !== top) return true; return false; }, sticky = e => !!e.closest('header.bar');
+ const fixed = e => { for (let a = e; a; a = a.parentElement) if (S(a).position === 'fixed' && a !== top) return true; return false; }, sticky = e => !!e.closest('header.bar, .sw-nav')   /* .sw-nav: the slides' Back / Next, always on screen; the list scrolls under it */;
  const box = ctl.filter(e => !(top ? false : fixed(e))).map(e => [e, e.getBoundingClientRect()]);
  for (const [e, r] of box) {
   if (e.closest(BOARD) || e.closest('.gst-stripe')) continue;   // the demo guest's one thin line (a test keeps it thin); never on a student's screen
