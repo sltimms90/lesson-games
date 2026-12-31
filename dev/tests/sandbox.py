@@ -65,7 +65,7 @@ with sync_playwright() as p:
     t.on("dialog", lambda d: (errs.append("browser dialog: " + d.message), d.dismiss()))
     t.click("[data-a=tst-reset]"); t.click("[data-a=tst-reset-go]"); t.wait_for_timeout(1500)
     ids = sorted(ev(t, "__T.PACKS.map(p => p.id)"))
-    check(ids == ["demo-every", "demo-pair-every", "demox-lp1", "mia-lp8", "mia-lp9"], "reset: test lessons replaced by one Every game each: %s" % ids)
+    check(ids == ["demo-every", "demo-pair-every", "demo-slides", "demox-lp1", "mia-lp8", "mia-lp9"], "reset: test lessons replaced by one Every game each: %s" % ids)
     check(sorted(ev(t, "__T.RESULTS.map(r => r.id)")) == ["r2", "r3", "r5"], "reset deletes test results only")
     check(sorted(ev(t, "Object.keys(__T.SHEETS)")) == ["demox-lp1", "mia-lp9"], "reset clears test run sheet marks only")
     st = ev(t, "JSON.parse(JSON.stringify(__T.STUDENTS))")

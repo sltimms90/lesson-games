@@ -4,6 +4,7 @@ Also the class-link bar (#clsBar) on the lesson page and run sheet, from phone t
 The guest stripe and the Guests list (27 Nov), at the same sizes:  python3 fit.py guest
 The time cues (23 Dec): run sheet, plan and a game with each cue showing:  python3 fit.py cues
 The end check's carried button (27 Dec), one student and a pair:  python3 fit.py carried
+The "Show it" slides (30 Dec), every layout at its limits and a little over:  python3 fit.py slides
 The teacher watching a student on their own device (5 Dec): Spelling Test and Tower Defence (map):  python3 fit.py watch
 (18 Dec) the Spelling Test watch screen lists every word of a 20-word test (tap one to send the student to it): the list scrolls
 on its own, the current word near its top, rows at least 44 px tall; phone portrait (Sam's screen in person) must fit too."""
@@ -255,4 +256,63 @@ with sync_playwright() as p:
                 for n in range(2): pg.locator("[data-a=rs-nd]").nth(n).click(); same = same and pg.evaluate(KB) == b0
                 wide = pg.evaluate("document.documentElement.scrollWidth > innerWidth")
                 check(g0 == [True] * 3 and same and not wide and not errs, "%s carried (%s): side by side, nothing moves or spills %s %s" % (name, i, [g0, same, wide], errs[:1])); ctx.close()
+    # "Show it" slides (30 Dec): each layout at the brief's limits and a little over them, every tap, on the student's screen
+    # (its class link) at every size, with Sam's phone as the remote; then full screen on Sam's own device.
+    if not only or "slides" in only:
+        def ln(n, w="We love our stadium because Dad and Coach Lin help all of us there every single week of the year"): return w[:n].rsplit(" ", 1)[0] + "."
+        ED = {"watch":{"right":ln(50), "wrong":ln(52)}, "real":ln(60), "test":ln(82)}; PIC = "https://pics.example.org/ok.jpg"; DEAD = "https://pics.example.org/dead.jpg"
+        def deck(over):
+            c = 62 if over else 50; k = 1 if over else 0
+            return [{"id":"s1", "layout":"grammar", "title":"One of us or all of us" + (" at the stadium?" if over else "?"), "say":[ln(80)] * (4 + 4 * k), "examples":[ln(c)] * (3 + k), "moves":[ln(c)] * (3 + k), "right":ln(c), "wrong":ln(c), "zh":{"zh":"教練幫我們，我們的爸爸也幫我們。" * (1 + k), "en":ln(c)}, "edge":ED},
+              {"id":"s2", "layout":"skill", "title":"Give a good reason", "say":[ln(60)], "why":ln(80 + 20 * k), "turn":[ln(60 + 15 * k)] * (4 + k), "tip":ln(80 + 20 * k), "edge":ED},
+              {"id":"s3", "layout":"word", "title":"A new word", "say":[ln(60)], "word":LONG if over else "responsibility", "stress":"internationali**SA**tion" if over else "responsi**BIL**ity", "img":{"url":PIC, "search":"x"}, "sentence":ln(c)},
+              {"id":"s4", "layout":"word", "title":"No picture", "word":LONG if over else "responsibility", "img":{"url":DEAD, "search":"x"}, "sentence":ln(c), "edge":ED},
+              {"id":"s5", "layout":"sound", "title":"Two letters, one sound", "letters":"ough" if over else "igh", "words":["night", "bright", "light", "high", "tonight", "frightening"] + ["neighbourhood"] * (2 * k)},
+              {"id":"s6", "layout":"topic", "title":"Bangkok's water roads", "img":{"url":PIC, "search":"x"}, "ask":ln(60 + 20 * k), "story":[ln(60 + 15 * k)] * (6 + k), "edge":ED},
+              {"id":"s7", "layout":"topic", "title":"A clip", "clip":{"url":"https://youtu.be/jNQXAC9IVRw", "start":1, "end":9}, "ask":ln(60 + 20 * k), "story":[ln(60)] * 4},
+              {"id":"s8", "layout":"edge", "title":"Before you go", "page":"SB P.25", "edge":ED}]
+        # what spills: a box past the slide's edges, words wider than their box, a cut word; and the smallest and largest text on it
+        SLX = """() => { const el = document.querySelector('.sw'), B = el.getBoundingClientRect(), inn = el.firstElementChild, out = [], fs = [];
+          inn.querySelectorAll('*').forEach(k => { const q = k.getBoundingClientRect(); if (!q.width) return; if (q.top < B.top - 1 || q.bottom > B.bottom + 1 || q.left < B.left - 1 || q.right > B.right + 1) out.push(k.className || k.tagName);
+            if (!/IMG|IFRAME/.test(k.tagName) && k.clientWidth && k.scrollWidth > k.clientWidth + 1) out.push('wide ' + (k.className || k.tagName));
+            if ([...k.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && getComputedStyle(k).visibility !== 'hidden') fs.push(parseFloat(getComputedStyle(k).fontSize)); });
+          const d = document.documentElement; return { out: out.slice(0, 4), scroll: d.scrollHeight > innerHeight + 1 || d.scrollWidth > innerWidth + 1 || el.scrollHeight > el.clientHeight + 1, min: Math.round(Math.min(...fs) * 10) / 10, brk: el.classList.contains('brk') }; }"""
+        def spics(pg): pg.route("https://pics.example.org/**", lambda r: r.fulfill(body=JPG, content_type="image/jpeg") if "/ok" in r.request.url else r.fulfill(status=404, body="")); pg.route("https://www.youtube-nocookie.com/**", lambda r: r.fulfill(body="", content_type="text/html")); return pg
+        for over in (False, True):
+            pk = dict(pack, title="SFit", games=[], slides=deck(over), liveRoom="d" * 32); what = "a little over" if over else "at the limits"
+            ctx = b.new_context(viewport={"width":390, "height":844}); errs = []; t = spics(teacher(ctx, seed_db([pk]), errs)); go_lesson(t, "SFit", "Maximilian"); t.wait_for_timeout(300)
+            if not t.locator("#slSec").count(): t.click("[data-a=nav-games]"); t.wait_for_timeout(200)
+            t.click("#clsBar [data-a=clink]"); t.wait_for_selector("#slinkUrl"); u = t.input_value("#slinkUrl"); t.click("[data-a=clink-close]"); s = spics(student(ctx, u, errs)); s.wait_for_timeout(900)
+            for sl in pk["slides"]:
+                t.click("#slSec [data-id=%s]" % sl["id"]); t.wait_for_timeout(500); n = 0; bad = []; mins = {}; rem = []
+                while True:
+                    try: s.wait_for_function("([i, n]) => __T.UI.view === 'show' && __T.UI.sl.s.id === i && __T.UI.sl.step === n", arg=[sl["id"], n], timeout=5000)
+                    except Exception: bad.append("didn't follow %d" % n); break
+                    left = t.inner_text("#slLeft")
+                    for name, w, h in VIEWS + [("portrait", 820, 1180)]:
+                        s.set_viewport_size({"width":w, "height":h}); s.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))"); x = s.evaluate(SLX)
+                        if x["out"] or x["scroll"] or x["brk"]: bad.append((name, n, x))
+                        mins[name] = min(mins.get(name, 99), x["min"])
+                        if "All of this" in left: s.screenshot(path=os.path.join(HERE, "shots", "%s-slide-%s-%s%s.png" % (name, sl["id"], sl["layout"], "-over" if over else "")))
+                    r = t.evaluate("() => { const b = document.querySelector('[data-a=sw-next]').getBoundingClientRect(), d = document.documentElement; return [d.scrollWidth <= innerWidth, b.bottom <= innerHeight + 1 && b.height >= 44]; }")
+                    if r != [True, True]: rem.append((n, r))
+                    if "All of this" in left: break
+                    t.click("[data-a=sw-next]"); n += 1; t.wait_for_timeout(120)
+                big = mins.get("ipad", 0) >= (14 if over else 18)
+                check(not bad and big, "slide %s, %s, %d taps: whole on every screen, no scrolling, no cut word; smallest text %s %s" % (sl["layout"], what, n, mins, bad[:2]))
+                check(not rem, "…and on Sam's phone Next is always on screen, thumb-sized %s" % rem[:2])
+                t.click("[data-a=sw-close]"); t.wait_for_timeout(200)
+            s.close(); t.wait_for_timeout(300)
+            for name, w, h in VIEWS:
+                t.set_viewport_size({"width":w, "height":h}); t.evaluate("() => { __T.LIVE.peers = 0; }"); bad = []
+                for sl in pk["slides"]:
+                    t.evaluate("scrollTo(0, 0)"); t.click("#slSec [data-id=%s]" % sl["id"]); t.wait_for_timeout(350)
+                    if not t.locator("#slStage").count(): bad.append((sl["id"], "not full screen")); t.keyboard.press("Escape"); continue
+                    x = t.evaluate(SLX); xb = t.evaluate("() => { const q = document.querySelector('[data-a=sw-close]').getBoundingClientRect(); return innerWidth - q.right < 24 && q.top < 24 && q.width >= 44 && q.height >= 44; }")
+                    t.click("[data-a=sw-peek]"); t.wait_for_timeout(60); pk2 = t.evaluate("() => { const q = document.querySelector('.sw-peek').getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth + 1 && q.top >= 0 && q.bottom <= innerHeight + 1; }")
+                    if x["out"] or x["scroll"] or x["brk"] or not xb or not pk2: bad.append((sl["id"], x, xb, pk2))
+                    if sl["id"] in ("s1", "s3"): t.screenshot(path=os.path.join(HERE, "shots", "%s-slide-peek-%s%s.png" % (name, sl["id"], "-over" if over else "")))
+                    t.keyboard.press("Escape"); t.keyboard.press("Escape"); t.wait_for_timeout(120)
+                check(not bad, "%s, on Sam's own screen (%s): whole, ✕ top right, his lines fit when peeked %s" % (name, what, bad[:2]))
+            check(not errs, "slides: no page errors %s" % errs[:2]); ctx.close()
 done()
