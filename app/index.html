@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-Ycdz97XIUA9E+qXnUozWlgoNkvFXFjcTPGT7j4M6CjU='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-MNVBXn2H9ShOKfUhdSHepNCojdSvlk6ICQZtL+RjHQs='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1512,7 +1512,7 @@ var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email
 /* #i= is the iPad seat (22 Dec): its own key, so a class-link tab and the seat tab in one browser never share a screen state */
 var LKEY = /^#i=/.test(location.hash) ? "lessonGames.seat.v1" : STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "2ff0127606";   /* build id, stamped by dev/build.py */
+var APP_B = "5103207afb";   /* build id, stamped by dev/build.py */
 /* Spelling Test is off this list (19 Dec): it has no audio yet, so at home the student would see "Listen, then type the word" in
    silence. Links already sent still open (the student page doesn't check this list). */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "build", "spot", "odd", "phon", "bingo", "hilo"];
@@ -1524,7 +1524,26 @@ function saveLocal(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catc
 var UI = loadLocal(LKEY) || {};
 if(!UI.view) UI.view = "home";
 if(UI.sl && UI.sl.p && UI.view !== "show" && Date.now() - UI.sl.t0 > 6 * 3600e3) UI.sl = null;   /* a slide left up behind the plan or run sheet of an earlier lesson */
-function saveUI(){ saveLocal(LKEY, UI); if(!SMODE && !STUDENT_PAGE) tdBestScan(); }   /* tdBestScan: the Tower Defence safety net (20 Dec) */
+/* The saved screen is one for the whole browser, so a run sheet or plan tab that reloaded came back as the slide open in another
+   tab and took it over (1 Jan 2027). Each tab also notes its own page: with slides involved, a reload comes back to that.
+   TAB.fresh: a tab opened just now (or a duplicate of another), with no page of its own yet. */
+var TAB_KEY = "lessonGames.tab", TAB = { id:"", fresh:true };
+(function(){
+  if(STUDENT_PAGE) return;
+  var t = null; try{ t = JSON.parse(sessionStorage.getItem(TAB_KEY)); }catch(e){}
+  if(!t || typeof t.id !== "string" || !t.id){ TAB.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); return; }
+  TAB.id = t.id; TAB.fresh = false;
+  if(t.view === "show"){
+    if(!t.sl || !t.sl.gen || Date.now() - t.sl.t0 > 6 * 3600e3 || UI.slOff && UI.slOff.gen === t.sl.gen) return;
+    if(!UI.sl || UI.sl.gen !== t.sl.gen) UI.sl = t.sl;
+    UI.view = "show"; UI.packId = t.sl.p;
+  } else if(UI.view === "show"){
+    UI.packId = t.packId || null; UI.view = !t.packId ? "home" : ["sheet", "plan"].indexOf(t.view) !== -1 ? t.view : "pack";
+    if(UI.sl && (UI.view === "home" || UI.sl.p !== UI.packId)) UI.sl = null;
+  }
+})();
+function tabNote(){ try{ sessionStorage.setItem(TAB_KEY, JSON.stringify({ id:TAB.id, view:UI.view, packId:UI.packId || "", sl:UI.view === "show" && UI.sl || null })); }catch(e){} }
+function saveUI(){ saveLocal(LKEY, UI); if(!SMODE && !STUDENT_PAGE) tabNote(); if(!SMODE && !STUDENT_PAGE) tdBestScan(); }   /* tdBestScan: the Tower Defence safety net (20 Dec) */
 
 var PACKS = [], RESULTS = [], STORE = null, STATUS = "connecting", SLOW = false, LOADED = { packs:false, results:false, sheets:false, phaseb:false, students:false };
 var PHASEB = {};   /* pack id -> { pack_id, status: done|skip, at, by: chat|manual, note } (teacher only; see PHASE B) */
@@ -1832,6 +1851,7 @@ async function connect(){
    last email go too. */
 function signOutClear(){
   try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf("lessonGames.plan.") === 0 || k === "lessonGames.ui.v2" || k === "lessonGames.lastEmail" || k === LLOG_KEY || k === TDBEST_KEY || k === CUE_KEY) localStorage.removeItem(k); }); }catch(e){}
+  try{ sessionStorage.removeItem(TAB_KEY); }catch(e){}
   UI = {}; AUTH.email = ""; TD_BEST = null; CUE_OFF = {}; cuePaint();
 }
 async function connectSupabase(){
@@ -7741,25 +7761,30 @@ function liveOnGame(){ return UI.view === "play" && !!UI.run && LIVE_TYPES.index
   if(STUDENT_PAGE || !window.BroadcastChannel) return;
   try{ LIVE_TABS = new BroadcastChannel("lessonGames.liveTab"); }catch(e){ return; }
   LIVE.away = true;   /* until this tab knows it's the only one, or takes over */
-  var heard = false;
+  var heard = false, ready = false;   /* ready: the other tabs have had their time to answer */
   LIVE_TABS.onmessage = function(e){
     var d = e.data || {}; if(SMODE || d.id === LIVE.me) return;
-    if(d.t === "who"){ if(!LIVE.away) try{ LIVE_TABS.postMessage({ t:"live", id:LIVE.me }); }catch(x){} return; }
+    if(d.t === "who"){ if(!LIVE.away) try{ LIVE_TABS.postMessage({ t:"live", id:LIVE.me, sl:slUp() ? UI.sl.gen : "", tab:TAB.id }); }catch(x){} return; }
     if(d.t === "gone"){ if(!document.hidden) liveTakeOver(); return; }
     if(d.t !== "live") return;
-    heard = true; if(LIVE.away){ if(slUp() && !slOn()){ UI.sl = null; slBar(); } return; }   /* a slide kept behind this tab's plan: the live tab has it */
+    heard = true;
+    if(!ready && slOn() && d.sl && (TAB.fresh || d.tab === TAB.id)){   /* a new tab while the slides are up in another: it opens on the lesson page, and leaves them alone */
+      if(d.tab === TAB.id) TAB.id = LIVE.me;
+      UI.sl = null; UI.view = "pack"; tabNote(); render(); return;
+    }
+    if(LIVE.away){ if(slUp() && !slOn()){ UI.sl = null; slBar(); } return; }   /* a slide kept behind this tab's plan: the live tab has it */
     if(slUp() && d.sl !== UI.sl.gen){ var su = UI.sl, sp = getPack(su.p); su.rev = slRev(su); slSendOff({ p:su.p, gen:su.gen, t0:su.t0, rev:su.rev, room:sp && sp.liveRoom }); }
     if(slUp()){ if(!slOn()) UI.sl = null; saveUI(); }   /* the other tab decides what the student sees now */
     LIVE.away = true;
     try{ if(LIVE.chan) LIVE.chan.untrack(); }catch(x){}
     if(UI.view === "play" || slOn()) render(); else { livePaint(); slBar(); }
   };
-  function front(){ if(!document.hidden && !SMODE && (liveOnGame() || slOn())) liveTakeOver(); }
+  function front(){ if(ready && !document.hidden && !SMODE && (liveOnGame() || slOn())) liveTakeOver(); }
   document.addEventListener("visibilitychange", front);
   window.addEventListener("focus", front);   /* two windows side by side: the one being used */
   window.addEventListener("pagehide", function(){ if(!LIVE.away) try{ LIVE_TABS.postMessage({ t:"gone", id:LIVE.me }); }catch(x){} });
   try{ LIVE_TABS.postMessage({ t:"who", id:LIVE.me }); }catch(x){}
-  setTimeout(function(){ if(!heard && LIVE.away) liveTakeOver(); else front(); }, 400);
+  setTimeout(function(){ ready = true; if(!heard && LIVE.away) liveTakeOver(); else front(); }, 400);
 })();
 function liveNewRoom(){ var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function(x){ return ("0" + x.toString(16)).slice(-2); }).join(""); }
 function liveEnsureRoom(p){
