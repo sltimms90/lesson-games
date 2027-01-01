@@ -1,8 +1,11 @@
 """Missed-words warm-up (Quick game from the last three lessons' misses) and the progress view in a student folder."""
+import datetime
+import lg
 from lg import *
+lg.APP = lg.APP.replace("window.__T={", "window.__T={backPlan:backPlan,progressData:progressData,stuckWords:stuckWords,", 1)
 def pk(i, date, bank=""):
     return {"id":"mia-lp%d" % i, "student":"Mia", "lp":i, "title":"Mia · LP%d" % i, "date":date, "updatedAt":"x", "games":[], "bank":bank}
-packs = [pk(5, "2026-10-20"), pk(6, "2026-10-27", "castle | a king lives here\nbridge | you cross a river on it"), pk(7, "2026-11-03"), pk(8, "2026-11-10"), pk(9, "2026-11-17", "garden | flowers grow here")]
+packs = [pk(5, "2026-10-20"), pk(6, "2026-10-27", "castle | a king lives here\nbridge | you cross a river on it"), pk(7, "2026-11-03"), pk(8, "2026-11-10"), pk(9, "2026-11-15", "garden | flowers grow here")]
 def res(rid, pid, ty, at, items):
     return {"id":rid, "packId":pid, "gameId":"g1", "type":ty, "title":ty, "at":at, "summary":ty + " — test", "items":items}
 I = lambda item, ok, note="": {"item":item, "ok":ok, "note":note}
@@ -21,6 +24,7 @@ results = [
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width":1180, "height":820}); errs = []
+    ctx.clock.set_fixed_time(datetime.datetime(2026, 11, 12, 12, 0))   # bridge went right on 10 Nov: not back until the 16th
     t = teacher(ctx, seed_db(packs, results=results), errs); go_lesson(t, "Mia · LP9"); t.wait_for_timeout(300)
     picker(t); btn = t.locator("[data-a=qscope][data-v=missed]")
     check(btn.count() == 1, "Quick game offers Missed lately")
@@ -63,5 +67,19 @@ with sync_playwright() as p:
     ws = t.evaluate("__T.UI.run.st.words.map(w => w.w + '|' + (w.c||''))")
     check(t.evaluate("__T.UI.view") == "play" and sorted(x.split("|")[0] for x in ws) == ["castle", "climb", "market"] and "climb|Pick the action word" in ws, "Hangman built from them, the quiz question as climb's clue: %s" % ws)
     t.click("[data-a=finish-ask]"); t.click("[data-a=discard]"); t.wait_for_timeout(200)
+    # a word that kept coming up comes back about a week after its first right answer, then about three weeks after the next (1 Jan 2027)
+    bp = lambda *h: t.evaluate("h => { const r = __T.backPlan(h); return [r.n, r.due]; }", [[ok, d] for ok, d in h])
+    check(bp((False, "2026-11-01"), (True, "2026-11-10")) == [1, "2026-11-16"], "one right answer: back about a week later %s" % bp((False, "2026-11-01"), (True, "2026-11-10")))
+    check(bp((False, "2026-11-01"), (True, "2026-11-10"), (True, "2026-11-10"), (True, "2026-11-12")) == [1, "2026-11-16"], "right again too soon changes nothing")
+    check(bp((False, "2026-11-01"), (True, "2026-11-10"), (True, "2026-11-17")) == [2, "2026-12-07"], "right when it came back: then about three weeks")
+    check(bp((False, "2026-11-01"), (True, "2026-11-10"), (True, "2026-11-17"), (True, "2026-12-08")) == [3, ""], "right again: learned")
+    check(bp((False, "2026-11-01"), (True, "2026-11-10"), (True, "2026-11-17"), (False, "2026-12-08"), (True, "2026-12-15")) == [1, "2026-12-21"], "a miss starts it again")
+    check("back from Mon 16 Nov" in t.evaluate("() => { __T.UI.student = 'Mia'; const e = document.createElement('button'); e.dataset.a = 'student'; e.dataset.s = 'Mia'; document.body.appendChild(e); e.click(); e.remove(); return document.querySelector('.pg').textContent; }"), "the student page says when bridge comes back")
+    check(t.evaluate("__T.stuckWords(Object.assign({}, __T.PACKS.find(p => p.id === 'mia-lp9'), { date:'2026-11-17' })).map(w => w.w)") == ["castle", "market", "climb", "bridge"], "a lesson planned for the 17th already has bridge in Keeps coming up")
+    ctx.clock.set_fixed_time(datetime.datetime(2026, 11, 17, 12, 0)); t.reload(); t.wait_for_selector(".pg"); t.wait_for_timeout(300); pg = t.inner_text(".pg")
+    check("Back for a check" in pg and "bridge" in pg.split("Back for a check")[1] and "Got right last time" not in pg, "on the 17th bridge is back for a check")
+    many = t.evaluate("""() => { const P = __T.PACKS, R = __T.RESULTS; for (let i = 0; i < 9; i++) ['mia-lp5', 'mia-lp6', 'mia-lp7'].forEach((k, j) => R.push({ id:'z' + i + j, packId:k, type:'hangman', at:'2026-10-2' + (j + 1) + 'T03:00:00Z', items:[{ item:'word' + 'abcdefghi'[i], ok:j === 2 }] }));
+        return [__T.progressData('Mia').back.length, __T.stuckWords(P.find(p => p.id === 'mia-lp9')).length]; }""")
+    check(many == [5, 8], "at most five come back at a time, after the three still missed: %s" % many)
     check(not errs, "no page errors %s" % errs[:3])
 done()

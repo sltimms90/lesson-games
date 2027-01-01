@@ -19,6 +19,7 @@ blocks = {
  "cards": S + " = " + S + "\n" + LONG + " = " + LONG + "\nshort = long",
  "typeit": S + " (grow) = she grew up in the old fishing village by the sea\nthe past of go = went",
  "build": S + ".\nWhere did your grandmother grow up when she was a little girl? | make a question",
+ "listen": S + ".\n" + S + ". = " + " | ".join([S, S + " again", "My " + LONG + " grandmother", LONG]),
  "spot": "My grandmother always tell me wonderful stories about the old fishing village where she grow up. = My grandmother always tells me wonderful stories about the old fishing village where she grew up.\nShe don't like apples. = She doesn't like apples.",
  "match": "\n".join(["%s%d = %s" % (LONG, i, S) for i in range(8)]),
  "odd": "responsibility, temperature, *" + LONG + ", neighbourhood, photographer | " + S + "\napple, banana, *carrot, grape | carrot is a vegetable",

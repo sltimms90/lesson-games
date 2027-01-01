@@ -230,13 +230,13 @@ with sync_playwright() as p:
         check(it and it[0]["ok"] is True and "teacher" in it[0]["note"], "an answer the teacher accepted is ok in the saved items (noted as the teacher's call): %s" % it[:1])
         check(not errs, "no page errors %s" % errs[:2]); ctx.close()
 
-    # ---- Spelling Test isn't offered as a homework link (no audio at home yet)
+    # ---- Spelling Test is a homework link too (1 Jan 2027: the student's device says the words; listen.py)
     if on("sp"):
-        print("== Spelling Test: no homework link")
+        print("== Spelling Test: homework link")
         ctx, t, errs = fresh([mkpack("lily-lp9", [{"id":"sp1", "type":"spelling", "title":"Spell", "block":"kitchen\nbedroom", "options":{}},
                                                   {"id":"hm1", "type":"hangman", "title":"Hangman", "block":"castle = a big house", "options":{}}])])
         go_lesson(t, "Lily · LP9"); t.wait_for_timeout(300)
-        check(t.locator("[data-a=slink][data-g=sp1]").count() == 0, "no Homework link in the Spelling Test's ⋯ menu")
+        check(t.locator("[data-a=slink][data-g=sp1]").count() == 1, "a Homework link in the Spelling Test's ⋯ menu")
         check(t.locator("[data-a=slink][data-g=hm1]").count() == 1, "Hangman still has one")
         check(not errs, "no page errors %s" % errs[:2]); ctx.close()
 
@@ -356,7 +356,7 @@ with sync_playwright() as p:
         used = set(re.findall(r"var\((--[a-zA-Z0-9-]+)\)", css)); defined = set(re.findall(r"(--[a-zA-Z0-9-]+)\s*:", css))
         js = re.findall(r"<script>(.*?)</script>", lg.APP, re.S)[0]; defined |= set(re.findall(r"setProperty\(\s*[\"'](--[a-zA-Z0-9-]+)", js)) | set(re.findall(r"(--[a-zA-Z0-9-]+):", js))
         check(not (used - defined), "every CSS variable the style uses is defined %s" % sorted(used - defined))
-        NEW = ["cards", "typeit", "match", "whack", "cross", "snakes", "hilo", "typhoon", "battleships", "td", "build", "spot", "odd", "dice", "phon"]
+        NEW = ["cards", "typeit", "match", "whack", "cross", "snakes", "hilo", "typhoon", "battleships", "td", "build", "spot", "odd", "dice", "phon", "listen"]
         ctx, t, errs = fresh([mkpack("lily-lp9", [{"id":"bs1", "type":"battleships", "title":"Battleships", "block":"", "options":{"size":8, "fleet":"4, 3, 3, 2"}}])])
         go_lesson(t, "Lily · LP9"); t.wait_for_timeout(300)
         CONTRAST = """([look, names]) => { document.documentElement.setAttribute('data-look', look);
