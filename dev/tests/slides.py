@@ -183,9 +183,23 @@ with sync_playwright() as p:
     check(was == "sdone" and gone(s, "sdone") and "Well done" in s.inner_text("#app"), "over a finished game: ✕ goes back to Well done (%s)" % was)
     # ---- a teacher's reload, a second tab
     t.click("#slSec [data-id=s1]"); wait(s, "s1", 0); nxt(t, 2); wait(s, "s1", 2); rev = ev(s, "__T.UI.sl.rev")
-    t2 = pics(teacher(ctx, seed_db([MIA, PLAIN]), errs)); wait(t2, "s1", 2, 8000); t2.wait_for_timeout(600); check("another tab" in t.inner_text("#app") and view(s) == ["show", "s1", 2], "a second teacher tab brought to the front carries the same slide on, without closing it on her screen")
-    (t2.click("[data-a=sw-peek]") if t2.locator("#slStage").count() else None); nxt(t2) if t2.locator("[data-a=sw-next]").count() else t2.keyboard.press("ArrowRight"); check(wait(s, "s1", 3), "…and moves it")
-    t.click("[data-a=live-here]"); check(wait(s, "s1", 2), "…and hands them back"); t2.click("[data-a=sw-close]"); lesson(t2); t2.wait_for_timeout(400)
+    tab = lambda x: ev(x, "[__T.UI.view, __T.LIVE.away]"); UP = ["show", "s1", 2]
+    def front(a, *o):
+        for x in o: hide(x); ev(x, "window.dispatchEvent(new Event('blur'))")
+        hide(a, False); ev(a, "window.dispatchEvent(new Event('focus'))"); a.wait_for_timeout(500)
+    hide(t); t2 = pics(teacher(ctx, seed_db([MIA, PLAIN]), errs)); t2.wait_for_timeout(900)
+    check(tab(t2) == ["pack", True] and tab(t) == ["show", False] and view(s) == UP, "a tab opened while the slides are up in another: on the lesson page, and the slide stays (%s)" % tab(t2))
+    t2.click("[data-a=home]"); t2.wait_for_timeout(400); check(view(s) == UP, "…also when that tab goes Home"); t2.click("[data-a=open][data-id=mia-lp9] >> nth=0"); t2.wait_for_timeout(300)
+    for v, a in (("plan", "pl-open"), ("sheet", "rs-open")):
+        if tab(t2)[0] != v: t2.click("[data-a=%s] >> nth=0" % a); t2.wait_for_timeout(300)
+        ok = view(s) == UP
+        for _ in range(2): front(t, t2); ok = ok and view(s) == UP and tab(t) == ["show", False]; front(t2, t); ok = ok and view(s) == UP and tab(t2) == [v, True]
+        check(ok, "slide tab and %s tab, back and forth: her screen never changes" % v)
+        t2.reload(); t2.wait_for_timeout(1000); check(tab(t2) == [v, True] and view(s) == UP and tab(t) == ["show", False], "the %s tab reloads on its own page, not on the slide (%s)" % (v, tab(t2)))
+    t2.click("[data-a=nav-games]"); t2.wait_for_timeout(200)
+    front(t, t2); t.reload(); check(wait(t, "s1", 2, 8000) and peers(t, 1), "the slide tab reloads on its slide with the other tab open"); t.wait_for_timeout(500); check(tab(t) == ["show", False] and view(s) == UP, "…still the live one")
+    d = ctx.new_page(); d.add_init_script("if (!sessionStorage.getItem('lessonGames.tab')) sessionStorage.setItem('lessonGames.tab', %s); window.__MOCK = %s;" % (json.dumps(ev(t, "sessionStorage.getItem('lessonGames.tab')")), json.dumps({"db":seed_db([MIA, PLAIN]), "session":{"user":{"email":"t@x"}}})))
+    pics(d); route(d); d.goto("https://sltimms90.github.io/lesson-games/app/"); d.wait_for_timeout(900); check(tab(d) == ["pack", True] and tab(t) == ["show", False] and view(s) == UP, "the slide tab duplicated: the copy opens on the lesson page"); d.close(); ev(t, REC)
     check(view(s) == ["show", "s1", 2], "a second teacher tab on the lesson leaves the slide alone")
     t2.click("#slSec [data-id=s4]"); check(wait(s, "s4", 0), "…until a slide is opened there"); t.wait_for_timeout(300)
     check("another tab" in t.inner_text("#app") and t.locator("[data-a=live-here]").count() == 1, "the first tab says the slides are live in the other one")

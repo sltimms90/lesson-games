@@ -133,6 +133,8 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # `<pack>_slides` results row; say / source never sent; guests. Layouts: fit.py slides; poison: hostile.py.
                                         # 1 Jan 2027: plan / run sheet with the slide still up, carry on, the student's page reporting a
                                         # failed picture, double taps, previews not "shown", the joined button, grammar steps
+                                        # Several tabs: a tab opened, reloaded or duplicated while the slides are up in another keeps to
+                                        # its own page (sessionStorage `lessonGames.tab`) and never takes the slide over
     python3 carried.py                  # 27 Dec: the "carried" mark on the end check: which lines have the button, carried / not done /
                                         # met · part · not clearing each other, the Phase B reading, a pair, the red Close cue, phone +
                                         # iPad, nothing on student pages, links or live messages. Layout: fit.py carried
