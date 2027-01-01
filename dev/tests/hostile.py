@@ -278,7 +278,7 @@ with sync_playwright() as p:
     for over in ({"r":"s", "v":"play"}, {"r":"t", "v":"end"}, {"r":"t", "v":"play", "sid":"s2"}, {"r":"t", "v":"play", "gen":"other"}, {"r":"t", "v":"loadVideoById"}, {"r":"t", "v":"play", "args":["x"]}): ts.evaluate(SLV, over)
     ss.evaluate("() => { for (const d of ['{', 'null', '{\"event\":\"infoDelivery\",\"info\":{\"playerState\":1}}', 5]) window.postMessage(d, '*'); }"); ss.wait_for_timeout(300)
     check(fr.evaluate("log.filter(x => x !== 'listening').length") == l0 and "Finished" in vt(), "her player gets only play and pause for the slide that is up, and a message from anywhere but the player counts for nothing")
-    ts.evaluate("x => { __T.PACKS.find(p => p.id === 'mia-lp9').slides[0].title = x; }", X); ts.click("header [data-a=sw-to][data-v=sheet]"); ts.wait_for_selector("#slBar"); check(ts.evaluate("window.__pwn") is None and ts.locator("#slBar img").count() == 0 and "<img" in ts.inner_text("#slBar"), "a title full of markup is plain text in the bar")
+    ts.evaluate("x => { __T.PACKS.find(p => p.id === 'mia-lp9').slides.forEach(y => { y.title = x; }); }", X); ts.click("header [data-a=sw-to][data-v=sheet]"); ts.wait_for_selector("#slBar"); check(ts.evaluate("window.__pwn") is None and ts.locator("#slBar img").count() == 0 and "<img" in ts.inner_text("#slBar"), "a title full of markup is plain text in the bar")
     check(not es, "no page errors (slides) %s" % es[:3]); ctxs.close()
     # the real page, untouched: it runs under its CSP, and injected inline code is blocked
     raw = open(ROOT + "/index.html", encoding="utf-8").read()
