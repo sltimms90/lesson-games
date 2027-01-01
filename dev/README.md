@@ -131,6 +131,9 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # awake: Resume brings back the student's waves; Start over doesn't; a game started before the
                                         # class link goes to the student's screen on Resume
 
+    python3 home.py                     # 1 Jan 2027: the home page's day list by run sheet start time; Now / Next (today only, finished run sheets out)
+    python3 listen.py                   # 1 Jan 2027: Listening (build / meaning, Slowly, Show me, Play as Listening, Add a game, class link: only the
+                                        # student's screen speaks) and the Spelling Test homework link's voice (a stand-in voice writes down what it's asked)
     python3 slides.py                   # 30 Dec: "Show it" slides (packs.data.slides). Class link + iPad seat follow Sam tap by tap; Back; ✕ puts
                                         # the student's screen back; reloads, two tabs, drops; alone = full screen + ⋯ peek; dead picture,
                                         # Find a picture, a pasted link kept through a re-save; plan label + run sheet "slide" key; the
@@ -191,6 +194,16 @@ Word source scopes (`UI.qScope`): `sp:<game id>` / `spm:<game id>` (`spScopeWord
 first test for `SP_PRESEL` (hangman, anagrams, typeit) unless a source was tapped in this picker (`UI.pick.ss`). Words carry
 `alt` ("colour / color"), which only the Spelling Test and Type the Answer recipes use.
 `lg.overflow()` skips elements inside a box that scrolls on its own (the word list), so a 20-word list isn't "off-screen".
+
+Listening (`listen`, 1 Jan 2027): `parseListen`, one sentence per line. `Sentence.` (other orders after ` / `) is built from tiles;
+`Sentence. = right meaning | wrong | wrong` (two to four, the right one first, mixed on screen) is tapped. A Sentence Builder block
+works unchanged (its `| hint` is dropped); `playListen` makes that copy. `st.said` / `st.n` say each sentence once. The voice is the
+device's (`phSay`). Spelling Test homework: `spSays()` is true only on a homework link (never class link, seat or Sam's screen);
+`slinkData` adds `options.ex`, the word bank's example sentences that hold the word, for 💬 In a sentence.
+
+Words that come back (1 Jan 2027): `backPlan` over a word's results: right once → back after `BACK_DAYS[0]` days, right when due →
+after `BACK_DAYS[1]`, right again → learned; a miss starts over. `progressData(name, day).back` (at most `BACK_MAX`) joins
+`stuckWords`, so "Keeps coming up" in Add a game includes them. Nothing is stored: it's worked out from the results each time.
 
 Score pad: `SPAD` / `spadHtml` / `spadHandle`. Typing stays on the screen; + − = and ↺ 0 become the game's own act (`tp-padop`,
 `tp-add`, `td-coins` with a signed amount), so Undo and the live screens take them like any tap. Tower Defence grants may be
