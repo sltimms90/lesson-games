@@ -1389,8 +1389,8 @@ button.bs-c:hover{box-shadow:inset 0 0 0 2px var(--c-battleships)}
 .sw-why{font-size:1.1em}
 .sw-talk{display:flex;flex-direction:column;text-align:left;font-size:1.25em}
 .sw-turn,.sw-wait{display:flex;flex-direction:column;gap:.35em}
-.sw-wait{padding:.35em calc(1em + 3px) 0}
-.sw-wait.all{padding:calc(.7em + 3px) calc(1em + 3px)}
+.sw-wait{padding:.35em 1em 0;border:solid transparent;border-width:0 3px}
+.sw-wait.all{padding:.7em 1em;border-width:3px}
 .sw-turn{position:relative;padding:.7em 1em;border-radius:var(--r3);background:var(--surface);border:3px solid var(--ball)}
 .sw-turn::after{content:"";position:absolute;left:1.4em;bottom:calc(-.45em - 3px);width:.8em;height:.8em;background:var(--surface);border:solid var(--ball);border-width:0 3px 3px 0;transform:rotate(45deg)}
 .sw-tip{margin-top:.4em}
