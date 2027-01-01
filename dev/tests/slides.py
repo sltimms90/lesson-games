@@ -10,11 +10,16 @@
     lesson and a reload, and can be taken back; data:, http: and web-page links; YouTube and other clips
   - the plan's "Show it — [title]" and the run sheet's "slide" key open the right slide and tick nothing
   - the results row: which were shown and first when, and in no score, history, points, missed word or Phase B
+  - 1 Jan 2027: the plan and run sheet with the slide still up (same step, a bar with the way back), and carrying on a slide opened
+    again; the student's page says when its picture failed (slp); a double tap stops at the next slide; a look before the lesson
+    isn't "shown"; a button when a student joins a full-screen slide; grammar steps one under the other
   - guests and homework links; fit in fit.py, poisoned messages in hostile.py"""
 import json, os, re, datetime
 import lg
 lg.APP = lg.APP.replace("var SL_GRACE = 8000", "var SL_GRACE = 1200", 1).replace("var SEAT_HOLD = 90000;", "var SEAT_HOLD = 1500;", 1)
 lg.APP = lg.APP.replace("window.__T={", "window.__T={get SLLOG(){return SLLOG},slPub:slPub,slBeats:slBeats,slClip:slClip,slUrl:slUrl,slPasted:slPasted,slLetters:slLetters,slStress:slStress,backupData:backupData,lessonResultsText:lessonResultsText,lessonPoints:lessonPoints,pbSignal:pbSignal,getPack:getPack,get RAW(){return RAW},scopeApply:scopeApply,", 1)
+HOP = "Date.now() - SLP.hop.at < SL_HOP"; assert lg.APP.count(HOP) == 1 and "SL_HOP = 400" in lg.APP
+lg.APP = lg.APP.replace(HOP, "Date.now() - SLP.hop.at < (window.__hop || 0)", 1)   # off, so the other checks can tap quickly; the real 400 ms in its own section
 from lg import *
 TODAY = datetime.date.today().isoformat(); TOMORROW = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
 ROOM = "c" * 32; SHOTS = os.path.join(HERE, "shots"); os.makedirs(SHOTS, exist_ok=True)
@@ -29,7 +34,7 @@ S6 = {"id":"s6", "layout":"skill", "title":"Give a reason", "say":["SAYSECRET li
 S7 = {"id":"s7", "layout":"edge", "title":"Before you go", "page":"SB P.25", "say":"SAYSECRET one string.", "edge":{"watch":{"right":"There are two lamps.", "wrong":"There have two lamps."}, "real":"There’s two lamps.", "test":"Look at the noun."}}
 SLIDES = [S1, S2, S3, S4, S5, S6, S7]
 SECRETS = ["SAYSECRET", "SOURCESECRET", "SEARCHSECRET", "NOTESECRET", "PARTSECRET", "TAPE"]
-SHEET = {"student":"Mia", "lp":9, "date":TODAY, "start":"17:00", "length":40, "format":"online", "blocks":[
+SHEET = {"student":"Mia", "lp":9, "date":TODAY, "start":"00:00", "length":40, "format":"online", "blocks":[
   {"label":"0 Arrival", "mins":10, "lines":[{"type":"cue", "label":"0A Hello"}, {"type":"cue", "label":"0B Gone", "slide":"s99"}]},
   {"label":"1 Grammar", "mins":20, "lines":[{"type":"cue", "label":"1A One of us", "slide":"s1"}, {"type":"cue", "label":"1B Words", "slide":"s2"}, {"type":"app", "label":"1B Castle words", "game":"g1"}, {"type":"box", "text":"tip given", "slide":"s7"}]}]}
 GAMES = [{"id":"g1", "type":"hangman", "title":"Castle words", "block":"cat | a pet that says meow\ndog | a pet that barks", "options":{}}, {"id":"g2", "type":"cards", "title":"Rooms", "block":"you cook here = kitchen\nyou sleep here = bedroom", "options":{}}]
@@ -75,6 +80,9 @@ def class_url(t):
 def peers(t, n):
     try: t.wait_for_function("n => __T.LIVE.peers === n", arg=n, timeout=6000); return True
     except Exception: return False
+def pick(t, sid):
+    """A slide from the remote's list, brought to the middle first (the Back / Next bar stays put at the bottom)."""
+    ev(t, "i => document.querySelector(`.sw-list [data-id=${i}]`).scrollIntoView({ block:'center' })", sid); t.click(".sw-list [data-id=%s]" % sid)
 def nxt(t, n=1):
     for _ in range(n): t.click("[data-a=sw-next]"); t.wait_for_timeout(60)
 
@@ -132,16 +140,16 @@ with sync_playwright() as p:
     check(r[0][0] < r[1][0] < r[2][0] and r[0][1] > 300, "…in that order, the picture large (%s)" % r)
     s.screenshot(path=SHOTS + "/slides-word.png")
     t.click("[data-a=sw-back]"); check(wait(s, "s1", 6), "Back from the start of a slide returns to the end of the one before")
-    t.click(".sw-list [data-id=s5]"); check(wait(s, "s5", 0) and "What are they selling?" in seen(s) and "Long ago" not in seen(s), "any slide by its name: a topic opens with its picture and question")
+    pick(t, "s5"); check(wait(s, "s5", 0) and "What are they selling?" in seen(s) and "Long ago" not in seen(s), "any slide by its name: a topic opens with its picture and question")
     nxt(t); wait(s, "s5", 1); fs = ev(s, "parseFloat(getComputedStyle(document.querySelector('.sw-lines p')).fontSize)")
     check("Long ago" in seen(s) and "by boat" in seen(s) and fs >= 40, "the story on the next tap, readable from a metre (%d px)" % fs)
-    t.click(".sw-list [data-id=s6]"); wait(s, "s6", 0); check(all(x in seen(s) for x in ["A reason is", "I like the garden", "Then ask back"]) and s.locator(".sw-turn").count() == 1, "a speaking skill: all at once, Sam's turn as a bubble")
+    pick(t, "s6"); wait(s, "s6", 0); check(all(x in seen(s) for x in ["A reason is", "I like the garden", "Then ask back"]) and s.locator(".sw-turn").count() == 1, "a speaking skill: all at once, Sam's turn as a bubble")
     s.screenshot(path=SHOTS + "/slides-skill.png")
-    t.click(".sw-list [data-id=s7]"); wait(s, "s7", 0); x0 = seen(s); nxt(t); wait(s, "s7", 1); x1 = seen(s); nxt(t); wait(s, "s7", 2); x2 = seen(s)
+    pick(t, "s7"); wait(s, "s7", 0); x0 = seen(s); nxt(t); wait(s, "s7", 1); x1 = seen(s); nxt(t); wait(s, "s7", 2); x2 = seen(s)
     check("SB P.25" in x0 and "Watch out" in x0 and "Real English" not in x0 and "Real English" in x1 and "In the test" not in x1 and "In the test" in x2 and "Watch out" in x2, "tips only: Watch out, Real English, In the test, one tap each, each staying")
     check(t.locator("[data-a=sw-next]").is_disabled() and "Last slide" in t.inner_text("#slNext") and "one string" in t.inner_text("#slSay"), "the last slide says so; say as one plain string works")
     # ---- the student can't move anything
-    t.click(".sw-list [data-id=s4]"); wait(s, "s4", 0); s.click(".sw-tile >> nth=0"); s.wait_for_timeout(150)
+    pick(t, "s4"); wait(s, "s4", 0); s.click(".sw-tile >> nth=0"); s.wait_for_timeout(150)
     check(s.locator(".sw-tile.on mark").all_inner_texts() == ["oa"], "a sound tile answers a tap: the letters light up")
     s.click(".sw-tile >> nth=2"); check(s.locator(".sw-tile.on").count() == 1 and s.inner_text(".sw-tile.on") == "road", "…one at a time")
     s.screenshot(path=SHOTS + "/slides-sound.png")
@@ -293,6 +301,98 @@ with sync_playwright() as p:
     check({"s1", "s2", "s3"} <= {x["id"] for x in ev(t, "__MOCK.db.results['mia-lp9_slides'].data.shown")}, "an older copy of the row arriving late loses nothing")
     ctx.close()
 
+    # ================ 1 Jan 2027: six fixes ================
+    # ---- 1. the plan and run sheet with the slide still up
+    ctx = b.new_context(viewport={"width":390, "height":844}); t = pics(teacher(ctx, seed_db([MIA, PLAIN]), errs)); lesson(t); url = class_url(t); s = pics(student(ctx, url, errs)); peers(t, 1); ev(t, REC)
+    t.click("#slSec [data-id=s1]"); wait(s, "s1", 0); nxt(t, 2); wait(s, "s1", 2); gen = ev(s, "__T.UI.sl.gen")
+    def same(w): s.wait_for_timeout(250); return view(s) == ["show", "s1", 2] and ev(s, "__T.UI.sl.gen") == gen and w
+    t.click("header [data-a=sw-to][data-v=sheet]"); t.wait_for_selector("main.rs"); check(same("Mia" in t.inner_text("#slBar") and "screen" in t.inner_text("#slBar")), "run sheet from the slide: her slide stays at the same step, and a bar says so: %r" % t.inner_text("#slBar"))
+    t.click(".rs-tk >> nth=0"); t.wait_for_timeout(200); check(same(t.locator(".rs-tk.y").count() == 1 and t.locator("#slBar").count() == 1), "ticking a line leaves it alone")
+    t.click("[data-a=pl-open]"); t.wait_for_selector("#plDoc h2", timeout=6000); check(same(t.locator("#slBar").count() == 1), "on to the plan: still up")
+    t.screenshot(path=SHOTS + "/slides-held.png"); t.reload(); t.wait_for_selector("#slBar", timeout=8000); peers(t, 1); t.wait_for_timeout(500); check(same(True), "Sam's page reloads on the plan: still up"); ev(t, REC)
+    t.evaluate("scrollTo(0, document.documentElement.scrollHeight)"); br = ev(t, "() => { const a = document.getElementById('slBar').getBoundingClientRect(), l = [...document.querySelectorAll('#plDoc *')].pop().getBoundingClientRect(); return [Math.round(a.bottom) === innerHeight, l.bottom <= a.top + 1, document.documentElement.scrollWidth <= innerWidth]; }"); check(br == [True] * 3, "the bar hides nothing at the end of the page %s" % br)
+    t.click("[data-a=sw-return]"); check(wait(t, "s1", 2) and t.locator("#slSay").count() == 1 and t.locator("#slBar").count() == 0 and same(True), "Back to slide: the same step, as the remote"); nxt(t); check(wait(s, "s1", 3), "…and it moves on from there")
+    t.click("header [data-a=sw-to][data-v=plan]"); t.wait_for_selector("#plDoc [data-g=s5]"); t.click("#plDoc [data-g=s1]"); check(wait(t, "s1", 3), "the slide's own link in the plan goes back to it too, at its step")
+    t.click("header [data-a=sw-to][data-v=plan]"); t.wait_for_selector("#plDoc [data-g=s5]"); t.click("#plDoc [data-g=s5]"); check(wait(s, "s5", 0) and ev(s, "__T.UI.sl.gen") == gen, "another slide's link changes the slide without a waiting screen in between")
+    t.click("header [data-a=sw-to][data-v=sheet]"); t.wait_for_selector("#slBar"); s2 = s; s2.reload(); check(wait(s, "s5", 0, 6000), "the student reloads while he is on the run sheet: still the slide"); peers(t, 1)
+    t.click("[data-a=nav-games]"); t.wait_for_timeout(300); check(view(s)[:2] == ["show", "s5"] and t.locator("#slSec .item.on").count() == 1, "the lesson page: still up, and marked in the list")
+    t.click("#slBar [data-a=sw-close]"); check(gone(s, "sready") and ev(t, "__T.UI.view") == "pack" and t.locator("#slBar").count() == 0, "✕ on the bar clears her screen")
+    t.click("#slSec [data-id=s2]"); wait(s, "s2", 0); t.click("header [data-a=sw-to][data-v=sheet]"); t.click("[data-a=nav-games]"); t.click("[data-a=play][data-g=g1]"); s.wait_for_selector(".keys", timeout=5000); check(ev(s, "!__T.UI.sl") and t.locator("#slBar").count() == 0, "starting a game closes the slide")
+    t.click("header [data-a=lesson]"); t.wait_for_timeout(200); t.click("#slSec [data-id=s2]"); wait(s, "s2", 0); t.click("header [data-a=sw-to][data-v=sheet]"); t.click("[data-a=home]"); check(gone(s, "play") and t.locator("#slBar").count() == 0, "leaving the lesson closes it")
+    check(not [k for k in SECRETS if k in json.dumps(ev(t, "__msgs"))] and not clean(s), "still nothing of his in any message or on her page")
+    # a second tab on the plan, the slide in the first: as before
+    t.click("text=Mia · LP9 >> nth=0"); t.wait_for_timeout(300); t.click("header [data-a=lesson]") if ev(t, "__T.UI.view") == "play" else None; t.wait_for_timeout(200); lesson(t); t.click("#slSec [data-id=s6]"); wait(s, "s6", 0); t2 = pics(teacher(ctx, seed_db([MIA, PLAIN]), errs)); t2.wait_for_timeout(900); t2.click("[data-a=sw-close]") if t2.locator("[data-a=sw-close]").count() else None; lesson(t2); t.bring_to_front(); t.click("[data-a=live-here]") if t.locator("[data-a=live-here]").count() else None; wait(s, "s6", 0)
+    t2.click("[data-a=pl-open]"); t2.wait_for_selector("#plDoc h2"); t2.click("[data-a=rs-open]"); t2.wait_for_timeout(400); check(view(s) == ["show", "s6", 0] and t2.locator("#slBar").count() == 0, "the plan and run sheet in a second tab don't disturb the slide")
+    t.click("header [data-a=sw-to][data-v=sheet]"); t.wait_for_selector("#slBar"); t2.click("[data-a=nav-games]"); t2.click("#slSec [data-id=s4]"); check(wait(s, "s4", 0), "a slide opened in the second tab takes over"); t.wait_for_timeout(300); check(t.locator("#slBar").count() == 0, "…and the first tab's bar goes")
+    t2.close(); ctx.close()
+    # carry on from where it was
+    ctx = b.new_context(viewport={"width":390, "height":844}); t = pics(teacher(ctx, seed_db([MIA]), errs)); lesson(t); url = class_url(t); s = pics(student(ctx, url, errs)); peers(t, 1)
+    t.click("#slSec [data-id=s1]"); nxt(t, 4); wait(s, "s1", 4); t.click("[data-a=sw-close]"); gone(s, "sready"); t.click("#slSec [data-id=s1]"); check(wait(s, "s1", 0) and "Carry on from tap 4 of 6" in t.inner_text(".sw-was"), "opened again: from its start, with the offer to carry on")
+    t.click("[data-a=sw-was]"); check(wait(s, "s1", 4) and t.locator("[data-a=sw-was]").count() == 0, "Carry on goes to that step")
+    t.click("[data-a=sw-close]"); t.click("#slSec [data-id=s1]"); nxt(t); check(wait(s, "s1", 1) and t.locator("[data-a=sw-was]").count() == 0, "starting over instead puts the offer away"); t.click("[data-a=sw-close]")
+    t.click("#slSec [data-id=s2]"); check(wait(s, "s2", 0) and t.locator("[data-a=sw-was]").count() == 0, "a slide not opened before has no offer"); t.click("[data-a=sw-close]"); s.close(); peers(t, 0)
+    t.click("#slSec [data-id=s1]"); t.wait_for_selector("#slStage"); check("Carry on from tap 1 of 6" in t.inner_text(".sw-chip"), "full screen: a small button offers it"); t.click(".sw-chip"); check(view(t) == ["show", "s1", 1] and t.locator(".sw-chip").count() == 0, "…and only that button, not a tap on the slide")
+    t.click("[data-a=sw-peek]"); t.click(".sw-peek [data-v=plan]"); t.wait_for_selector("#slBar"); check("Slide still open" in t.inner_text("#slBar"), "alone: the plan from the ⋯ panel"); t.click("[data-a=sw-return]"); check(wait(t, "s1", 1) and t.locator("#slStage").count() == 1 and t.locator("#slSay").count() == 0, "…and back to the full-screen slide, without his lines"); t.click("[data-a=sw-peek]"); t.click(".sw-peek [data-v=sheet]"); t.wait_for_selector("#slBar")
+    t.evaluate("() => { __T.UI.sl.t0 -= 7 * 3600e3; }"); t.click(".rs-tk >> nth=0"); t.click("[data-a=pl-open]"); t.wait_for_selector("#plDoc h2"); t.reload(); t.wait_for_selector("#plDoc h2", timeout=8000); check(t.locator("#slBar").count() == 0, "a slide left up hours ago is gone when the app is opened again"); ctx.close()
+
+    # ---- 2. the picture fails on the student's screen only
+    ctx = b.new_context(viewport={"width":390, "height":844}); t = pics(teacher(ctx, seed_db([MIA]), errs)); lesson(t); url = class_url(t); s = pics(student(ctx, url, errs)); s.route("https://pics.example.org/ok*", lambda r: r.fulfill(status=429, body="slow down")); peers(t, 1); ev(s, REC)
+    t.click("#slSec [data-id=s5]"); wait(s, "s5", 0); t.wait_for_function("document.querySelector('#slTool.warn')", timeout=5000)
+    check("on Mia’s screen" in t.inner_text("#slTool") and "without the picture" in t.inner_text("#slSt") and t.locator("#slFind").count() == 1 and t.locator(".sw-prev img").count() == 1 and s.locator(".sw img").count() == 0, "fails only on her side: his page says so and offers Find a picture: %r" % t.inner_text("#slTool")[:60])
+    ms = [m for m in ev(s, "__msgs") if m["t"] == "slp"]; check(ms and all(set(m) <= {"t", "gen", "sid", "h", "v", "from", "r", "b"} and re.match(r"^[0-9a-f]{1,8}$", m["h"]) for m in ms) and len(ms) <= 3, "her page sends only the slide's id and ok / bad, no address (%d)" % len(ms))
+    t.click("header [data-a=sw-to][data-v=sheet]"); check("without the picture" in t.inner_text("#slBar"), "the bar says it too"); t.click("[data-a=sw-return]"); t.wait_for_selector("#slTool.warn")
+    t.reload(); wait(t, "s5", 0, 8000); peers(t, 1); ok = True
+    try: t.wait_for_selector("#slTool.warn", timeout=5000)
+    except Exception: ok = False
+    check(ok, "his page reloads: told again")
+    t.fill("#slPic", "https://pics.example.org/pasted2.jpg"); t.click("[data-a=sw-pic]"); s.wait_for_selector(".sw-pic img", timeout=5000); t.wait_for_timeout(400); check(t.locator("#slTool.warn").count() == 0 and "without" not in t.inner_text("#slSt"), "a pasted picture that does load there clears the notice")
+    pick(t, "s2"); wait(s, "s2", 0); t.wait_for_selector("#slTool.warn"); s.close(); peers(t, 0); t.wait_for_timeout(200); check(t.locator("#slTool.warn").count() == 0, "she leaves: no notice about a screen that isn't there"); ctx.close()
+
+    # ---- 3. a double tap stops at the next slide
+    ctx = b.new_context(viewport={"width":390, "height":844}); t = pics(teacher(ctx, seed_db([dict(MIA, slides=[S5, S1, S6])]), errs)); lesson(t); url = class_url(t); s = pics(student(ctx, url, errs)); peers(t, 1); ev(t, "window.__hop = 400")
+    t.click("#slSec [data-id=s5]"); wait(s, "s5", 0); t.dblclick("[data-a=sw-next]"); t.wait_for_timeout(60); check(view(t) == ["show", "s1", 0], "a double tap over the end of a slide stops at the start of the next %s" % view(t))
+    t.wait_for_timeout(420); t.dblclick("[data-a=sw-next]"); check(view(t) == ["show", "s1", 2], "within a slide both taps count"); t.click("[data-a=sw-back]"); t.click("[data-a=sw-back]"); t.dblclick("[data-a=sw-back]"); check(view(t) == ["show", "s5", 1], "backwards too %s" % view(t))
+    s.close(); peers(t, 0); t.click("[data-a=sw-mode][data-v=full]"); t.wait_for_timeout(420); t.keyboard.press("ArrowRight"); t.keyboard.press("ArrowRight"); check(view(t) == ["show", "s1", 0], "the arrow keys too"); t.wait_for_timeout(420); t.keyboard.press("ArrowLeft"); t.wait_for_timeout(420); t.mouse.dblclick(350, 400); check(view(t) == ["show", "s1", 0], "…and taps on the full-screen slide"); ctx.close()
+
+    # ---- 4. shown = used in the lesson
+    def clock(pg, hhmm, day=TODAY): pg.clock.set_fixed_time(datetime.datetime.fromisoformat("%sT%s:00" % (day, hhmm)).astimezone())
+    NINE = dict(MIA, runsheet=dict(SHEET, start="09:30")); R = "(__MOCK.db.results['mia-lp9_slides'] || {data:{shown:[]}}).data.shown.map(x => [x.id, new Date(x.at).toTimeString().slice(0, 5)])"
+    ctx = b.new_context(viewport={"width":1180, "height":820}); t = pics(teacher(ctx, seed_db([NINE]), errs)); lesson(t); clock(t, "08:15"); t.click("#slSec [data-id=s1]"); t.wait_for_selector("#slStage"); t.keyboard.press("ArrowRight"); t.keyboard.press("Escape")
+    check(ev(t, R) == [] and t.locator("#slSec small", has_text="shown").count() == 0, "a look on the morning of the lesson isn't recorded")
+    clock(t, "09:21"); t.click("#slSec [data-id=s1]"); t.wait_for_selector("#slStage"); check(ev(t, R) == [["s1", "09:21"]], "just before the start, with no student screen: recorded %s" % ev(t, R)); t.keyboard.press("Escape")
+    clock(t, "10:10"); t.click("#slSec [data-id=s2]"); t.wait_for_selector("#slStage"); t.keyboard.press("Escape"); check(ev(t, R) == [["s1", "09:21"], ["s2", "10:10"]], "in the lesson: recorded, the first time kept"); ctx.close()
+    ctx = b.new_context(viewport={"width":1180, "height":820}); t = pics(teacher(ctx, seed_db([NINE]), errs)); lesson(t); url = class_url(t); clock(t, "08:15"); t.click("#slSec [data-id=s1]"); t.wait_for_selector("#slStage"); s = pics(student(ctx, url, errs)); wait(s, "s1", 0, 6000); peers(t, 1); t.wait_for_timeout(200); check(ev(t, R) == [["s1", "08:15"]], "a student's screen joins while it is up: it counts from then")
+    clock(t, "09:40"); t.keyboard.press("ArrowRight"); t.wait_for_timeout(100); check(ev(t, R) == [["s1", "09:40"]], "shown again in the lesson itself: the lesson's time counts"); ctx.close()
+    ctx = b.new_context(viewport={"width":1180, "height":820}); t = pics(teacher(ctx, seed_db([dict(MIA, runsheet=None)]), errs)); lesson(t); clock(t, "08:15"); t.click("#slSec [data-id=s1]"); t.wait_for_selector("#slStage"); check(ev(t, R) == [["s1", "08:15"]], "no run sheet, so no start time: any time on the day, as before"); ctx.close()
+
+    # ---- 5. a student joins a full-screen slide
+    ctx = b.new_context(viewport={"width":390, "height":844}); t = pics(teacher(ctx, seed_db([MIA]), errs)); lesson(t); url = class_url(t); t.click("#slSec [data-id=s1]"); t.wait_for_selector("#slStage"); t.wait_for_timeout(1400); check(t.locator(".sw-chip").count() == 0, "nobody there: no button")
+    s = pics(student(ctx, url, errs)); wait(s, "s1", 0, 6000); peers(t, 1); t.wait_for_selector(".sw-chip"); cr = ev(t, "() => { const q = document.querySelector('.sw-chip').getBoundingClientRect(), e = document.querySelector('.sw-eye').getBoundingClientRect(); return [q.height >= 44, q.left >= 0, q.right < e.left - 7, q.bottom <= innerHeight]; }")
+    check(t.inner_text(".sw-chip") == "Mia joined · Use as remote" and cr == [True] * 4 and "SAYSECRET" not in t.inner_text("body"), "a button says she joined; his lines stay hidden: %r %s" % (t.inner_text(".sw-chip"), cr)); t.screenshot(path=SHOTS + "/slides-joined.png")
+    t.click(".sw-chip"); check(t.locator("#slSay").count() == 1 and view(t) == ["show", "s1", 0], "one tap makes it the remote, without moving the slide"); ctx.close()
+
+    # ---- 6. grammar steps read down, and the first look is fuller
+    ctx = b.new_context(viewport={"width":390, "height":844}); t = pics(teacher(ctx, seed_db([MIA]), errs)); lesson(t); url = class_url(t); s = pics(student(ctx, url, errs)); peers(t, 1)
+    GEO = "() => { const r = q => [...document.querySelectorAll(q)].map(e => e.getBoundingClientRect()); const m = r('.sw-moves p'), e = r('.sw-ex p'); return { down:m.every((x, i) => !i || x.top >= m[i - 1].bottom && Math.abs(x.left - m[0].left) < 2), lines:[...document.querySelectorAll('.sw-moves p')].map(x => Math.round(x.clientHeight / parseFloat(getComputedStyle(x).lineHeight))), ex:e[0].height, top:e[0].top, bottom:e[e.length - 1].bottom / innerHeight, fs:parseFloat(getComputedStyle(document.querySelector('.sw-ex p')).fontSize) }; }"
+    for w, h, least in ((1366, 657, 44), (1180, 820, 44), (820, 1180, 40), (390, 844, 22)):
+        s.set_viewport_size({"width":w, "height":h}); t.click("#slSec [data-id=s1]"); wait(s, "s1", 0); s.wait_for_timeout(150); a = ev(s, GEO); t.click("[data-a=sw-next]"); wait(s, "s1", 1); s.wait_for_timeout(100); c = ev(s, GEO); nxt(t, 3); wait(s, "s1", 4); s.wait_for_timeout(100); d = ev(s, GEO)
+        check(a["down"] and set(a["lines"]) == {1} and c["fs"] >= least, "%dx%d: the steps stand one under the other, each on one line; examples %d px" % (w, h, c["fs"]))
+        check(a["ex"] >= c["ex"] and a["bottom"] > c["bottom"] and a["top"] - c["top"] <= h * .1 + 2 and abs(c["top"] - d["top"]) < 1, "…the examples start larger and lower (to %d%% of the height), settle at the first tap, then nothing moves" % (a["bottom"] * 100)); t.click("[data-a=sw-close]"); gone(s, "sready")
+    ctx.close()
+
+    # ---- the next slide, on Sam's screen only
+    ctx = b.new_context(viewport={"width":390, "height":844}); t = pics(teacher(ctx, seed_db([MIA]), errs)); lesson(t); url = class_url(t); s = pics(student(ctx, url, errs)); peers(t, 1); ev(t, REC)
+    t.click("#slSec [data-id=s1]"); wait(s, "s1", 0); t.wait_for_selector(".sw-mini img", timeout=5000); mini = t.inner_text(".sw-mini")
+    check("caNAL" in mini and "Boats go along" in mini and "A new word" in t.inner_text("#slAfter > p") and "SECRET" not in mini, "the remote shows the next slide with its picture: %r" % mini)
+    check("canal" not in seen(s).lower() and s.locator(".sw-mini, #slAfter").count() == 0 and "canal" not in json.dumps([m for m in ev(t, "__msgs") if m["t"] == "sl"]).lower(), "…which never leaves his screen before it is opened")
+    nxt(t, 2); wait(s, "s1", 2); check("caNAL" in t.inner_text(".sw-mini"), "it stays the next slide, whatever step this one is on"); t.mouse.click(*ev(t, "() => { const e = document.querySelector('.sw-mini'); e.scrollIntoView({ block:'center' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }")); s.wait_for_timeout(150); check(view(s) == ["show", "s1", 2], "a tap on it does nothing")
+    pick(t, "s4"); wait(s, "s4", 0); check("What are they selling?" in t.inner_text(".sw-mini") and "Long ago" not in t.inner_text(".sw-mini"), "it shows the slide as it opens, not what later taps bring")
+    pick(t, "s2"); wait(s, "s2", 0); t.wait_for_selector(".sw-mini .sw-nopic", timeout=5000); check(t.locator("#slTool.warn").count() == 0, "a dead picture on the next slide shows as the student would see it, before he gets there")
+    pick(t, "s7"); wait(s, "s7", 0); check(t.locator("#slAfter").count() == 0, "the last slide has none"); check(not clean(s), "nothing of his on her page")
+    for w, h in ((390, 844), (844, 390), (1180, 820), (1440, 900)):
+        t.set_viewport_size({"width":w, "height":h}); pick(t, "s1"); t.wait_for_timeout(150); g = ev(t, "() => { const a = document.querySelector('.sw-mini'), r = a.getBoundingClientRect(), v = document.querySelector('.sw-prev').getBoundingClientRect(); return [document.documentElement.scrollWidth <= innerWidth, r.width < v.width, r.top >= v.bottom, [...a.querySelectorAll('.sw-in *')].every(x => { const q = x.getBoundingClientRect(); return q.bottom <= r.bottom + 1 && q.right <= r.right + 1; })]; }"); check(g == [True] * 4, "%dx%d: under her screen's preview, smaller than it, whole %s" % (w, h, g)); t.screenshot(path=SHOTS + "/slides-after-%d.png" % w)
+    ctx.close()
+
     # ---------------- homework links and guests ----------------
     ctx = b.new_context(viewport={"width":390, "height":844}); t = pics(teacher(ctx, seed_db([MIA]), errs)); lesson(t); menu_click(t, "[data-a=slink][data-g=g1]"); t.wait_for_function("(document.getElementById('slinkUrl') || {}).value"); hw = t.input_value("#slinkUrl"); t.click("[data-a=slink-close]")
     h = pics(student(ctx, hw, errs)); h.wait_for_selector("[data-a=s-start]"); t.wait_for_timeout(500); t.click("#slSec [data-id=s1]"); h.wait_for_timeout(700)
@@ -304,7 +404,7 @@ with sync_playwright() as p:
     sc = [k for k, r in db["packs"].items() if k.startswith("~sc-") and (r["data"].get("slides"))]; check(len(sc) == 1 and len(db["packs"][sc[0]]["data"]["slides"]) == 2, "Reset showcase gives one lesson two slides %s" % sc)
     ctx = b.new_context(viewport={"width":1180, "height":820}); g = pics(guest(ctx, db, errs)); g.wait_for_selector("#stuSec", timeout=8000)
     seen = ev(g, "JSON.stringify([__T.RAW, __T.SLLOG, __T.PACKS])"); check("pastedSECRET" not in seen and "mia-lp9" not in seen and "SAYSECRET" not in seen, "a guest's page never has Sam's slides or a picture link he pasted")
-    g.click("text=Leo · LP23"); g.wait_for_timeout(400); g.click("[data-a=nav-games]"); g.wait_for_selector("#slSec"); g.click("#slSec [data-id=s1]"); g.wait_for_timeout(400)
+    g.click("text=Leo · LP23"); g.wait_for_timeout(400); g.click("[data-a=nav-games]"); g.wait_for_selector("#slSec"); g.clock.set_fixed_time(datetime.datetime.fromisoformat(TODAY + "T22:00:00").astimezone()); g.click("#slSec [data-id=s1]"); g.wait_for_timeout(400)
     check(ev(g, "__T.UI.view") == "show" and ev(g, "id => !!__MOCK.db.results[id + '_slides']", sc[0]), "a guest opens a showcase slide, and it is recorded under the guest rules"); ctx.close()
     check(not errs, "no page errors %s" % errs[:4])
     b.close()
