@@ -113,7 +113,7 @@ with sync_playwright() as p:
     url = pg.evaluate("""(async function(){ var p = {id:'pk1', title:'Castles', student:'mia', games:[{id:'g1', type:'hangman', block:'castle | a king lives here\\nbridge'}]};
         var c = await __T.packData(__T.studentLinkData(p, p.games[0])); return 'https://sltimms90.github.io/lesson-games/#s=' + c; })()""")
     reqs = []; pg.on("request", lambda r: reqs.append(r.url))
-    pg.goto(url); pg.reload(); pg.wait_for_selector("[data-a=s-start]", timeout=5000)
+    pg.goto(url); pg.wait_for_timeout(300); pg.wait_for_selector("[data-a=s-start]", timeout=5000)
     check("Hangman" in pg.inner_text("#app"), "student link opens the game")
     pg.click("[data-a=s-start]"); pg.wait_for_timeout(600)
     pg.screenshot(path="student_play.png")

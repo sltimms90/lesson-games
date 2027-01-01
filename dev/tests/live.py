@@ -23,7 +23,7 @@ with sync_playwright() as p:
     print("link lengths", {k: len(v) for k, v in links.items()})
     for g, name in [("g1","snakes"), ("g3","hilo"), ("g2","bingo")]:
         S = ctx.new_page(); serr=[]; S.on("pageerror", lambda e: serr.append(str(e))); sreq=[]; S.on("request", lambda r: sreq.append(r.url)); route(S, [])
-        S.goto("https://sltimms90.github.io/lesson-games/"); S.goto(links[g]); S.reload(); S.wait_for_selector("[data-a=s-start]")
+        S.goto("https://sltimms90.github.io/lesson-games/"); S.goto(links[g]); S.wait_for_timeout(300); S.wait_for_selector("[data-a=s-start]")
         S.wait_for_timeout(500); S.click("[data-a=s-start]"); S.wait_for_timeout(800)
         check(T.evaluate("__T.VIEW") == "play" and T.evaluate("__T.RUN && __T.RUN.gameId") == g, name + ": teacher's app jumped into the student's game")
         check(wait_same(T, S, name), name + ": both screens show the same game at the start")

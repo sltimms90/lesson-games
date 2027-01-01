@@ -49,7 +49,7 @@ with sync_playwright() as p:
     menu_click(T, "[data-a=slink][data-g=gq]"); T.wait_for_selector("#slinkUrl"); url = T.input_value("#slinkUrl"); T.click("[data-a=slink-close]")
     # the student's phone: same browser (the mock passes Realtime over BroadcastChannel), phone-sized
     S = ctx.new_page(); S.set_viewport_size({"width":390, "height":844}); S.on("pageerror", lambda e: errs.append("S: " + str(e))); route(S)
-    S.goto("https://sltimms90.github.io/lesson-games/"); S.goto(url); S.reload(); S.wait_for_selector("[data-a=s-start]"); S.wait_for_timeout(400)
+    S.goto("https://sltimms90.github.io/lesson-games/"); S.goto(url); S.wait_for_timeout(300); S.wait_for_selector("[data-a=s-start]"); S.wait_for_timeout(400)
     S.click("[data-a=s-start]"); S.wait_for_selector("[data-a=qz-ans]"); T.wait_for_timeout(1000)
     check(T.evaluate("__T.VIEW") == "play" and T.evaluate("__T.RUN && __T.RUN.gameId") == "gq", "student link: the teacher's app follows the student into Win or lose")
     right(S); S.wait_for_selector("[data-a=qz-betopen]")
