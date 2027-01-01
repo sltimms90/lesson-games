@@ -127,6 +127,10 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # live and in person; Start a new game; a real Start over gets no offer) and the connection
                                         # log (⚙ → Copy connection log, teacher only; nothing written by the student's page; sign-out clears)
 
+    python3 resume.py                   # 1 Jan 2027: the LP580 cause. Safari (student) and two Chrome tabs on one iPad, only the one in front
+                                        # awake: Resume brings back the student's waves; Start over doesn't; a game started before the
+                                        # class link goes to the student's screen on Resume
+
     python3 slides.py                   # 30 Dec: "Show it" slides (packs.data.slides). Class link + iPad seat follow Sam tap by tap; Back; ✕ puts
                                         # the student's screen back; reloads, two tabs, drops; alone = full screen + ⋯ peek; dead picture,
                                         # Find a picture, a pasted link kept through a re-save; plan label + run sheet "slide" key; the
@@ -244,7 +248,7 @@ game's clock, so neither moves anything. "Marked" = any mark in the block (ticks
 that the sheet shows as played. Dismissals: `lessonGames.cues.v1`, this device only. Off: `tset().cues === false`. The sandbox
 seed has a SPINE and a Close block and starts relative to the reset time, so 🧪 Test can show both cues within minutes.
 
-Tower Defence safety net (20 Dec, after LP580 where ▶ Resume showed the map choice on both screens; cause not found):
+Tower Defence safety net (20 Dec, after LP580 where ▶ Resume showed the map choice on both screens; cause found 1 Jan 2027, see `stuKeep`: the student's page dropped the game it left, and the sleeping tab's copy was still on the map choice):
 `tdBestScan` (from `saveUI`, teacher's device only) keeps the furthest between-waves copy of each Tower Defence it holds in
 `lessonGames.tdBest.v1` (matched to the run's `startedAt`, 3 days). `tdBestFor` / `tdBestView`: a game back on `setup` offers
 it; `td-best` (use) puts it back as a new game number so the student's screen takes it. Connection log: `llog(ev, run, info)`

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-MNVBXn2H9ShOKfUhdSHepNCojdSvlk6ICQZtL+RjHQs='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-X4ZtttqNdrDV4CVETIkMJJL71Uhqs6Kqz32gR8g5Hgs='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1512,7 +1512,7 @@ var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email
 /* #i= is the iPad seat (22 Dec): its own key, so a class-link tab and the seat tab in one browser never share a screen state */
 var LKEY = /^#i=/.test(location.hash) ? "lessonGames.seat.v1" : STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "5103207afb";   /* build id, stamped by dev/build.py */
+var APP_B = "a9f1370cd5";   /* build id, stamped by dev/build.py */
 /* Spelling Test is off this list (19 Dec): it has no audio yet, so at home the student would see "Listen, then type the word" in
    silence. Links already sent still open (the student page doesn't check this list). */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "build", "spot", "odd", "phon", "bingo", "hilo"];
@@ -8043,6 +8043,7 @@ function liveRecv(m){
   }
   if(m.t === "stop"){
     if(LIVE.last[m.g] && LIVE.last[m.g].gen === m.gen) delete LIVE.last[m.g];
+    if(SMODE && UI.kept && UI.kept[m.g] && UI.kept[m.g].gen === m.gen) delete UI.kept[m.g];
     if(SMODE && run && run.gameId === m.g && run.liveGen === m.gen){ UI.run = null; UNDO = []; UI.finishAsk = false; UI.settingsOpen = false; saveUI(); go("sready"); }
     return;
   }
@@ -8051,6 +8052,7 @@ function liveRecv(m){
   if(SMODE && SMODE.cls && m.gd && !(m.st.phase === "over" || m.st.winner) && (!SMODE.d.g || SMODE.d.g.id !== m.g || SMODE.d.p !== m.p)){ clsAdopt(m); run = UI.run; }
   if(SMODE && (!SMODE.d.g || m.g !== SMODE.d.g.id)) return;
   if(!SMODE && m.p && m.p !== LIVE_PACK()) return;
+  if(SMODE) stuBack(m);
   var prev = LIVE.last[m.g];
   if(!prev || prev.gen !== m.gen ? (!prev || (m.t0 || 0) >= (prev.t0 || 0)) : (m.rev > prev.rev || (m.rev === prev.rev && m.from > (prev.from || LIVE.me)))) LIVE.last[m.g] = m;
   /* The student's screen is in this game, whichever copy LIVE.last kept: a student joining sends back the teacher's own
@@ -8320,8 +8322,24 @@ function clsReload(b){
   try{ sessionStorage.setItem(k, JSON.stringify({ b:b, at:Date.now() })); }catch(e){ return; }
   saveUI(); location.reload();
 }
+/* A student's page holds one game at a time. The game it leaves is kept in its storage (not only in LIVE.last, which a reload,
+   or the seat going off screen, clears): on one iPad the browser not in front is asleep, so the teacher's copy can still be on
+   Tower Defence's map choice, and ▶ Resume sent that back to both screens (LP580; found 1 Jan 2027). stuBack: the same game
+   number comes back with an older copy than the one kept, so the kept one is joined and goes to the teacher. */
+function stuKeep(){
+  var r = UI.run; if(!SMODE || !r || !r.liveGen || !r.st || ownedType(r.type) || r.st.phase === "over" || r.st.winner) return;
+  var k = UI.kept && typeof UI.kept === "object" ? UI.kept : {}, cut = Date.now() - 3 * 864e5;
+  k[r.gameId] = { key:UI.runKey, gen:r.liveGen, t0:r.liveT0, rev:r.st._rev || 0, st:liveStrip(r.st), at:Date.now() };
+  Object.keys(k).sort(function(a, b){ return (k[b].at || 0) - (k[a].at || 0); }).forEach(function(x, i){ if(i > 5 || !(k[x].at > cut)) delete k[x]; });
+  UI.kept = k;
+}
+function stuBack(m){
+  var b = UI.kept && UI.kept[m.g]; if(!b || (UI.run && UI.run.gameId === m.g)) return;
+  if(b.key === SMODE.key && b.gen === m.gen && b.rev > (m.rev || 0) && b.st && typeof b.st === "object") LIVE.last[m.g] = { t:"st", r:"s", from:LIVE.me, g:m.g, p:m.p, gen:b.gen, t0:b.t0, rev:b.rev, st:b.st };
+  delete UI.kept[m.g];
+}
 function clsAdopt(m){
-  if(UI.run && UI.run.gameId !== m.g){ UI.run = null; UNDO = []; UI.finishAsk = false; UI.settingsOpen = false; }
+  if(UI.run && UI.run.gameId !== m.g){ stuKeep(); UI.run = null; UNDO = []; UI.finishAsk = false; UI.settingsOpen = false; }
   clsApply(m.gd, m.p);
   UI.clsG = { key:SMODE.key, p:m.p, gd:m.gd }; saveUI();
 }
@@ -8609,7 +8627,7 @@ function seatGot(d){
   PACKS = [{ id:"class", student:"", look: k && k !== "bright" ? k : "", games:[] }];
   /* a reload in the same lesson: carry on the game it was in, as a class link does */
   if(first && UI.clsG && UI.clsG.key === SMODE.key && UI.clsG.gd && pubGame(UI.clsG.gd.g) && idOk(UI.clsG.p)) clsApply(UI.clsG.gd, UI.clsG.p); else UI.clsG = null;
-  if(UI.run && (UI.runKey !== SMODE.key || !sd.g || UI.run.gameId !== sd.g.id)){ UI.run = null; UNDO = []; UI.finishAsk = false; UI.settingsOpen = false; }
+  if(UI.run && (UI.runKey !== SMODE.key || !sd.g || UI.run.gameId !== sd.g.id)){ stuKeep(); UI.run = null; UNDO = []; UI.finishAsk = false; UI.settingsOpen = false; }
   if(UI.view === "sdone" && UI.sKey !== SMODE.key) UI.view = "sready";
   if(UI.view !== "sdone" && !(UI.view === "play" && UI.run)) UI.view = "sready";
   if(UI.view === "sdone" && UI.lastResult && !UI.sCode) makeSCode(UI.lastResult);
@@ -10485,7 +10503,9 @@ function resumeRun(k){
     parkRun(); delete UI.parked[k]; UI.run = r;
   }
   BS_PEEK = false; TY_EDIT = false; TY_PLED = false; TY_EDITP = -1; TD_SEL = -1; TD_SHUF = 0;
-  UI.settingsOpen = false; UI.finishAsk = false; UI.packId = UI.run.packId; startClock(UI.run); UI.clsPlay = false; if(!SMODE){ liveTakeOver(); liveCatchUp(UI.run); llog("resume", UI.run); } go("play"); if(liveOn(UI.run)) liveOut(true); return true;
+  UI.settingsOpen = false; UI.finishAsk = false; UI.packId = UI.run.packId; startClock(UI.run); UI.clsPlay = false; if(!SMODE){ liveTakeOver(); liveCatchUp(UI.run);
+    if(!UI.run.liveGen && !LIVE.last[UI.run.gameId]) liveStart(UI.run);   /* started before the lesson had a class link: it goes to the student's screen now, as Play would (Cooper, 24 Dec) */
+    llog("resume", UI.run); } go("play"); if(liveOn(UI.run)) liveOut(true); return true;
 }
 function inProgress(){ var out = []; if(UI.run) out.push(UI.run); Object.keys(UI.parked || {}).forEach(function(k){ out.push(UI.parked[k]); }); return out.filter(function(r){ return getPack(r.packId); }); }
 function inProgressHtml(small, pid){

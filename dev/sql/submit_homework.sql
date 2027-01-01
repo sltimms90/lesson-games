@@ -1,6 +1,6 @@
 -- Homework links (Nov 2026): the one door a student's page has into the database.
 -- Applied to project prglfopvovvxhzrejhzc as migration "submit_homework".
--- 19 Dec 2026 (audit): NOT APPLIED YET. Run this whole file as migration "submit_homework_1219". It
+-- 19 Dec 2026 (audit): applied to the live project (checked there 1 Jan 2027). This version
 --   * refuses showcase lessons (ids starting "~sc-"): guests' demo lessons take no homework;
 --   * cleans the student's text: newlines and other control characters become one space, each items string is cut to
 --     150 characters (was: dropped over 600) and the summary to 1,500 (was 4,000). The planning chats read these rows
