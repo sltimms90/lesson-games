@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-X4ZtttqNdrDV4CVETIkMJJL71Uhqs6Kqz32gR8g5Hgs='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-oG7bOsWKUE0l9Qou1Pbuu3lHV+XH7dQXWDa5ad32Eq4='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1387,7 +1387,11 @@ button.bs-c:hover{box-shadow:inset 0 0 0 2px var(--c-battleships)}
 .sw-zh{display:flex;flex-wrap:wrap;gap:.2em 1em;justify-content:center;align-items:baseline;padding:.4em .9em;border-radius:var(--r3);background:var(--soft)}
 .sw-hid{visibility:hidden}
 .sw-why{font-size:1.1em}
-.sw-turn{position:relative;display:flex;flex-direction:column;gap:.35em;text-align:left;font-size:1.25em;padding:.7em 1em;border-radius:var(--r3);background:var(--surface);border:3px solid var(--ball)}
+.sw-talk{display:flex;flex-direction:column;text-align:left;font-size:1.25em}
+.sw-turn,.sw-wait{display:flex;flex-direction:column;gap:.35em}
+.sw-wait{padding:.35em calc(1em + 3px) 0}
+.sw-wait.all{padding:calc(.7em + 3px) calc(1em + 3px)}
+.sw-turn{position:relative;padding:.7em 1em;border-radius:var(--r3);background:var(--surface);border:3px solid var(--ball)}
 .sw-turn::after{content:"";position:absolute;left:1.4em;bottom:calc(-.45em - 3px);width:.8em;height:.8em;background:var(--surface);border:solid var(--ball);border-width:0 3px 3px 0;transform:rotate(45deg)}
 .sw-tip{margin-top:.4em}
 .sw .sw-in>.sw-tip{margin-top:.5em}
@@ -1465,6 +1469,9 @@ body.sw-held .toast{bottom:calc(var(--tap) + var(--s6) + var(--s1) + env(safe-ar
 .sw-nav{position:sticky;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:var(--s2) var(--s4) calc(var(--s2) + env(safe-area-inset-bottom,0px))}
 .sw-nav .in{max-width:780px;margin:0 auto}
 .sw-nav p{margin:0;text-align:center;font-size:var(--t-body);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sw-left{display:flex;align-items:center;gap:var(--s3)}
+.sw-left>div{flex:1 1 0;min-width:0}
+.sw-nav .sw-left .btn{flex:none}
 .sw-nav .row{margin-top:var(--s2)}
 .sw-nav .row{flex-wrap:nowrap}
 .sw-nav .btn{flex:1 1 0} .sw-nav .btn.go{flex-grow:2}
@@ -1512,7 +1519,7 @@ var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email
 /* #i= is the iPad seat (22 Dec): its own key, so a class-link tab and the seat tab in one browser never share a screen state */
 var LKEY = /^#i=/.test(location.hash) ? "lessonGames.seat.v1" : STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "a9f1370cd5";   /* build id, stamped by dev/build.py */
+var APP_B = "163b556f19";   /* build id, stamped by dev/build.py */
 /* Spelling Test is off this list (19 Dec): it has no audio yet, so at home the student would see "Listen, then type the word" in
    silence. Links already sent still open (the student page doesn't check this list). */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "build", "spot", "odd", "phon", "bingo", "hilo"];
@@ -9998,15 +10005,20 @@ function slPub(s, pic){
   }
   return o;
 }
-/* What each tap brings, after what's there from the start: the grammar moves one by one, the ✓ / ✗ pair, the Chinese line,
-   a topic's story, then the edge rows. A slide with only edge rows opens on its first one. */
+/* What each tap brings, after what's there from the start: the grammar moves one by one, the ✓ / ✗ pair, the Chinese line;
+   a skill's turn line by line, then the tip (1 Jan 2027: all at once, the student read the answer first); a topic's story, one
+   sentence at a time; then the edge rows. No slide opens with only a title: with nothing before it, the first line, tip or edge
+   row is there from the start. */
 function slRows(s){ return s.edge ? ["watch", "real", "test"].filter(function(k){ return s.edge[k]; }) : []; }
 function slBeats(s){
   var b = [], rows = slRows(s).map(function(k){ return "edge-" + k; });
   if(s.layout === "grammar"){ (s.moves || []).forEach(function(_, i){ b.push("move-" + i); }); if(s.right || s.wrong) b.push("pair"); if(s.zh) b.push("zh"); }
-  if(s.layout === "topic" && s.story && (s.ask || s.img || s.clip)) b.push("story");
+  if(s.layout === "skill"){ (s.turn || []).forEach(function(_, i){ if(i || s.why) b.push("turn-" + i); }); if(s.tip && (s.why || s.turn)) b.push("tip"); }
+  if(s.layout === "topic") (s.story || []).forEach(function(_, i){ if(i || s.ask || s.img || s.clip) b.push("story-" + i); });
   return s.layout === "edge" ? rows.slice(1) : b.concat(rows);
 }
+/* The step at which all of the slide's own content is up; any edge rows come after it, on their own taps. */
+function slOwn(s){ return slBeats(s).filter(function(b){ return b.indexOf("edge-") !== 0; }).length; }
 function slList(p){ var seen = {}; return (p && Array.isArray(p.slides) ? p.slides : []).filter(function(s){ if(!s || typeof s !== "object" || !idOk(s.id) || seen[s.id]) return false; seen[s.id] = 1; return true; }); }
 function slFind(p, id){ return slList(p).filter(function(s){ return s.id === id; })[0] || null; }
 function slTitle(s){ return String(s.title || s.word || s.letters || s.page || SL_NAMES[s.layout] || "Slide"); }
@@ -10071,10 +10083,10 @@ function slPairHtml(r, w){ return (r ? '<p class="y"><i aria-label="Right">✓</
 /* s: a slide from slPub. o.prev: Sam's preview (no player). o.live: tiles can be tapped. o.ext: a clip that isn't on YouTube (Sam's own screen only). */
 function slHtml(s, step, o){
   o = o || {};
-  var beats = slBeats(s), at = {}, h = "", cls = "sw sw-l-" + s.layout, rows = slRows(s), nEdge = beats.filter(function(b){ return b.indexOf("edge-") === 0; }).length, own = beats.length - nEdge;
+  var beats = slBeats(s), at = {}, h = "", cls = "sw sw-l-" + s.layout, rows = slRows(s), own = slOwn(s);
   beats.forEach(function(b, i){ at[b] = i + 1; });
   function hid(b){ return step >= (at[b] || 0) ? "" : " sw-hid"; }
-  function lines(a){ return a.map(function(x){ return "<p>" + esc(x) + "</p>"; }).join(""); }
+  function lines(a, b){ return a.map(function(x, i){ return '<p class="' + (b ? hid(b + "-" + i).trim() : "") + '">' + esc(x) + "</p>"; }).join(""); }   /* b: one tap each */
   var ttl = s.title ? '<h1 class="sw-h">' + esc(s.title) + '</h1>' : "";
   if(s.layout === "edge" || step > own){
     cls += " sw-tips";
@@ -10089,7 +10101,12 @@ function slHtml(s, step, o){
       (s.zh ? '<div class="sw-zh' + hid("zh") + '">' + (s.zh.zh ? '<p lang="zh-Hant">' + esc(s.zh.zh) + '</p>' : "") + (s.zh.en ? '<p>' + esc(s.zh.en) + '</p>' : "") + '</div>' : "") + '</div></div>';
     if(!step && beats.length) cls += " sw-first";
   } else if(s.layout === "skill"){
-    h = ttl + (s.why ? '<p class="sw-why">' + esc(s.why) + '</p>' : "") + (s.turn ? '<div class="sw-turn">' + lines(s.turn) + '</div>' : "") + (s.tip ? '<p class="sw-tip">' + esc(s.tip) + '</p>' : "");
+    h = ttl + (s.why ? '<p class="sw-why">' + esc(s.why) + '</p>' : "") + "";
+    if(s.turn){   /* the bubble holds the lines that are up and grows with them; the rest wait under it, unseen, in the room they will need */
+      var up = s.turn.filter(function(_, i){ return !hid("turn-" + i); }).length;
+      h += '<div class="sw-talk">' + (up ? '<div class="sw-turn">' + lines(s.turn.slice(0, up)) + '</div>' : "") + (up < s.turn.length ? '<div class="sw-wait sw-hid' + (up ? "" : " all") + '">' + lines(s.turn.slice(up)) + '</div>' : "") + '</div>';
+    }
+    h += s.tip ? '<p class="sw-tip' + hid("tip") + '">' + esc(s.tip) + '</p>' : "";
   } else if(s.layout === "word"){
     var wp = slPicState(s.img), wok = slPicShows(wp); if(!wok) cls += " sw-nopic";
     h = ttl + (wok ? '<div class="sw-pic">' + (wp === "ok" ? '<img src="' + esc(s.img) + '" alt="" referrerpolicy="no-referrer">' : "") + '</div>' : "") +
@@ -10099,8 +10116,8 @@ function slHtml(s, step, o){
       var on = o.live && SLP.tile === i, t = on ? slLetters(w, s.letters) : esc(w);
       return o.live ? '<button type="button" class="sw-tile' + (on ? " on" : "") + '" data-a="sw-tile" data-i="' + i + '" aria-pressed="' + on + '">' + t + '</button>' : '<span class="sw-tile">' + t + '</span>';
     }).join("") + '</div>' : "");
-  } else if(s.story && step >= (at.story || 0)){
-    h = ttl + '<div class="sw-lines">' + lines(s.story) + '</div>'; cls += " sw-story";
+  } else if(s.story && step >= (at["story-0"] || 0)){
+    h = ttl + '<div class="sw-lines">' + lines(s.story, "story") + '</div>'; cls += " sw-story";
   } else {
     var tp = slPicState(s.img), tok = slPicShows(tp), media = "";
     if(s.clip) media = o.prev ? '<div class="sw-pic ph"><p>▶ video</p></div>' : '<div class="sw-pic"><iframe title="Video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + esc(s.clip.v) + '?rel=0&amp;playsinline=1' + (s.clip.s ? "&amp;start=" + s.clip.s : "") + (s.clip.e ? "&amp;end=" + s.clip.e : "") + '"></iframe></div>';
@@ -10308,7 +10325,7 @@ function slTo(id, step, fresh){
 }
 function slMove(d){
   var u = UI.sl, p = getPack(u.p), all = slList(p), i = all.map(function(s){ return s.id; }).indexOf(u.id); if(i === -1) return;
-  var n = slBeats(slPub(all[i])).length, st = u.step + d;
+  var n = slBeats(slPub(all[i], slPicOf(p, all[i]))).length, st = u.step + d;
   if(SLP.hop && SLP.hop.d === d && Date.now() - SLP.hop.at < SL_HOP) return;   /* the rest of a double tap that has just changed the slide */
   if(st >= 0 && st <= n){ slTo(u.id, st); return; }
   if(!all[i + d]) return;
@@ -10354,13 +10371,14 @@ function slItems(p, a, cur){
 function slSection(p){ return slList(p).length ? '<section id="slSec"><h3 style="margin:var(--s5) 0 var(--s2)">Show it</h3>' + slItems(p, "sw-open", slHolds("pack", { packId:p.id }) ? UI.sl.id : "") + '</section>' : ""; }
 function slNextHtml(p, u, n){
   var all = slList(p), i = all.map(function(s){ return s.id; }).indexOf(u.id), left = n - u.step, nx = all[i + 1];
-  return { left:left, next:nx, i:i, n:all.length, text:left ? left + (left === 1 ? " tap" : " taps") + " left on this slide" : "All of this slide is showing", after:nx ? "Next: " + slTitle(nx) : "Last slide" };
+  return { left:left, next:nx, i:i, n:all.length, text:left ? left + (left === 1 ? " tap" : " taps") + " left" : "All of this slide is showing", after:nx ? "Next: " + slTitle(nx) : "Last slide" };
 }
 /* The plan and run sheet, from the slide and back (the slide stays up). */
 function slToHtml(p, words){
   function b(v, ic, t){ return '<button class="btn ghost sm' + (words ? "" : " ic") + '" data-a="sw-to" data-v="' + v + '"' + (words ? ">" + ic + " " + t : ' aria-label="' + t + '" title="' + t + '">' + ic) + '</button>'; }
   return (rsSpec(p) ? b("sheet", "📋", "Run sheet") : "") + (plDocId(p) ? b("plan", "📖", "Plan") : "");
 }
+function slRestHtml(pub, u){ return u.step < slOwn(pub) ? '<button class="btn ghost sm" data-a="sw-rest">Show the rest</button>' : ""; }
 function slWasText(u, n){ return u.was >= n ? "all of it" : "tap " + u.was + " of " + n; }
 function viewShow(){
   var u = UI.sl, p = u && getPack(u.p), s = p && slFind(p, u.id);
@@ -10376,7 +10394,7 @@ function viewShow(){
     var chip = SLP.peek ? "" : slPeer() ? '<button class="btn sm sw-chip" data-a="sw-mode" data-v="remote">' + esc(slWho(p)) + (slFarBad(s, pub) ? ": no picture" : " joined") + ' · Use as remote</button>' : u.was ? '<button class="btn ghost sm sw-chip" data-a="sw-was">Carry on from ' + slWasText(u, n) + '</button>' : "";
     $("app").insertAdjacentHTML("beforeend", '<div id="slOver">' + chip + '<button class="btn ghost sm ic sw-x" data-a="sw-close" aria-label="Close the slides" title="Close">✕</button>' +
       (SLP.peek ? '<div class="sw-peek" role="dialog" aria-label="Your lines"><div class="in"><div class="spread">' + slSayHtml(s) + '<button class="btn ghost sm ic" data-a="sw-peek" aria-label="Hide your lines" title="Hide">✕</button></div>' + away +
-        '<p class="sw-st">' + esc(N.text + " · " + N.after) + '</p>' + slToolHtml(p, s, pub) + slSrcHtml(s, pub) + (slPeer() ? '<div class="row"><button class="btn sm" data-a="sw-mode" data-v="remote">Use this screen as the remote</button></div>' : "") + (slToHtml(p) ? '<div class="row sw-go2">' + slToHtml(p, true) + '</div>' : "") + '<div class="sw-all">' + slItems(p, "sw-go", s.id) + '</div></div></div>'
+        '<p class="sw-st">' + esc(N.text + " · " + N.after) + '</p>' + (slRestHtml(pub, u) ? '<div class="row sw-go2">' + slRestHtml(pub, u) + '</div>' : "") + slToolHtml(p, s, pub) + slSrcHtml(s, pub) + (slPeer() ? '<div class="row"><button class="btn sm" data-a="sw-mode" data-v="remote">Use this screen as the remote</button></div>' : "") + (slToHtml(p) ? '<div class="row sw-go2">' + slToHtml(p, true) + '</div>' : "") + '<div class="sw-all">' + slItems(p, "sw-go", s.id) + '</div></div></div>'
         : '<button class="btn ghost sm ic sw-eye" data-a="sw-peek" aria-label="Your lines and tools" title="Your lines">⋯</button>') + '</div>');
     slFit(); return;
   }
@@ -10385,7 +10403,7 @@ function viewShow(){
     '<main class="wrap sw-rem">' + '<div>' + away + slSayHtml(s) + (u.was ? '<p class="sw-was"><button class="btn ghost sm" data-a="sw-was">Carry on from ' + slWasText(u, n) + '</button></p>' : "") + '</div><div><div class="sw-prev" aria-label="What the student sees">' + slHtml(pub, u.step, { prev:true }) + '</div>' +
     '<p class="sw-st' + (on ? " on" : "") + '" id="slSt" role="status">' + (on ? "● On " + esc(who) + "’s screen" + (slFarBad(s, pub) ? ", without the picture" : "") : "○ " + (held ? "The " + SEAT_NAME + " dropped out. Waiting for it to come back…" : "No student screen connected") + ' <button class="btn ghost sm" data-a="sw-mode" data-v="full">Show it on this screen</button>') + '</p>' + slToolHtml(p, s, pub) + (nx ? '<div class="sw-after" id="slAfter"><div class="sw-mini" aria-hidden="true">' + slHtml(nx, 0, { prev:true }) + '</div><p><small>Next slide</small><b>' + esc(slTitle(N.next)) + '</b><small>Only you see this</small></p></div>' : "") + slSrcHtml(s, pub) + '</div>' +
     '<div class="sw-all">' + slItems(p, "sw-go", s.id) + '</div></main>' +
-    '<nav class="sw-nav" aria-label="Move the slides"><div class="in"><p id="slLeft"><b>' + esc(N.text) + '</b></p><p class="muted" id="slNext">' + esc(N.after) + '</p><div class="row"><button class="btn ghost" data-a="sw-back"' + (u.step || N.i ? "" : " disabled") + '>Back</button><button class="btn go" data-a="sw-next"' + (N.left || N.next ? "" : " disabled") + '>' + (N.left || !N.next ? "Next" : "Next slide") + '</button></div></div></nav>';
+    '<nav class="sw-nav" aria-label="Move the slides"><div class="in"><div class="sw-left"><div><p id="slLeft"><b>' + esc(N.text) + '</b></p><p class="muted" id="slNext">' + esc(N.after) + '</p></div>' + slRestHtml(pub, u) + '</div><div class="row"><button class="btn ghost" data-a="sw-back"' + (u.step || N.i ? "" : " disabled") + '>Back</button><button class="btn go" data-a="sw-next"' + (N.left || N.next ? "" : " disabled") + '>' + (N.left || !N.next ? "Next" : "Next slide") + '</button></div></div></nav>';
   slFit();
 }
 /* A pasted picture link: the picture's own address, or a Google Images page that carries it. Tried here first, so a link to a
@@ -10422,6 +10440,7 @@ function slHandle(a, el){
   if(a === "sw-close"){ var v0 = UI.view, ret = UI.sl.ret, p = getPack(UI.sl.p); slLeave(); if(v0 !== "show"){ saveUI(); render(); return; } go(ret === "sheet" && rsSpec(p) ? "sheet" : ret === "plan" && plDocId(p) ? "plan" : p ? "pack" : "home"); return; }
   if(!slOn()) return;
   if(a === "sw-to"){ SLP.peek = false; if(el.getAttribute("data-v") === "sheet") go("sheet"); else { UI.plEdit = false; UI.plOutline = false; UI.plHwMenu = false; go("plan"); } return; }
+  if(a === "sw-rest"){ var rp = getPack(UI.sl.p), rs = slFind(rp, UI.sl.id); if(rs) slTo(rs.id, Math.max(UI.sl.step, slOwn(slPub(rs, slPicOf(rp, rs))))); return; }
   if(a === "sw-was"){ if(UI.sl.was) slTo(UI.sl.id, UI.sl.was); return; }
   if(a === "sw-next"){ slMove(1); return; }
   if(a === "sw-back"){ slMove(-1); return; }
