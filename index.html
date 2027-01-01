@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-4pK/z7AzM1/YxpQFTDAu6Yc/CdJjYHiyiOYcjd9uhho='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-Ycdz97XIUA9E+qXnUozWlgoNkvFXFjcTPGT7j4M6CjU='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1443,6 +1443,11 @@ body.sw-held .toast{bottom:calc(var(--tap) + var(--s6) + var(--s1) + env(safe-ar
 .sw-say p{margin:0 0 var(--s2);font:700 var(--t-title)/1.25 var(--text);overflow-wrap:anywhere}
 .sw-say p.muted{font-size:var(--t-body);font-weight:400}
 .sw-prev{position:relative;width:100%;max-width:min(100%,calc(34dvh*1.44));aspect-ratio:1180/820;margin:0 auto;border:2px solid var(--edge);border-radius:var(--r2);overflow:hidden;pointer-events:none}
+.sw-after{display:flex;align-items:center;gap:var(--s3);margin:var(--s3) 0}
+.sw-after>p{flex:1 1 0;min-width:0;margin:0;overflow-wrap:anywhere}
+.sw-after>p>*{display:block}
+.sw-after>p>small{color:var(--muted);font-size:var(--t-mark)}
+.sw-mini{position:relative;flex:0 0 58%;max-width:min(280px,calc(24dvh*1.44));aspect-ratio:1180/820;border:2px solid var(--line);border-radius:var(--r2);overflow:hidden;pointer-events:none}
 .sw-st{margin:var(--s2) 0;text-align:center;font-size:var(--t-note);color:var(--muted)}
 .sw-st.on{color:var(--ok);font-weight:700}
 .sw-tool{margin:var(--s3) 0;padding:var(--s3);border:2px solid var(--line);border-radius:var(--r2);background:var(--surface)}
@@ -1507,7 +1512,7 @@ var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email
 /* #i= is the iPad seat (22 Dec): its own key, so a class-link tab and the seat tab in one browser never share a screen state */
 var LKEY = /^#i=/.test(location.hash) ? "lessonGames.seat.v1" : STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "43cf24e796";   /* build id, stamped by dev/build.py */
+var APP_B = "2ff0127606";   /* build id, stamped by dev/build.py */
 /* Spelling Test is off this list (19 Dec): it has no audio yet, so at home the student would see "Listen, then type the word" in
    silence. Links already sent still open (the student page doesn't check this list). */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "build", "spot", "odd", "phon", "bingo", "hilo"];
@@ -10319,7 +10324,7 @@ function viewShow(){
   if(!s){ if(p && u && slList(p).length){ slTo(slList(p)[0].id, 0); return; } go(p ? "pack" : "home"); return; }
   var pub = slPub(s, slPicOf(p, s)), n = slBeats(pub).length; if(u.step > n) u.step = n;
   SLP.sig = JSON.stringify([pub, s.say]);
-  var N = slNextHtml(p, u, n), nx = N.next && slPub(N.next, slPicOf(p, N.next)); if(nx && nx.img) slPicState(nx.img);   /* the next picture, ready */
+  var N = slNextHtml(p, u, n), nx = N.next && slPub(N.next, slPicOf(p, N.next)); if(nx && nx.img) slPicState(nx.img);   /* the next picture, ready; the remote also shows the next slide, as it will open */
   var away = LIVE.away && !!p.liveRoom ? '<p class="notice" role="status">These slides are live in another tab. <button class="btn sm" data-a="live-here">Use this tab</button></p>' : "";
   if(u.mode !== "remote"){
     slStage(" mine", slHtml(pub, u.step, { live:true, ext:s.clip && !pub.clip ? slLink(s.clip.url) : "" }));
@@ -10335,7 +10340,7 @@ function viewShow(){
   var on = slPeer(), who = slWho(p), held = !on && !!LIVE.seatGone && Date.now() - LIVE.seatGone < SEAT_HOLD;
   $("app").innerHTML = '<header class="bar"><div class="t">Show it · ' + (N.i + 1) + ' of ' + N.n + '</div>' + slToHtml(p) + '<button class="btn ghost sm ic" data-a="sw-close" aria-label="Close the slides" title="Close">✕</button></header>' + (isTestPack(p) ? sbxStripe() : "") + gstStripe() +
     '<main class="wrap sw-rem">' + '<div>' + away + slSayHtml(s) + (u.was ? '<p class="sw-was"><button class="btn ghost sm" data-a="sw-was">Carry on from ' + slWasText(u, n) + '</button></p>' : "") + '</div><div><div class="sw-prev" aria-label="What the student sees">' + slHtml(pub, u.step, { prev:true }) + '</div>' +
-    '<p class="sw-st' + (on ? " on" : "") + '" id="slSt" role="status">' + (on ? "● On " + esc(who) + "’s screen" + (slFarBad(s, pub) ? ", without the picture" : "") : "○ " + (held ? "The " + SEAT_NAME + " dropped out. Waiting for it to come back…" : "No student screen connected") + ' <button class="btn ghost sm" data-a="sw-mode" data-v="full">Show it on this screen</button>') + '</p>' + slToolHtml(p, s, pub) + slSrcHtml(s, pub) + '</div>' +
+    '<p class="sw-st' + (on ? " on" : "") + '" id="slSt" role="status">' + (on ? "● On " + esc(who) + "’s screen" + (slFarBad(s, pub) ? ", without the picture" : "") : "○ " + (held ? "The " + SEAT_NAME + " dropped out. Waiting for it to come back…" : "No student screen connected") + ' <button class="btn ghost sm" data-a="sw-mode" data-v="full">Show it on this screen</button>') + '</p>' + slToolHtml(p, s, pub) + (nx ? '<div class="sw-after" id="slAfter"><div class="sw-mini" aria-hidden="true">' + slHtml(nx, 0, { prev:true }) + '</div><p><small>Next slide</small><b>' + esc(slTitle(N.next)) + '</b><small>Only you see this</small></p></div>' : "") + slSrcHtml(s, pub) + '</div>' +
     '<div class="sw-all">' + slItems(p, "sw-go", s.id) + '</div></main>' +
     '<nav class="sw-nav" aria-label="Move the slides"><div class="in"><p id="slLeft"><b>' + esc(N.text) + '</b></p><p class="muted" id="slNext">' + esc(N.after) + '</p><div class="row"><button class="btn ghost" data-a="sw-back"' + (u.step || N.i ? "" : " disabled") + '>Back</button><button class="btn go" data-a="sw-next"' + (N.left || N.next ? "" : " disabled") + '>' + (N.left || !N.next ? "Next" : "Next slide") + '</button></div></div></nav>';
   slFit();
