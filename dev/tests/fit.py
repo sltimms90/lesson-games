@@ -284,6 +284,7 @@ with sync_playwright() as p:
             ctx = b.new_context(viewport={"width":390, "height":844}); errs = []; t = spics(teacher(ctx, seed_db([pk]), errs)); go_lesson(t, "SFit", "Maximilian"); t.wait_for_timeout(300)
             if not t.locator("#slSec").count(): t.click("[data-a=nav-games]"); t.wait_for_timeout(200)
             t.click("#clsBar [data-a=clink]"); t.wait_for_selector("#slinkUrl"); u = t.input_value("#slinkUrl"); t.click("[data-a=clink-close]"); s = spics(student(ctx, u, errs)); s.wait_for_timeout(900)
+            t.evaluate("() => { document.getElementById('slAll').open = true; }"); t.wait_for_timeout(60)   # the slides are folded away at first
             for sl in pk["slides"]:
                 t.click("#slSec [data-id=%s]" % sl["id"]); t.wait_for_timeout(500); n = 0; bad = []; mins = {}; rem = []; big1 = {}
                 while True:
@@ -296,10 +297,10 @@ with sync_playwright() as p:
                         if sl["layout"] == "skill" or sl["layout"] == "topic" and s.locator(".sw-story").count():   # one line per tap: the same text size from the first line to the last
                             if not s.locator(".sw-tips").count(): big1.setdefault(name, set()).add(s.evaluate("getComputedStyle(document.querySelector('.sw')).fontSize"))
                         mins[name] = min(mins.get(name, 99), x["min"])
-                        if "All of this" in left: s.screenshot(path=os.path.join(HERE, "shots", "%s-slide-%s-%s%s.png" % (name, sl["id"], sl["layout"], "-over" if over else "")))
+                        if " left" not in left: s.screenshot(path=os.path.join(HERE, "shots", "%s-slide-%s-%s%s.png" % (name, sl["id"], sl["layout"], "-over" if over else "")))
                     r = t.evaluate("() => { const b = document.querySelector('[data-a=sw-next]').getBoundingClientRect(), d = document.documentElement; return [d.scrollWidth <= innerWidth, b.bottom <= innerHeight + 1 && b.height >= 44]; }")
                     if r != [True, True]: rem.append((n, r))
-                    if "All of this" in left: break
+                    if " left" not in left: break
                     t.click("[data-a=sw-next]"); n += 1; t.wait_for_timeout(120)
                 big = mins.get("ipad", 0) >= (14 if over else 18)
                 check(not bad and big, "slide %s, %s, %d taps: whole on every screen, no scrolling, no cut word; smallest text %s %s" % (sl["layout"], what, n, mins, bad[:2]))

@@ -223,6 +223,7 @@ with sync_playwright() as p:
     ts = teacher(ctxs, seed_db([dict(pack, slides=evil_slides, runsheet={"student":"Mia", "lp":9, "blocks":[{"label":"1 A", "mins":5, "lines":[{"type":"cue", "label":"1A x", "slide":"s1"}, {"type":"cue", "label":"1B y", "slide":X}]}]})]), es); go_lesson(ts, "Mia · LP9"); ts.wait_for_timeout(300)
     check(ts.locator("#app img[src='x']").count() == 0 and ts.evaluate("window.__pwn") is None and ts.locator(".rs [data-a=sw-open]").count() == 1, "a run sheet pointing at slides full of markup: text, one Show button"); ts.click("[data-a=nav-games]"); ts.wait_for_timeout(200)
     check(ts.locator("#app img[src='x']").count() == 0 and ts.evaluate("window.__pwn") is None and ts.locator("#slSec [data-a=sw-open]").count() == 8, "slides full of markup: the lesson page shows text, junk entries are dropped (%d slides)" % ts.locator("#slSec [data-a=sw-open]").count())
+    ts.evaluate("() => { document.getElementById('slAll').open = true; }"); ts.wait_for_timeout(60)   # the slides are folded away at first
     ts.click("#clsBar [data-a=clink]"); ts.wait_for_selector("#slinkUrl"); us = ts.input_value("#slinkUrl"); ts.click("[data-a=clink-close]")
     ss = student(ctxs, us, es); ss.wait_for_timeout(900)
     BADTAG = """() => [...document.querySelectorAll('#app img, #app iframe, #app a')].filter(e => !/^(https:|#|$)/.test(e.getAttribute('src') || e.getAttribute('href') || '')).length + [...document.querySelectorAll('#app *')].filter(e => e.hasAttribute('onerror') || e.hasAttribute('onload')).length"""

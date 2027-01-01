@@ -57,7 +57,7 @@ with sync_playwright() as p:
         else:
             tap("[data-a=sw-back]"); wait(s, sid, own - 1); check(rest() == 1, "…Back: it is offered again")
         tap("header [data-a=sw-close]"); t.wait_for_timeout(120)
-    for sid in ("s2", "s4"): tap("#slSec [data-id=%s]" % sid); wait(s, sid, 0); check(rest() == 0 and "All of this" in t.inner_text("#slLeft"), "%s has nothing hidden: no button" % sid); tap("header [data-a=sw-close]"); t.wait_for_timeout(120)
+    for sid in ("s2", "s4"): tap("#slSec [data-id=%s]" % sid); wait(s, sid, 0); check(rest() == 0 and " left" not in t.inner_text("#slLeft"), "%s has nothing hidden: no button" % sid); tap("header [data-a=sw-close]"); t.wait_for_timeout(120)
     # part-way: a reload, a late screen, Back from the next slide, carry on
     tap("#slSec [data-id=k5]"); wait(s, "k5", 0); tap("[data-a=sw-next]"); s.reload(); check(wait(s, "k5", 1, 6000) and L[0] in seen(s) and L[1] not in seen(s), "she reloads part-way through a turn: the same lines"); peers(t, 1)
     s2 = pics(student(ctx, url, errs)); check(wait(s2, "k5", 1, 6000) and L[0] in seen(s2) and L[1] not in seen(s2), "a screen that joins then gets the same lines"); s2.goto('about:blank'); s2.close(); check(peers(t, 1), 'that screen leaves')

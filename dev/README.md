@@ -134,6 +134,8 @@ tabs in one browser can play a live game together). Nothing here talks to the re
     python3 home.py                     # 1 Jan 2027: the home page's day list by run sheet start time; Now / Next (today only, finished run sheets out)
     python3 listen.py                   # 1 Jan 2027: Listening (build / meaning, Slowly, Show me, Play as Listening, Add a game, class link: only the
                                         # student's screen speaks) and the Spelling Test homework link's voice (a stand-in voice writes down what it's asked)
+    python3 slides_parts.py             # 1 Jan 2027: the stop at the end of each part (1A, 1C, 3B), the preview of the next tap against what the tap
+                                        # then does, and the lesson page's one Presentation entry, its slides grouped by part
     python3 slides.py                   # 30 Dec: "Show it" slides (packs.data.slides). Class link + iPad seat follow Sam tap by tap; Back; ✕ puts
                                         # the student's screen back; reloads, two tabs, drops; alone = full screen + ⋯ peek; dead picture,
                                         # Find a picture, a pasted link kept through a re-save; plan label + run sheet "slide" key; the
