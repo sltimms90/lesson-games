@@ -66,7 +66,7 @@ with sync_playwright() as p:
     for name, url in [("snakes", snurl), ("bingo", bgurl), ("hilo", hlurl)]:
         pg = ctx.new_page(); e=[]; pg.on("pageerror", lambda x: e.append(str(x))); imgs=[]; reqs=[]
         pg.on("request", lambda r: reqs.append(r.url))
-        route(pg, imgs); pg.goto("https://sltimms90.github.io/lesson-games/"); pg.goto(url); pg.reload()
+        route(pg, imgs); pg.goto("https://sltimms90.github.io/lesson-games/"); pg.goto(url); pg.wait_for_timeout(300)
         pg.wait_for_selector("[data-a=s-start]", timeout=6000); pg.click("[data-a=s-start]"); pg.wait_for_timeout(800)
         pg.screenshot(path="stu_%s_1.png" % name)
         if name == "snakes":

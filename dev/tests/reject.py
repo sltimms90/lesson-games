@@ -6,7 +6,7 @@ with sync_playwright() as p:
     T.add_init_script("if(!sessionStorage.mk){sessionStorage.mk=1; window.__MOCK = %s;}" % json.dumps({"db":seed, "session":{"user":{"email":"t@x"}}}))
     T.goto("https://sltimms90.github.io/lesson-games/app/"); go_lesson(T, "Mia · LP9"); T.wait_for_timeout(300)
     menu_click(T, "[data-a=slink][data-g=g3]"); T.wait_for_selector("#slinkUrl"); url = T.input_value("#slinkUrl"); T.click("[data-a=slink-close]")
-    S = ctx.new_page(); route(S, []); S.goto("https://sltimms90.github.io/lesson-games/"); S.goto(url); S.reload(); S.wait_for_selector("[data-a=s-start]"); S.wait_for_timeout(400); S.click("[data-a=s-start]"); S.wait_for_timeout(1000)
+    S = ctx.new_page(); route(S, []); S.goto("https://sltimms90.github.io/lesson-games/"); S.goto(url); S.wait_for_timeout(300); S.wait_for_selector("[data-a=s-start]"); S.wait_for_timeout(400); S.click("[data-a=s-start]"); S.wait_for_timeout(1000)
     # play until it is the Teacher's turn
     for i in range(80):
         if T.evaluate("__T.RUN.st.players[__T.RUN.st.turn].name") == "Teacher" and T.evaluate("__T.RUN.st.phase") == "call": break

@@ -37,7 +37,7 @@ with sync_playwright() as p:
         menu_click(T, "[data-a=slink][data-g=%s]" % g); T.wait_for_selector("#slinkUrl"); links[g] = T.input_value("#slinkUrl"); T.click("[data-a=slink-close]")
     # override in Higher or Lower
     S = ctx.new_page(); serr=[]; S.on("pageerror", lambda e: serr.append(str(e))); route(S, [])
-    S.goto("https://sltimms90.github.io/lesson-games/"); S.goto(links["g3"]); S.reload(); S.wait_for_selector("[data-a=s-start]"); S.wait_for_timeout(400); S.click("[data-a=s-start]"); T.wait_for_timeout(1200)
+    S.goto("https://sltimms90.github.io/lesson-games/"); S.goto(links["g3"]); S.wait_for_timeout(300); S.wait_for_selector("[data-a=s-start]"); S.wait_for_timeout(400); S.click("[data-a=s-start]"); T.wait_for_timeout(1200)
     turn = T.evaluate("__T.RUN.st.players[__T.RUN.st.turn].name")
     check(turn == "Mia" and T.locator("[data-a=hl-call]:not([disabled])").count() == 0, "hilo: Mia's turn, teacher locked")
     print("   T pill:", T.evaluate("document.getElementById('livePill') && document.getElementById('livePill').outerHTML"))
@@ -51,7 +51,7 @@ with sync_playwright() as p:
     T.click("[data-a=finish-ask]"); T.wait_for_timeout(300); T.click("[data-a=discard]"); T.wait_for_timeout(400); S.close(); T.wait_for_timeout(400)
     # taboo
     S = ctx.new_page(); route(S, []); S.on("pageerror", lambda e: serr.append(str(e)))
-    S.goto("https://sltimms90.github.io/lesson-games/"); S.goto(links["g4"]); S.reload(); S.wait_for_selector("[data-a=s-start]"); S.wait_for_timeout(400); S.click("[data-a=s-start]"); T.wait_for_timeout(1200)
+    S.goto("https://sltimms90.github.io/lesson-games/"); S.goto(links["g4"]); S.wait_for_timeout(300); S.wait_for_selector("[data-a=s-start]"); S.wait_for_timeout(400); S.click("[data-a=s-start]"); T.wait_for_timeout(1200)
     check(T.evaluate("__T.VIEW") == "play" and T.evaluate("__T.RUN.type") == "taboo", "taboo: teacher's app joined")
     check(S.locator("[data-a=tb-show]").count() == 1 and T.locator("[data-a=tb-show]").count() == 0, "taboo cover: Mia (describing) has Show the card; teacher doesn't")
     check(T.locator("[data-a=tb-who]").count() == 2 and S.locator("[data-a=tb-who]").count() == 0, "taboo cover: only the teacher picks who describes")

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-Ojb9gyBoeKpmLSRo3rn+EBJNpRb/tVc2tVx/6w17z3o='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-mNnroPvUx6BbOeJKOdG1aQ6eRSN7eYmRLqqFJE5LXCE='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -401,7 +401,9 @@ button.check[aria-pressed=true]{border-color:var(--ok)}
 .sprow.spg .n{color:var(--muted);font-weight:700;text-align:right}.sprow.spg .t{overflow-wrap:anywhere}.sprow.spg .w{overflow-wrap:anywhere}
 .sprow.spg.cur{border-color:var(--c-spelling);box-shadow:0 0 0 2px var(--c-spelling) inset;background:color-mix(in srgb,var(--c-spelling) 6%,var(--surface))}
 .sprow.spg.todo .w,.sprow.spg.todo .n{color:var(--muted);font-weight:700}
-.sp-say{justify-content:center}
+.sp-say,.sp-nav{justify-content:center}.sp-nav .big-btn{min-width:9em}@media(max-width:600px){.sp-nav{width:100%}.sp-nav .big-btn{min-width:0;flex:1 1 auto;padding-left:var(--s3);padding-right:var(--s3)}}
+.sprow.spc{grid-template-columns:2.2em minmax(0,1fr) 1.4em;min-height:48px}.sprow.spc .n{color:var(--muted);font-weight:700;text-align:right}.sprow.spc .t{overflow-wrap:anywhere;font-weight:700}
+.sprow.spc.blank{border-style:dashed;border-color:var(--c-spelling)}.sprow.spc.blank .t{color:var(--muted)}
 .spgo{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s2);justify-content:flex-end;padding:var(--s2) var(--s2);border-radius:var(--r2);background:var(--surface);border:2px dashed var(--c-spelling);flex:0 0 auto}
 .spgo span{flex:1 1 12em;text-align:left;font-weight:700}.spgo small{font-weight:400;color:var(--muted)}.spgo .btn{min-height:var(--tap);min-width:76px}
 .sp-pickl{max-height:min(50vh,420px);margin:var(--s2) 0 var(--s1)}
@@ -1534,7 +1536,7 @@ var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email
 /* #i= is the iPad seat (22 Dec): its own key, so a class-link tab and the seat tab in one browser never share a screen state */
 var LKEY = /^#i=/.test(location.hash) ? "lessonGames.seat.v1" : STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "5c1953f713";   /* build id, stamped by dev/build.py */
+var APP_B = "3fbfa8e891";   /* build id, stamped by dev/build.py */
 /* Spelling Test is off this list (19 Dec): it has no audio yet, so at home the student would see "Listen, then type the word" in
    silence. Links already sent still open (the student page doesn't check this list). */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "build", "spot", "odd", "phon", "bingo", "hilo", "spelling", "listen"];
@@ -3483,6 +3485,45 @@ function spSayRow(run){
   if(!phCanSay()) return '<p class="notice">This device can’t say the words. Open the link on another phone, tablet or computer.</p>';
   return '<div class="row sp-say"><button class="btn ghost" data-a="sp-say">🔊 Hear it again</button>' + (spEx(run, run.st.order[run.st.i]) ? '<button class="btn ghost" data-a="sp-sayex">💬 In a sentence</button>' : "") + '</div>';
 }
+var SP_RATE = .6, SP_RATE_EX = .7;   /* homework: the word alone, and its sentence (.8 was a bit fast for Sam, 1 Jan 2027) */
+/* Homework goes at the student's own pace (1 Jan 2027; st.hw, set when the test starts on a homework link; in class nothing
+   changes): ‹ Back and Next between the words, a blank allowed (Skip), answers kept and editable, then their own list of
+   answers (phase "check") with any blanks named, and Submit. Nothing is marked before Submit, except in practice mode,
+   where Check marks each word and a checked word stays as it is. st.kept: practice, typed but not checked. */
+function spTyped(s, pos){ var k = spAnsAt(s, pos); return k !== -1 ? s.log[k].typed : (s.kept || {})["w" + pos] || ""; }
+function spBlanks(s){ return s.order.map(function(_, q){ return q; }).filter(function(q){ return !spTyped(s, q); }); }
+function spPut(s, pos, typed){
+  var k = spAnsAt(s, pos), it = s.items[s.order[pos]], c = spCheck(it, typed), old = k === -1 ? null : s.log[k];
+  if(old && old.typed === typed) return;
+  var x = { ii:s.order[pos], w:it.w, typed:typed, ok:c.ok, caps:c.caps, override:false }; if(old){ x.secs = old.secs; s.log[k] = x; } else s.log.push(x);
+}
+function spKeep(s, typed){   /* leaving a word: what is in the box stays with it */
+  if(s.phase !== "type") return;
+  if(s.feedback === "each"){ s.kept = s.kept || {}; if(typed) s.kept["w" + s.i] = typed; else delete s.kept["w" + s.i]; }
+  else if(typed) spPut(s, s.i, typed);
+  else { var k = spAnsAt(s, s.i); if(k !== -1) s.log.splice(k, 1); }
+}
+function spMove(s, pos){
+  if(pos >= s.order.length){ s.phase = "check"; s.seen = true; s.draft = ""; return; }
+  s.i = pos; s.said = -1;
+  if(s.feedback === "each" && spAnsAt(s, pos) !== -1){ s.phase = "shown"; s.draft = ""; } else { s.phase = "type"; s.draft = spTyped(s, pos); }
+}
+function spNextLabel(s, typed){ return s.i === s.order.length - 1 ? "See my answers" : typed || s.phase === "shown" ? "Next word" : "Skip"; }
+function spNavHtml(s, mid){
+  return '<div class="row sp-nav"><button class="btn ghost big-btn" data-a="sp-prev"' + (s.i ? "" : " disabled") + '>‹ Back</button>' + (mid || "") +
+    '<button class="btn big-btn' + (mid ? " ghost" : "") + '" id="spFwd" data-a="sp-fwd">' + spNextLabel(s, spNorm(s.draft)) + '</button></div>' +
+    (s.seen && s.i < s.order.length - 1 ? '<button class="btn ghost" data-a="sp-list">See my answers</button>' : "");
+}
+function spCheckView(s){
+  var bl = spBlanks(s), n = bl.length, L = bl.map(function(q){ return q + 1; });
+  return '<section class="center"><div class="progress">Check your answers</div>' +
+    (n ? '<p class="notice" role="status">You left ' + (n === 1 ? "word " + L[0] : n === s.order.length ? "every word" : n > 6 ? n + " words" : "words " + L.slice(0, -1).join(", ") + " and " + L[n - 1]) + ' blank. Tap a word to go back to it.</p>' : '<p class="notice">Every word has an answer. Tap a word to change it.</p>') +
+    '<div class="splist">' + s.order.map(function(ii, q){
+      var w = spTyped(s, q), k = s.feedback === "each" ? spAnsAt(s, q) : -1;
+      return '<button class="sprow spc' + (w ? "" : " blank") + '" data-a="sp-at" data-n="' + q + '"><span class="n">' + (q + 1) + '</span><span class="t">' + (w ? esc(w) : "(blank)") + '</span><span class="m">' + (k === -1 ? "✎" : s.log[k].ok ? "✓" : "✗") + '</span></button>';
+    }).join("") + '</div><div class="row sp-nav">' + (n ? '<button class="btn big-btn" data-a="sp-at" data-n="' + bl[0] + '">Go to word ' + L[0] + '</button>' : "") +
+    '<button class="btn big-btn' + (n ? " ghost" : "") + '" data-a="sp-send">' + (n ? "Submit anyway" : "Submit") + '</button></div></section>';
+}
 function spNorm(t){ return String(t || "").replace(/[’‘`´]/g, "'").replace(/\s+/g, " ").trim(); }
 function spCheck(item, typed){
   var t = spNorm(typed), low = t.toLowerCase();
@@ -3502,7 +3543,8 @@ function spNextFrom(s, pos){
 }
 function spGoto(s, pos){
   if(typeof pos !== "number" || pos % 1 || pos < 0 || pos >= s.order.length) return false;
-  if(s.phase !== "type" && s.phase !== "shown") return false;
+  if(s.phase !== "type" && s.phase !== "shown" && !(s.hw && s.phase === "check")) return false;
+  if(s.hw){ s.said = -1; if(s.kept) delete s.kept["w" + pos]; }
   var k = spAnsAt(s, pos);
   if(k !== -1){ var x = s.log.splice(k, 1)[0]; (s.redone = s.redone || []).push({ i:pos + 1, w:x.w, was:x.typed }); }
   s.i = pos; s.phase = "type"; s.draft = "";
@@ -3540,7 +3582,8 @@ function spSeatWait(run){
 function spWatchView(run){
   var s = run.st, nm = esc(run.student ? String(run.student).split(/\s+/)[0] : "Your student"), it = s.items[s.order[s.i]] || { w:"", alts:[] };
   var d = s.phase === "type" ? String(s.draft || "") : "", lastX = s.log.length ? s.log[s.log.length - 1] : null;
-  var now = s.phase === "shown" ? '<p class="sp-draft">' + nm + ' sees: <b>' + (lastX && lastX.ok ? "Right!" : "Not quite") + '</b></p>' :
+  if(s.hw) lastX = s.log[spAnsAt(s, s.i)] || null;
+  var now = s.phase === "check" ? '<p class="sp-draft">' + nm + ' is looking over the answers before sending them.</p>' : s.phase === "shown" ? '<p class="sp-draft">' + nm + ' sees: <b>' + (lastX && lastX.ok ? "Right!" : "Not quite") + '</b></p>' :
     '<p class="sp-draft" aria-live="polite">' + (d ? '<b class="sp-typed">' + esc(d) + '</b> <span class="muted">(typing…)</span>' : '<span class="muted">(nothing yet)</span>') + '</p>';
   return '<section class="center sp-watch"><div class="progress">Word ' + (s.i + 1) + ' of ' + s.order.length + ' · ' + s.log.length + ' done' + (s.feedback === "each" ? "" : " · a real test: " + nm + "’s screen shows no marks until the end") + '</div>' +
     '<div class="spword sp-say">' + esc(it.alts.length > 1 ? it.alts.join(" / ") : it.w) + '</div>' + now +
@@ -3567,11 +3610,11 @@ function spListAfter(run){
    this screen's state from before the jump, which the student's screen then takes. On one screen: a move like any. */
 function spGoTap(run, a, el){
   var s = run.st, pos = el ? +el.getAttribute("data-n") : -1;
-  if(a === "sp-go"){ if(s.phase !== "type" && s.phase !== "shown") return false; SP_GO = SP_GO === pos ? -1 : pos; render(); return false; }
+  if(a === "sp-go"){ if(s.phase !== "type" && s.phase !== "shown" && s.phase !== "check") return false; SP_GO = SP_GO === pos ? -1 : pos; render(); return false; }
   if(a === "sp-go-no"){ SP_GO = -1; render(); return false; }
   SP_GO = -1;
   if(!liveMirror(run)){ UI.spPick = false; UI.settingsOpen = false; return spGoto(s, pos) ? "jump" : false; }
-  if(pos < 0 || pos >= s.order.length || pos % 1 || (s.phase !== "type" && s.phase !== "shown")){ render(); return false; }
+  if(pos < 0 || pos >= s.order.length || pos % 1 || (s.phase !== "type" && s.phase !== "shown" && s.phase !== "check")){ render(); return false; }
   var snap = JSON.stringify(s);
   liveSend({ t:"goto", g:run.gameId, gen:run.liveGen, i:pos });
   UNDO.push(snap); if(UNDO.length > 40) UNDO.shift();
@@ -3588,7 +3631,7 @@ function spGotoIn(run, m){
 }
 var SP_DRAFT = 0, SP_SUB = 0;   /* SP_SUB: when the last answer went in (a second Enter within 1 s is a slip) */
 /* An empty box never submits: the box shakes and says so. */
-function spBlank(){ var i = $("spIn"), h = $("spMsg"); if(h) h.textContent = "Type the word first."; if(i){ i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake"); try{ i.focus({ preventScroll:true }); }catch(e){} } }
+function spBlank(msg){ var i = $("spIn"), h = $("spMsg"); if(h) h.textContent = msg || "Type the word first."; if(i){ i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake"); try{ i.focus({ preventScroll:true }); }catch(e){} } }
 /* The score above the word: practice only. A real test shows just "Word 7 of 8" (8 Dec: a big "7/8 written", one behind
    that line, read as a score and confused the students). */
 function spBoard(s){
@@ -3614,7 +3657,7 @@ TYPES.spelling = {
   validate: function(block){ return parseSpelling(block).length ? null : "Add at least one word."; },
   start: function(game){
     var it = parseSpelling(game.block), o = game.options || {};
-    return { items:it, order: playOrder(it, game, function(x){ return x.w; }, !!o.shuffle), i:0, feedback: o.feedback === "each" ? "each" : "end", voice: o.voice === "uk" ? "uk" : "us", said:-1, phase:"type", draft:"", log:[] };
+    return { items:it, order: playOrder(it, game, function(x){ return x.w; }, !!o.shuffle), i:0, feedback: o.feedback === "each" ? "each" : "end", voice: o.voice === "uk" ? "uk" : "us", said:-1, phase:"type", draft:"", log:[], hw:spSays() };
   },
   view: function(run){
     var s = run.st, who = run.student || "the student";
@@ -3629,36 +3672,54 @@ TYPES.spelling = {
         '<button class="btn big-btn" data-a="finish">Finish</button></section>';
     }
     if(liveMirror(run)) return spWatchView(run);
-    var last = spNextFrom(s, s.i) === -1, x = s.log[s.log.length - 1];
+    if(s.hw && s.phase === "check") return spCheckView(s);
+    var last = spNextFrom(s, s.i) === -1, x = s.hw ? s.log[spAnsAt(s, s.i)] : s.log[s.log.length - 1];
     var prog = '<div class="progress">Word ' + (s.i + 1) + ' of ' + s.order.length + '</div>';
     if(s.phase === "shown"){
       return '<section class="center">' + spSeatWait(run) + spBoard(s) + prog + '<div class="verdict ' + (x.ok ? "ok" : "no") + '">' + (x.ok ? "Right!" : "Not quite") + '</div>' +
         (x.ok ? '<div class="spword">' + esc(x.w) + '</div>' : '<div class="aufix"><span class="was">' + (x.typed ? esc(x.typed) : "—") + '</span><span class="now">' + esc(x.w) + '</span></div>') +
-        '<button class="btn big-btn" data-a="sp-next">' + (last ? "See the results" : "Next word") + '</button></section>';
+        (s.hw ? spNavHtml(s) : '<button class="btn big-btn" data-a="sp-next">' + (last ? "See the results" : "Next word") + '</button>') + '</section>';
     }
     return '<section class="center">' + spSeatWait(run) + spBoard(s) + prog + '<p class="notice">Listen, then type the word.</p>' + spSayRow(run) +
       '<input type="text" id="spIn" class="spin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the word" value="' + esc(s.draft || "") + '">' +
       '<p class="sp-msg" id="spMsg" role="status"></p>' +
-      '<button class="btn big-btn" data-a="sp-submit">' + (s.feedback === "each" ? "Check" : (last ? "Done" : "Next word")) + '</button>' +
+      (s.hw ? spNavHtml(s, s.feedback === "each" ? '<button class="btn big-btn" data-a="sp-submit">Check</button>' : "") : '<button class="btn big-btn" data-a="sp-submit">' + (s.feedback === "each" ? "Check" : (last ? "Done" : "Next word")) + '</button>') +
       (SMODE ? "" : '<p class="hint" style="text-align:center">Online: type what ' + esc(who) + ' wrote or spelled out.</p>') + '</section>';
   },
   mirrorAfter: function(run){ spListAfter(run); },
   after: function(run){
     var pl = $("spPickL"), pc = pl && pl.querySelector(".cur"); if(pc && !pl.getAttribute("data-s")){ pl.setAttribute("data-s", "1"); pl.scrollTop = Math.max(0, pc.offsetTop - pl.offsetTop - 8); }
     var inp = $("spIn"); if(!inp) return;
-    if(spSays() && !run.paused){ var sk = run.st.log.length * 1000 + run.st.i; if(run.st.said !== sk){ run.st.said = sk; phSay(run.st.items[run.st.order[run.st.i]].w, run.st.voice); } }
+    if(spSays() && !run.paused){ var sk = run.st.hw ? run.st.i : run.st.log.length * 1000 + run.st.i; if(run.st.said !== sk){ run.st.said = sk; phSay(run.st.items[run.st.order[run.st.i]].w, run.st.voice, SP_RATE); } }
     if(UI.settingsOpen) return;
     try{ inp.focus({ preventScroll:true }); }catch(e){ inp.focus(); }
     /* the student's own screen: what they're typing goes to the teacher's screen, at most every 300 ms */
-    inp.addEventListener("input", function(){ var mg = $("spMsg"); if(mg && mg.textContent) mg.textContent = ""; run.st.draft = inp.value.slice(0, 80); if(SMODE && !SP_DRAFT) SP_DRAFT = setTimeout(function(){ SP_DRAFT = 0; if(UI.run === run && run.st.phase === "type") liveOut(); }, 300); });
-    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); var b = document.querySelector('[data-a="sp-submit"]'); if(b) b.click(); } });
+    inp.addEventListener("input", function(){ var mg = $("spMsg"); if(mg && mg.textContent) mg.textContent = ""; run.st.draft = inp.value.slice(0, 80); var fw = $("spFwd"); if(fw) fw.textContent = spNextLabel(run.st, spNorm(inp.value)); if(SMODE && !SP_DRAFT) SP_DRAFT = setTimeout(function(){ SP_DRAFT = 0; if(UI.run === run && run.st.phase === "type") liveOut(); }, 300); });
+    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); 
+      /* homework: Enter never skips. An empty box stays put, and a second Enter within 1 s is a slip */
+      if(run.st.hw){ if(Date.now() - SP_SUB < 1000) return; if(!spNorm(inp.value)){ spBlank("Type the word, or tap Skip to leave it blank."); return; } }
+      var b = document.querySelector('[data-a="sp-submit"]') || $("spFwd"); if(b) b.click(); } });
   },
   act: function(run, a, el){
     var s = run.st;
+    if(s.hw && ["sp-prev", "sp-fwd", "sp-list", "sp-at", "sp-send", "sp-next"].indexOf(a) !== -1){
+      if(s.phase !== "type" && s.phase !== "shown" && s.phase !== "check") return false;
+      if(a === "sp-send"){
+        if(s.phase !== "check") return false;
+        s.order.forEach(function(_, q){ if(spAnsAt(s, q) === -1) spPut(s, q, spTyped(s, q)); });
+        spToReview(s); return true;   /* handle() then saves it: nothing is lost if they close the page here */
+      }
+      if(a === "sp-at"){ var at = +el.getAttribute("data-n"); if(s.phase !== "check" || !(at >= 0 && at < s.order.length) || at % 1) return false; spMove(s, at); return true; }
+      if(s.phase === "check" || (a === "sp-prev" && !s.i)) return false;
+      if(Date.now() - SP_SUB < (a === "sp-next" ? 1000 : 350)) return false;   /* a double tap; sp-next: Enter on a mark */
+      var box = $("spIn"); spKeep(s, spNorm(box ? box.value : s.draft)); SP_SUB = Date.now();
+      spMove(s, a === "sp-prev" ? s.i - 1 : a === "sp-list" ? s.order.length : s.i + 1);
+      return true;
+    }
     if(a === "sp-submit"){
       if(s.phase !== "type") return false;
       /* A double Enter (18 Dec): the second, within 1 s, is ignored; a blank box never submits. */
-      if(Date.now() - SP_SUB < 1000) return false;
+      if(Date.now() - SP_SUB < (s.hw ? 350 : 1000)) return false;   /* homework: a second Enter is caught at the key */
       var inp = $("spIn"), typed = spNorm(inp ? inp.value : s.draft), it = s.items[s.order[s.i]], c = spCheck(it, typed);
       if(!typed){ spBlank(); return false; }
       SP_SUB = Date.now();
@@ -3671,7 +3732,7 @@ TYPES.spelling = {
     }
     if(a === "sp-say" || a === "sp-sayex"){
       if(!spSays() || s.phase !== "type") return false;
-      var sii = s.order[s.i], sw = s.items[sii].w, sx = a === "sp-sayex" ? spEx(run, sii) : ""; phSay(sx || sw, s.voice);
+      var sii = s.order[s.i], sw = s.items[sii].w, sx = a === "sp-sayex" ? spEx(run, sii) : ""; phSay(sx || sw, s.voice, sx ? SP_RATE_EX : SP_RATE);
       var si = $("spIn"); if(si) try{ si.focus({ preventScroll:true }); }catch(e){}
       return false;
     }
@@ -5265,14 +5326,32 @@ TYPES.dice = {
 
 /* ------------------------------ PHONICS SORT ------------------------------ */
 /* "a_e: cake, name, gate" per line — one sound group per line; words come one at a time. */
+/* The device's most natural voice for the accent (1 Jan 2027: the first one in the list sounded robotic on Sam's computer).
+   Names differ by device: "… Natural" (Edge), "Google …" (Chrome), "… (Enhanced)" / "(Premium)" (Apple). Apple's joke voices last. */
+var SAY_FUN = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|fred|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+function sayVoice(lang, local){
+  var best = null, top = -99;
+  speechSynthesis.getVoices().forEach(function(x){
+    if(!x.lang || x.lang.replace("_", "-") !== lang || (local && !x.localService)) return;
+    var n = String(x.name || ""), sc = SAY_FUN.test(n) ? -5 : /natural|neural|premium|enhanced/i.test(n) ? 4 : /^google/i.test(n) ? 3 : /^(samantha|ava|allison|daniel|serena|kate)\b/i.test(n) ? 2 : x.default ? 1 : 0;
+    if(sc > top){ top = sc; best = x; }
+  });
+  return best;
+}
+try{ if(window.speechSynthesis) speechSynthesis.getVoices(); }catch(e){}   /* Chrome fills the list only after it is first asked for */
 function phSay(w, voice, rate){
   try{
     if(!window.speechSynthesis) return false;
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(w), lang = voice === "uk" ? "en-GB" : "en-US";
-    u.lang = lang; u.rate = rate || .8;
-    var v = speechSynthesis.getVoices().filter(function(x){ return x.lang && x.lang.replace("_", "-") === lang; })[0]; if(v) u.voice = v;
-    speechSynthesis.speak(u); return true;
+    var lang = voice === "uk" ? "en-GB" : "en-US";
+    (function say(local){
+      var u = new SpeechSynthesisUtterance(w), v = sayVoice(lang, local);
+      u.lang = lang; u.rate = rate || .8; if(v) u.voice = v;
+      /* an online voice that can't be reached: once more with one on the device */
+      if(v && v.localService === false && !local) u.onerror = function(e){ if(!/interrupted|canceled/.test((e && e.error) || "")) say(true); };
+      speechSynthesis.speak(u);
+    })(false);
+    return true;
   }catch(e){ return false; }
 }
 function phCanSay(){ return !!window.speechSynthesis && typeof SpeechSynthesisUtterance === "function"; }
@@ -5375,6 +5454,7 @@ function lsStartItem(s){
   var it = s.items[s.q[0]]; s.placed = []; s.marks = []; s.outs = []; s.wrong = []; s.slow = 0; s.phase = "play"; s.n++;
   s.tiles = it && !it.opts.length ? bdTiles(it.s, s.bare) : []; s.pool = !it ? [] : it.opts.length ? shuffle(it.opts.map(function(_, i){ return i; })) : bdShuffle(s.tiles.length);
 }
+var LS_RATE = .75;   /* was .9: a bit fast for Sam (1 Jan 2027) */
 TYPES.listen = {
   label: "Listening", letter: "🔊",
   blurb: "The student hears a sentence, then builds it from its words or taps what it means. They can hear it again, or slowly, as often as they like.",
@@ -5426,12 +5506,12 @@ TYPES.listen = {
   },
   after: function(run){
     var s = run.st; if(!s.q.length || s.phase !== "play" || run.paused || s.said === s.n) return;
-    s.said = s.n; phSay(s.items[s.q[0]].s, s.voice, .9);
+    s.said = s.n; phSay(s.items[s.q[0]].s, s.voice, LS_RATE);
   },
   act: function(run, a, el){
     var s = run.st; if(!s.q.length) return false;
     var ii = s.q[0], it = s.items[ii], i = el && el.getAttribute ? +el.getAttribute("data-i") : -1;
-    if(a === "ls-say" || a === "ls-slow"){ if(a === "ls-slow" && s.phase === "play") s.slow++; phSay(it.s, s.voice, a === "ls-slow" ? .55 : .9); return false; }
+    if(a === "ls-say" || a === "ls-slow"){ if(a === "ls-slow" && s.phase === "play") s.slow++; phSay(it.s, s.voice, a === "ls-slow" ? .5 : LS_RATE); return false; }
     function log(right, built){ s.log.push({ ii:ii, s:it.s, pick:it.opts.length > 0, built:built, right:right, ok:right && !s.wrong.length, tries:s.wrong.length + (right ? 1 : 0), wrong:s.wrong.slice(), slow:s.slow }); s.phase = "shown"; }
     if(a === "ls-next"){ if(s.phase !== "shown") return false; s.q.shift(); lsStartItem(s); return true; }
     if(s.phase !== "play") return false;
@@ -11856,7 +11936,7 @@ function handle(a, el){
       if(L.length > nl) L[L.length-1].secs = lap(run);
       else if(B.length > nb) B[B.length-1].secs = lap(run);
       else if(LAP_START.indexOf(a) !== -1) lap(run);
-      UNDO.push(snap); if(UNDO.length > 40) UNDO.shift(); saveRun(); render();
+      UNDO.push(snap); if(UNDO.length > 40) UNDO.shift(); saveRun(); if(a === "sp-send"){ finishRun(); return; } render();
       if(!SMODE && judgeTap(a)) undoToast(run, snap, el); else if(!SMODE && a === "sp-go-ok") undoToast(run, snap, { textContent:"Back to word " + (run.st.i + 1), plain:true }); else dropUndoToast(); }
   }
 }
@@ -11969,6 +12049,9 @@ var _render0 = render; render = function(){ if(UI.view !== "play") BS_PEEK = fal
   if(SEAT.open && !SMODE && !STUDENT_PAGE && !guestView() && !$("seatPop") && $("app")) $("app").insertAdjacentHTML("beforeend", seatOverlay()); try{ liveSync(); livePaint(); liveLockPaint(); }catch(e){} try{ seatTrack(); }catch(e){} try{ fitStage(); }catch(e){} cuePaint(); try{ toastPlace(); }catch(e){}
   /* a game too tall for the screen (it scrolls): redrawing it keeps the place, e.g. after each Bingo call on a phone (8 Dec) */
   if(y0 && UI.view === "play" && !window.scrollY && document.documentElement.scrollHeight > window.innerHeight + 1) window.scrollTo(0, y0); if(UI.view === "bgmine") try{ bgFitCells(); }catch(e){} };
+/* A second game link pasted over the first in the same tab changes only the part after #, which doesn't load the page again: it
+   stayed on the old game (1 Jan 2027: a Spelling Test link "opened" Anagrams). Nothing in the app itself changes the address there. */
+if(STUDENT_PAGE) window.addEventListener("hashchange", function(){ if(/^#[sci]=/.test(location.hash)) location.reload(); });
 if(STUDENT_PAGE) startStudent(); else { render(); connect(); }
 
 })();
