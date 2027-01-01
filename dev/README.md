@@ -132,6 +132,8 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # class link goes to the student's screen on Resume
 
     python3 home.py                     # 1 Jan 2027: the home page's day list by run sheet start time; Now / Next (today only, finished run sheets out)
+    python3 relink.py                   # 1 Jan 2027: a second student link pasted over the first in the same tab opens the second game
+    python3 spellhw.py                  # 1 Jan 2027: Spelling Test homework: Back / Skip / Next, the list of answers, Submit, practice mode, the voice picked
     python3 listen.py                   # 1 Jan 2027: Listening (build / meaning, Slowly, Show me, Play as Listening, Add a game, class link: only the
                                         # student's screen speaks) and the Spelling Test homework link's voice (a stand-in voice writes down what it's asked)
     python3 slides.py                   # 30 Dec: "Show it" slides (packs.data.slides). Class link + iPad seat follow Sam tap by tap; Back; ✕ puts

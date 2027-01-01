@@ -488,14 +488,14 @@ with sync_playwright() as p:
     t.click("header [data-a=lesson]"); t.wait_for_timeout(250)
     # b. a student link for another game open: still the setup screen here (that link won't get Tower Defence)
     menu_click(t, "[data-a=slink][data-g=hl1]"); t.wait_for_selector("#slinkUrl"); hl_url = t.input_value("#slinkUrl"); t.click("[data-a=slink-close]")
-    sh = ctx.new_page(); sh.on("pageerror", lambda e: errs.append("SH: " + str(e))); route(sh); sh.goto("https://sltimms90.github.io/lesson-games/"); sh.goto(hl_url); sh.reload(); sh.wait_for_selector("[data-a=s-start]"); sh.wait_for_timeout(900)
+    sh = ctx.new_page(); sh.on("pageerror", lambda e: errs.append("SH: " + str(e))); route(sh); sh.goto("https://sltimms90.github.io/lesson-games/"); sh.goto(hl_url); sh.wait_for_timeout(300); sh.wait_for_selector("[data-a=s-start]"); sh.wait_for_timeout(900)
     ev(t, "() => { delete __T.LIVE.last.td1; }")   # with someone in the room, Start over carries on this tab's own copy (liveStart): not what's tested here
     menu_click(t, "[data-a=play][data-g=td1]"); t.wait_for_timeout(800)
     check(t.locator(".td-setup").count() == 1 and t.locator(".td-status").count() == 0, "a student link for Higher or Lower open: Tower Defence still opens on the setup screen here")
     sh.close(); t.click("header [data-a=lesson]"); t.wait_for_timeout(1200)
     # c. a student link for Tower Defence open: the teacher goes straight to the status screen; the student chooses once
     menu_click(t, "[data-a=slink][data-g=td1]"); t.wait_for_selector("#slinkUrl"); td_url = t.input_value("#slinkUrl"); t.click("[data-a=slink-close]")
-    s = ctx.new_page(); s.on("pageerror", lambda e: errs.append("S: " + str(e))); route(s); s.goto("https://sltimms90.github.io/lesson-games/"); s.goto(td_url); s.reload(); s.wait_for_selector("[data-a=s-start]"); s.wait_for_timeout(900)
+    s = ctx.new_page(); s.on("pageerror", lambda e: errs.append("S: " + str(e))); route(s); s.goto("https://sltimms90.github.io/lesson-games/"); s.goto(td_url); s.wait_for_selector("[data-a=s-start]"); s.wait_for_timeout(900)
     menu_click(t, "[data-a=play][data-g=td1]"); t.wait_for_timeout(150)
     check(t.locator(".td-status").count() == 1 and t.locator(".td-setup").count() == 0 and "choosing a map and difficulty" in t.inner_text(".td-stline"), "student link for it open: the teacher's screen shows the status (“Lily is choosing…”), not the map choice")
     s.wait_for_selector(".td-setup", timeout=6000); t.wait_for_timeout(600)
@@ -550,7 +550,7 @@ with sync_playwright() as p:
     t.click("[data-a=backlesson]"); t.wait_for_timeout(200); t.click("[data-a=home]"); go_lesson(t, "Lily · LP7"); t.wait_for_timeout(500)
     # h. the state can't be recovered: a plain warning, not the setup screen
     menu_click(t, "[data-a=slink][data-g=td1]"); t.wait_for_selector("#slinkUrl"); td_url = t.input_value("#slinkUrl"); t.click("[data-a=slink-close]")
-    s = ctx.new_page(); s.on("pageerror", lambda e: errs.append("S: " + str(e))); route(s); s.goto("https://sltimms90.github.io/lesson-games/"); s.goto(td_url); s.reload(); s.wait_for_selector("[data-a=s-start]"); s.wait_for_timeout(900)
+    s = ctx.new_page(); s.on("pageerror", lambda e: errs.append("S: " + str(e))); route(s); s.goto("https://sltimms90.github.io/lesson-games/"); s.goto(td_url); s.wait_for_selector("[data-a=s-start]"); s.wait_for_timeout(900)
     menu_click(t, "[data-a=play][data-g=td1]"); s.wait_for_selector(".td-setup", timeout=6000); t.wait_for_timeout(500)
     t.click("header [data-a=lesson]"); t.wait_for_timeout(250); t.click("[data-a=home]"); go_lesson(t, "Lily · LP8"); t.wait_for_timeout(600)   # another lesson: this screen stops hearing LP7
     s.click("[data-a=td-go]"); s.wait_for_selector("#tdCv"); sbuild(s, 0); s.wait_for_timeout(300); s.close(); t.wait_for_timeout(1200)
@@ -565,7 +565,7 @@ with sync_playwright() as p:
     t.click("header [data-a=lesson]"); t.wait_for_timeout(250)
     # i. ⚙ Choose map and difficulty here: the student link is open but its screen hasn't opened the game
     menu_click(t, "[data-a=slink][data-g=td1]"); t.wait_for_selector("#slinkUrl"); td_url = t.input_value("#slinkUrl"); t.click("[data-a=slink-close]")
-    s = ctx.new_page(); s.on("pageerror", lambda e: errs.append("S: " + str(e))); route(s); s.goto("https://sltimms90.github.io/lesson-games/"); s.goto(td_url); s.reload(); s.wait_for_timeout(1500)
+    s = ctx.new_page(); s.on("pageerror", lambda e: errs.append("S: " + str(e))); route(s); s.goto("https://sltimms90.github.io/lesson-games/"); s.goto(td_url); s.wait_for_timeout(300); s.wait_for_timeout(1500)
     ev(s, "() => { const ch = __T.LIVE.chan; ch.send = () => {}; }")   # its screen won't join (stuck, an old page…)
     menu_click(t, "[data-a=play][data-g=td1]"); t.wait_for_timeout(900)
     check(t.locator(".td-status [data-a=td-here]").count() == 1, "student link open, its screen not in the game: “Choose map and difficulty here” on the status screen and in ⚙")

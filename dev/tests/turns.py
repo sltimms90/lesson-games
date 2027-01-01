@@ -11,7 +11,7 @@ with sync_playwright() as p:
         l = pg.locator("[data-a=%s]" % a); return l.count() and not l.first.is_disabled()
     for g, name, act in [("g1","snakes","sn-roll"), ("g3","hilo","hl-call")]:
         S = ctx.new_page(); serr=[]; S.on("pageerror", lambda e: serr.append(str(e))); route(S, [])
-        S.goto("https://sltimms90.github.io/lesson-games/"); S.goto(links[g]); S.reload(); S.wait_for_selector("[data-a=s-start]"); S.wait_for_timeout(400); S.click("[data-a=s-start]"); S.wait_for_timeout(1000)
+        S.goto("https://sltimms90.github.io/lesson-games/"); S.goto(links[g]); S.wait_for_timeout(300); S.wait_for_selector("[data-a=s-start]"); S.wait_for_timeout(400); S.click("[data-a=s-start]"); S.wait_for_timeout(1000)
         for rnd in range(3):
             turn = T.evaluate("__T.RUN.st.players[__T.RUN.st.turn].name")
             s_can, t_can = roll_btn(S, act), roll_btn(T, act)
@@ -40,7 +40,7 @@ with sync_playwright() as p:
         T.click("[data-a=finish-ask]"); T.wait_for_timeout(300); T.click("[data-a=discard]"); T.wait_for_timeout(500)
         check(not serr, name + " student errors %s" % serr)
     # bingo: judging only on teacher
-    S = ctx.new_page(); route(S, []); S.goto("https://sltimms90.github.io/lesson-games/"); S.goto(links["g2"]); S.reload(); S.wait_for_selector("[data-a=s-start]"); S.wait_for_timeout(400); S.click("[data-a=s-start]"); S.wait_for_timeout(1000)
+    S = ctx.new_page(); route(S, []); S.goto("https://sltimms90.github.io/lesson-games/"); S.goto(links["g2"]); S.wait_for_timeout(300); S.wait_for_selector("[data-a=s-start]"); S.wait_for_timeout(400); S.click("[data-a=s-start]"); S.wait_for_timeout(1000)
     for i in range(10):
         S.click("[data-a=bg-next]"); S.wait_for_timeout(700)
         word = T.evaluate("(()=>{var g=__T.RUN.st,it=g.current&&g.items[g.current.idx];return it?(it.w||it.word||''):''})()")
