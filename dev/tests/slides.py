@@ -254,6 +254,35 @@ with sync_playwright() as p:
         else: check(t.locator(".sw iframe").count() == 0 and t.get_attribute(".sw-ext a", "href") == u and t.get_attribute(".sw-ext a", "target") == "_blank", "any other clip: a button that opens it in a new tab")
     ctx.close()
 
+    # ---- the student's video, played from Sam's screen (a stand-in for YouTube's player that speaks its messages)
+    YT = """<title>v</title><body style="margin:0;background:#222"><script>var M = '%s', st = 5, log = [];
+      function say(o){ parent.postMessage(JSON.stringify(Object.assign({ channel:'widget' }, o)), '*'); }
+      function go(n){ st = n; say({ event:'infoDelivery', info:{ playerState:n } }); }
+      onmessage = function(e){ var d = JSON.parse(e.data); log.push(d.func || d.event); if(M === 'dead') return;
+        if(d.event === 'listening') say({ event:'initialDelivery', info:{ playerState:st } });
+        if(d.func === 'playVideo'){ if(M === 'blocked') go(-1); else { go(3); setTimeout(go, 50, 1); } } if(d.func === 'pauseVideo') go(2); };
+      onclick = function(){ M = 'ok'; go(1); };</script>"""
+    def tube(pg, mode): pg.unroute(re.compile(r"https://www\.youtube-nocookie\.com/.*")); pg.route(re.compile(r"https://www\.youtube-nocookie\.com/.*"), lambda r: r.fulfill(body=YT % mode, content_type="text/html"))
+    def vid(t, txt, ms=3000):
+        try: t.wait_for_function("x => ((document.getElementById('slVid') || {}).innerText || '').includes(x)", arg=txt, timeout=ms); return True
+        except Exception: return False
+    CV = {"id":"v1", "layout":"topic", "title":"Zoo", "say":["SAYSECRET"], "ask":"What is long?", "story":["He likes them.", "They are big."], "clip":{"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw", "start":1, "end":18, "title":"TAPE Zoo"}}
+    ctx = b.new_context(viewport={"width":390, "height":844}); t = pics(teacher(ctx, seed_db([dict(MIA, slides=[CV, S4])]), errs)); lesson(t); url = class_url(t); s = pics(student(ctx, url, errs)); tube(s, "ok"); peers(t, 1); ev(t, REC)
+    yt = lambda: [f for f in s.frames if "youtube-nocookie" in f.url][0]
+    t.click("#slSec [data-id=v1]"); wait(s, "v1", 0); check(vid(t, "Ready on Mia") and t.get_attribute("#slVid a", "href") == "https://www.youtube.com/watch?v=jNQXAC9IVRw&t=1s" and t.get_attribute("#slVid a", "target") == "_blank", "a video slide: Play for the student, and a link to open it on Sam's own screen")
+    check("enablejsapi=1" in s.get_attribute(".sw iframe", "src") and "&start=1&end=18" in s.get_attribute(".sw iframe", "src"), "the student's player takes his messages, same start and end")
+    t.screenshot(path=os.path.join(SHOTS, "slides-video-remote.png")); t.click("[data-a=sw-vid]"); check(vid(t, "Playing on Mia") and yt().evaluate("st") == 1, "Play starts it on her screen")
+    t.click("[data-a=sw-vid]"); check(vid(t, "Paused on Mia") and yt().evaluate("st") == 2, "Pause stops it")
+    s.frame_locator(".sw iframe").locator("body").click(); check(vid(t, "Playing on Mia"), "she taps it herself: his screen says it is playing")
+    yt().evaluate("go(0)"); check(vid(t, "Finished on Mia") and "Play again" in t.inner_text("#slVid"), "it ends: Play again"); t.click("[data-a=sw-vid]"); check(vid(t, "Playing on Mia") and "seekTo" in yt().evaluate("log"), "…from its start, not the video's")
+    t.reload(); wait(t, "v1", 0, 8000); peers(t, 1); check(vid(t, "Playing on Mia") and yt().evaluate("st") == 1, "Sam's page reloads: it goes on playing, and his screen knows"); ev(t, REC)
+    nxt(t); wait(s, "v1", 1); check(t.locator("#slVid").count() == 0 and s.locator("iframe").count() == 0, "on to the story: no video, no buttons"); t.click("[data-a=sw-back]"); wait(s, "v1", 0); check(vid(t, "Ready on Mia"), "back: ready again")
+    tube(s, "blocked"); s.reload(); wait(s, "v1", 0, 6000); peers(t, 1); vid(t, "Ready on Mia"); t.click("[data-a=sw-vid]"); check(vid(t, "needs one tap first", 7000), "a browser that wants a tap first: his screen says so"); t.screenshot(path=os.path.join(SHOTS, "slides-video-tap.png"))
+    s.frame_locator(".sw iframe").locator("body").click(); check(vid(t, "Playing on Mia"), "…and after her tap it plays"); t.click("[data-a=sw-vid]"); vid(t, "Paused"); t.click("[data-a=sw-vid]"); check(vid(t, "Playing on Mia"), "…and he can play it from then on")
+    tube(s, "dead"); s.reload(); wait(s, "v1", 0, 6000); peers(t, 1); t.wait_for_timeout(300); ev(t, "() => { __T.UI.sl.id; }"); t.locator("[data-a=sw-vid][data-v=pause]").count() and t.click("[data-a=sw-vid]"); t.reload(); wait(t, "v1", 0, 8000); peers(t, 1); t.click("[data-a=sw-vid]"); check(vid(t, "needs one tap first", 7000), "a player that never answers: the same advice")
+    s.close(); peers(t, 0); check(t.locator("[data-a=sw-vid]").count() == 0 and t.locator("#slVid a").count() == 1, "no student there: only the link to open it here")
+    ctx.close()
+
     # ---------------- a student joins late; the device changes role ----------------
     ctx = b.new_context(viewport={"width":390, "height":844}); t = pics(teacher(ctx, seed_db([MIA]), errs)); lesson(t); url = class_url(t); t.click("#slSec [data-id=s1]"); t.wait_for_selector("#slStage"); t.wait_for_timeout(1400)
     s = pics(student(ctx, url, errs)); check(wait(s, "s1", 0, 6000), "a student who joins with a slide up gets it"); peers(t, 1); t.wait_for_timeout(200)
