@@ -130,7 +130,9 @@ tabs in one browser can play a live game together). Nothing here talks to the re
     python3 slides.py                   # 30 Dec: "Show it" slides (packs.data.slides). Class link + iPad seat follow Sam tap by tap; Back; ✕ puts
                                         # the student's screen back; reloads, two tabs, drops; alone = full screen + ⋯ peek; dead picture,
                                         # Find a picture, a pasted link kept through a re-save; plan label + run sheet "slide" key; the
-                                        # `<pack>_slides` results row; say / source never sent; guests. Layouts: fit.py slides; poison: hostile.py
+                                        # `<pack>_slides` results row; say / source never sent; guests. Layouts: fit.py slides; poison: hostile.py.
+                                        # 1 Jan 2027: plan / run sheet with the slide still up, carry on, the student's page reporting a
+                                        # failed picture, double taps, previews not "shown", the joined button, grammar steps
     python3 carried.py                  # 27 Dec: the "carried" mark on the end check: which lines have the button, carried / not done /
                                         # met · part · not clearing each other, the Phase B reading, a pair, the red Close cue, phone +
                                         # iPad, nothing on student pages, links or live messages. Layout: fit.py carried

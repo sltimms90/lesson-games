@@ -248,6 +248,23 @@ with sync_playwright() as p:
     v0 = ts.evaluate("[__T.UI.view, __T.UI.packId]"); r0 = ts.evaluate("JSON.stringify(__MOCK.db.results)")
     for over in ({}, {"r":"s"}, {"off":True, "s":"__drop", "step":"__drop"}): ss.evaluate(MSG, over); ts.wait_for_timeout(200)
     check(ts.evaluate("[__T.UI.view, __T.UI.packId]") == v0 and ts.evaluate("JSON.stringify(__MOCK.db.results)") == r0, "a student's page can't open, move or close a slide on the teacher's screen, or write to the record")
+    # "the picture didn't load here" (1 Jan 2027), the one slide message a student's page may send: exact, and only ever a notice
+    if ts.evaluate("__T.UI.view") != "pack": ts.click("[data-a=nav-games]")
+    ss.evaluate("() => { __T.UI.sl = null; __T.UI.view = 'sready'; }"); ts.click("#slSec [data-id=s4]"); ts.wait_for_timeout(300); ts.click("[data-a=sw-close]"); ts.wait_for_timeout(200)
+    ts.evaluate("() => { const p = __T.PACKS.find(p => p.id === 'mia-lp9'); p.slides = [{ id:'s2', layout:'word', title:'W', word:'cat', say:['SAYSECRET'], img:{ url:'https://pics.example.org/a.jpg', search:'cat' } }, { id:'s4', layout:'sound', title:'S', letters:'a', words:['cat'] }]; }")
+    for q in (ts, ss): q.route("https://pics.example.org/**", lambda r: r.fulfill(body=JPG, content_type="image/jpeg"))
+    ts.click("[data-a=nav-games]") if ts.locator("[data-a=nav-games]").count() else None; ts.click("#slSec [data-id=s2]"); ss.wait_for_selector(".sw-pic img", timeout=6000); ts.wait_for_timeout(300)
+    SLP = """over => { const u = __T.UI.sl, h = (x => { let h = 2166136261; for (let i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); })('https://pics.example.org/a.jpg');
+      const m = Object.assign({ t:'slp', gen:u.gen, sid:'s2', h:h, v:'bad', from:'zzzz', r:'s' }, over); Object.keys(m).forEach(k => { if (m[k] === '__drop') delete m[k]; }); __T.LIVE.chan.send({ type:'broadcast', event:'m', payload:m }); }"""
+    def told(): ts.wait_for_timeout(200); return ts.locator("#slTool.warn").count()
+    p0 = ts.evaluate("[__T.UI.view, __T.UI.sl.id, __T.UI.sl.step, JSON.stringify(__MOCK.db)]"); got = []
+    for over in ({"v":X}, {"v":True}, {"v":"__drop"}, {"h":X}, {"h":"0"}, {"h":"__drop"}, {"h":5}, {"sid":X}, {"sid":"s4"}, {"sid":"__proto__"}, {"sid":"nope"}, {"gen":"other"}, {"gen":X}, {"r":"t"}, {"r":"__drop"}, {"from":7}, {"u":"https://evil.example/x.jpg"}, {"step":3}, {"s":{"id":"s2"}}, {"b":X}):
+        ss.evaluate(SLP, over); got.append(told())
+    check(got == [0] * len(got) and ts.evaluate("window.__pwn") is None, "a picture report that is wrong in any way (%d kinds) is dropped by the teacher's page %s" % (len(got), got))
+    ss.evaluate(SLP, {}); g1 = told(); ss.evaluate(SLP, {"v":"ok"}); g2 = told()
+    check([g1, g2] == [1, 0] and ts.evaluate("[__T.UI.view, __T.UI.sl.id, __T.UI.sl.step, JSON.stringify(__MOCK.db)]") == p0, "a right one only shows a notice: the slide, its step and everything saved stay as they were %s" % [g1, g2])
+    w0 = ss.evaluate("JSON.stringify(__T.UI.sl)"); ts.evaluate(SLP, {"r":"t"}); ts.evaluate(SLP, {}); ss.wait_for_timeout(200); check(ss.evaluate("JSON.stringify(__T.UI.sl)") == w0 and ss.locator("#slTool, #slBar").count() == 0, "sent at a student's page: nothing happens")
+    ts.evaluate("x => { __T.PACKS.find(p => p.id === 'mia-lp9').slides[0].title = x; }", X); ts.click("header [data-a=sw-to][data-v=sheet]"); ts.wait_for_selector("#slBar"); check(ts.evaluate("window.__pwn") is None and ts.locator("#slBar img").count() == 0 and "<img" in ts.inner_text("#slBar"), "a title full of markup is plain text in the bar")
     check(not es, "no page errors (slides) %s" % es[:3]); ctxs.close()
     # the real page, untouched: it runs under its CSP, and injected inline code is blocked
     raw = open(ROOT + "/index.html", encoding="utf-8").read()

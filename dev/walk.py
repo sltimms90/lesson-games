@@ -327,6 +327,7 @@ def w_slides(ctx, S, errs):
     t = teacher(ctx, S, errs); t.wait_for_selector("#stuSec"); t.wait_for_timeout(400)
     # its slides go on the every-game lesson, so the class link is that one's
     t.evaluate("() => { const p = __W.getPack('every'); p.slides = JSON.parse(JSON.stringify(__W.slides())); p.runsheet = null; }"); url = class_url(t)
+    t.evaluate("() => { const p = __W.getPack('every'); p.runsheet = { student:p.student, lp:p.lp, start:'17:00', length:10, blocks:[{ label:'1 A', mins:10, lines:[{ type:'cue', label:'1A Show', slide:'s1' }, { type:'cue', label:'1B Next', slide:'s2' }] }] }; }")
     yield View(t, "slides/lesson-section", looks=True)
     n = t.evaluate("__W.getPack('every').slides.length")
     def last(pg):
@@ -338,6 +339,12 @@ def w_slides(ctx, S, errs):
         ipad(t); ipad(s); t.evaluate("__W.render()"); t.click("#slSec [data-id=s%d]" % i); t.wait_for_timeout(400); last(t); s.wait_for_timeout(300)
         yield View(t, "slides/s%d-T" % i, looks=True); yield View(s, "slides/s%d-S" % i, side="s", game=True, looks=True)
         ipad(t); t.evaluate("__W.render()"); t.click("[data-a=sw-close]"); t.wait_for_timeout(150)
+    # opened again: the offer to carry on; then the run sheet with the slide still up
+    ipad(t); t.evaluate("__W.render()"); t.click("#slSec [data-id=s1]"); t.wait_for_timeout(300); yield View(t, "slides/carry-on-T", looks=True)
+    ipad(t); t.evaluate("__W.render()"); t.click("header [data-a=sw-to][data-v=sheet]"); t.wait_for_timeout(200); yield View(t, "slides/bar-sheet")
+    ipad(t); t.evaluate("__W.render()"); t.click("[data-a=nav-games]"); t.wait_for_timeout(200); yield View(t, "slides/bar-lesson", looks=True)
+    ipad(t); t.evaluate("__W.render()"); t.click("[data-a=sw-return]"); t.wait_for_timeout(100); t.evaluate("() => { __T.UI.sl.mode = 'full'; __W.render(); }"); yield View(t, "slides/joined", side="s", game=True, looks=True)
+    ipad(t); t.evaluate("__W.render()"); t.click("[data-a=sw-close]"); t.wait_for_timeout(150)
     s.close(); t.wait_for_timeout(400); t.evaluate("() => { __T.LIVE.peers = 0; __W.render(); }")
     t.click("#slSec [data-id=s1]"); t.wait_for_timeout(300); yield View(t, "slides/alone", side="s", game=True, looks=True)
     ipad(t); t.evaluate("__W.render()"); t.click("[data-a=sw-peek]"); t.wait_for_timeout(100); yield View(t, "slides/alone-peek", game=True, looks=True)

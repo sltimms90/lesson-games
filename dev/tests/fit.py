@@ -279,7 +279,7 @@ with sync_playwright() as p:
           const d = document.documentElement; return { out: out.slice(0, 4), scroll: d.scrollHeight > innerHeight + 1 || d.scrollWidth > innerWidth + 1 || el.scrollHeight > el.clientHeight + 1, min: Math.round(Math.min(...fs) * 10) / 10, brk: el.classList.contains('brk') }; }"""
         def spics(pg): pg.route("https://pics.example.org/**", lambda r: r.fulfill(body=JPG, content_type="image/jpeg") if "/ok" in r.request.url else r.fulfill(status=404, body="")); pg.route("https://www.youtube-nocookie.com/**", lambda r: r.fulfill(body="", content_type="text/html")); return pg
         for over in (False, True):
-            pk = dict(pack, title="SFit", games=[], slides=deck(over), liveRoom="d" * 32); what = "a little over" if over else "at the limits"
+            pk = dict(pack, title="SFit", games=[], slides=deck(over), liveRoom="d" * 32, runsheet={"student":"Maximilian", "lp":3, "start":"17:00", "length":10, "blocks":[{"label":"1 A", "mins":10, "lines":[{"type":"cue", "label":"1A x", "slide":"s1"}]}]}); what = "a little over" if over else "at the limits"
             ctx = b.new_context(viewport={"width":390, "height":844}); errs = []; t = spics(teacher(ctx, seed_db([pk]), errs)); go_lesson(t, "SFit", "Maximilian"); t.wait_for_timeout(300)
             if not t.locator("#slSec").count(): t.click("[data-a=nav-games]"); t.wait_for_timeout(200)
             t.click("#clsBar [data-a=clink]"); t.wait_for_selector("#slinkUrl"); u = t.input_value("#slinkUrl"); t.click("[data-a=clink-close]"); s = spics(student(ctx, u, errs)); s.wait_for_timeout(900)
@@ -309,10 +309,20 @@ with sync_playwright() as p:
                     t.evaluate("scrollTo(0, 0)"); t.click("#slSec [data-id=%s]" % sl["id"]); t.wait_for_timeout(350)
                     if not t.locator("#slStage").count(): bad.append((sl["id"], "not full screen")); t.keyboard.press("Escape"); continue
                     x = t.evaluate(SLX); xb = t.evaluate("() => { const q = document.querySelector('[data-a=sw-close]').getBoundingClientRect(); return innerWidth - q.right < 24 && q.top < 24 && q.width >= 44 && q.height >= 44; }")
-                    t.click("[data-a=sw-peek]"); t.wait_for_timeout(60); pk2 = t.evaluate("() => { const q = document.querySelector('.sw-peek').getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth + 1 && q.top >= 0 && q.bottom <= innerHeight + 1; }")
+                    # the one button beside a slide: inside the screen, off the slide's own content and off ⋯
+                    t.evaluate("() => { __T.LIVE.peers = 1; __T.LIVE.cls = true; __T.LIVE.peerName = 'Maximilian-Alexander'; dispatchEvent(new Event('resize')); __T.LIVE.psync0 = 1; }"); t.click("[data-a=sw-peek]"); t.click("[data-a=sw-peek]"); t.wait_for_timeout(60)
+                    chip = t.evaluate("() => { const c = document.querySelector('.sw-chip'); if (!c) return false; const q = c.getBoundingClientRect(), e = document.querySelector('.sw-eye').getBoundingClientRect(), k = Math.max(...[...document.querySelectorAll('.sw-in *')].map(x => x.getBoundingClientRect().bottom)); return q.left >= 0 && q.right <= e.left - 7 && q.bottom <= innerHeight && q.height >= 44 && k <= q.top + 1; }")
+                    if not chip: bad.append((sl["id"], "chip"))
+                    t.evaluate("() => { __T.LIVE.peers = 0; }"); t.click("[data-a=sw-peek]"); t.wait_for_timeout(60); pk2 = t.evaluate("() => { const q = document.querySelector('.sw-peek').getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth + 1 && q.top >= 0 && q.bottom <= innerHeight + 1; }")
                     if x["out"] or x["scroll"] or x["brk"] or not xb or not pk2: bad.append((sl["id"], x, xb, pk2))
                     if sl["id"] in ("s1", "s3"): t.screenshot(path=os.path.join(HERE, "shots", "%s-slide-peek-%s%s.png" % (name, sl["id"], "-over" if over else "")))
                     t.keyboard.press("Escape"); t.keyboard.press("Escape"); t.wait_for_timeout(120)
+                # the slide kept up behind the run sheet, plan and lesson page: the bar
+                t.click("#slSec [data-id=s1]"); t.click("[data-a=sw-peek]"); t.click(".sw-peek [data-v=sheet]") if t.locator(".sw-peek [data-v=sheet]").count() else t.evaluate("() => { document.querySelector('[data-a=sw-close]'); }")
+                if t.locator("#slBar").count():
+                    hb = t.evaluate("() => { const r = document.getElementById('slBar').getBoundingClientRect(), bs = [...document.querySelectorAll('#slBar .btn')].map(x => x.getBoundingClientRect()); return [Math.round(r.bottom) === innerHeight, document.documentElement.scrollWidth <= innerWidth, bs.every(q => q.height >= 44 && q.right <= innerWidth && q.left >= 0), r.height < 90]; }"); check(hb == [True] * 4, "%s: the bar of a slide still up: on screen, thumb-sized %s" % (name, hb)); t.screenshot(path=os.path.join(HERE, "shots", "%s-slide-bar%s.png" % (name, "-over" if over else ""))); t.click("#slBar [data-a=sw-close]"); t.click("[data-a=nav-games]")
+                else: check(False, "%s: no bar" % name); t.keyboard.press("Escape"); t.keyboard.press("Escape")
+                t.wait_for_timeout(150)
                 check(not bad, "%s, on Sam's own screen (%s): whole, ✕ top right, his lines fit when peeked %s" % (name, what, bad[:2]))
             check(not errs, "slides: no page errors %s" % errs[:2]); ctx.close()
 done()
