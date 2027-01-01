@@ -189,9 +189,10 @@ with sync_playwright() as p:
         hide(a, False); ev(a, "window.dispatchEvent(new Event('focus'))"); a.wait_for_timeout(500)
     hide(t); t2 = pics(teacher(ctx, seed_db([MIA, PLAIN]), errs)); t2.wait_for_timeout(900)
     check(tab(t2) == ["pack", True] and tab(t) == ["show", False] and view(s) == UP, "a tab opened while the slides are up in another: on the lesson page, and the slide stays (%s)" % tab(t2))
-    t2.click("[data-a=home]"); t2.wait_for_timeout(400); check(view(s) == UP, "…also when that tab goes Home"); lesson(t2)
+    t2.click("[data-a=home]"); t2.wait_for_timeout(400); check(view(s) == UP, "…also when that tab goes Home"); t2.click("[data-a=open][data-id=mia-lp9] >> nth=0"); t2.wait_for_timeout(300)
     for v, a in (("plan", "pl-open"), ("sheet", "rs-open")):
-        t2.click("[data-a=%s] >> nth=0" % a); t2.wait_for_timeout(300); ok = view(s) == UP
+        if tab(t2)[0] != v: t2.click("[data-a=%s] >> nth=0" % a); t2.wait_for_timeout(300)
+        ok = view(s) == UP
         for _ in range(2): front(t, t2); ok = ok and view(s) == UP and tab(t) == ["show", False]; front(t2, t); ok = ok and view(s) == UP and tab(t2) == [v, True]
         check(ok, "slide tab and %s tab, back and forth: her screen never changes" % v)
         t2.reload(); t2.wait_for_timeout(1000); check(tab(t2) == [v, True] and view(s) == UP and tab(t) == ["show", False], "the %s tab reloads on its own page, not on the slide (%s)" % (v, tab(t2)))
