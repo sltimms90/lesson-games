@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-FpHLVPlLFeQ4NWm1K182tBWVhoTtwek1s7If+91E+NM='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-jWF7zcz4dNigWg2eZC6BLnDHtBQIQJOS+uWsmpdOUGc='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1551,7 +1551,7 @@ var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email
 /* #i= is the iPad seat (22 Dec): its own key, so a class-link tab and the seat tab in one browser never share a screen state */
 var LKEY = /^#i=/.test(location.hash) ? "lessonGames.seat.v1" : STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "e32d1d877a";   /* build id, stamped by dev/build.py */
+var APP_B = "42965559cd";   /* build id, stamped by dev/build.py */
 /* Spelling Test is off this list (19 Dec): it has no audio yet, so at home the student would see "Listen, then type the word" in
    silence. Links already sent still open (the student page doesn't check this list). */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "build", "spot", "odd", "phon", "bingo", "hilo", "spelling", "listen"];
@@ -7118,14 +7118,14 @@ function flLater(run, replace){
   UI.flAsk = false; UI.finishAsk = false;
   var g = (p.games || []).filter(function(x){ return x.id === run.gameId; })[0] || {};
   var st = t.keepState ? t.keepState(run) : liveStrip(run.st); if(!t.keepState){ delete st.reveal; delete st._tyTimer; st.pick = typeof st.pick === "number" ? -1 : ""; st.unlocked = false; }
-  var keep = { id: (run.cont && run.cont.id) || shortId(), type:run.type, title:run.title, started:(run.cont && run.cont.started) || st.started || today(), at:nowIso(), fromPack:run.packId,
+  var keep = { id: (run.cont && run.cont.id) || shortId(), type:run.type, title:run.title, started:(run.cont && run.cont.started) || st.started || today(), at:nowIso(), fromPack:run.packId, gameId:run.gameId,
     game:{ type:g.type || run.type, title:g.title || run.title, block:g.block || "", options:clone(g.options || {}) }, st:st, hid:clone(run.hid || {}) };
   delete keep.hid.draft;
   /* this lesson's part, as a result */
   run.partial = true;
   if(run.liveGen && LIVE.room){ liveSend({ t:"stop", g:run.gameId, gen:run.liveGen }); delete LIVE.last[run.gameId]; }
   var r = resultFrom(run); r.partial = true;
-  flSet(p, run.type, keep);
+  flSet(p, run.type, keep); tabDrop(run);
   UI.run = null; UNDO = []; UI.lastResult = { id:r.id, summary:r.summary, packId:r.packId, gameId:r.gameId, score:r.score, items:r.items, activeSecs:r.activeSecs, points:r.points };
   STORE.saveResult(r).then(function(){ refresh(); }).catch(saveErr);
   toast((TYPES[run.type].label) + " kept for next time.");
@@ -7141,10 +7141,29 @@ function flHtml(p){
 }
 CH_TYPES.push("td"); chWrap("td");
 function fmtDateShort(d){ var p = String(d || "").slice(0, 10).split("-"); if(p.length < 3) return String(d || ""); var dt = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(dt) ? String(d) : dt.toLocaleDateString("en-GB", { day:"numeric", month:"short" }); }
+/* The game of this lesson that was put away with Finish later, if it's this one. Its Play carries it on: before 2 Jan 2027 Play (card,
+   run sheet, plan) quietly started a new game while the kept one waited under Continue at the top (Doris, LP329). gameId is kept
+   since then; an older kept game is matched by its kind and title. Start over (⋯) still starts a new one. */
+function flFor(p, g){
+  var x = p && p.student && g ? flPaused(p)[g.type] : null, t = g && TYPES[g.type];
+  if(!x || !x.st || !t || !t.pausable) return null;
+  if(g.id === "cont-" + x.id) return x;
+  if(x.fromPack !== p.id) return null;
+  return (x.gameId ? x.gameId === g.id : ((x.game && x.game.title) || x.title) === g.title) ? x : null;
+}
 function flContinue(p, type){
+  var x0 = flPaused(p)[type]; if(!x0) return;
+  if(inProgress().some(function(r){ return r.cont && r.cont.id === x0.id; })) flContinueHere(p, type);
+  else tabAsk({ cont:x0.id }, resumeRun, function(){ flContinueHere(p, type); });
+}
+function flContinueHere(p, type){
   var x = flPaused(p)[type], t = TYPES[type]; if(!x || !t || !x.st) return;
+  var on = inProgress().filter(function(r){ return r.cont && r.cont.id === x.id; })[0];
+  if(on){ resumeRun(rkey(on)); return; }   /* carried on already and left part-way: that copy is the newer one */
   /* the game goes into this lesson (one entry per paused game), so its results land here */
-  var pp = clone(p), gid = "cont-" + x.id, g = (pp.games || []).filter(function(y){ return y.id === gid; })[0];
+  /* in the lesson it came from, it goes back to its own game (unless a newer play of that one is waiting) */
+  var own = (p.games || []).filter(function(y){ return flFor(p, y) === x && !findRun(p.id, y.id); })[0];
+  var pp = clone(p), gid = own ? own.id : "cont-" + x.id, g = (pp.games || []).filter(function(y){ return y.id === gid; })[0];
   if(!g){ g = { id:gid, type:type, title:(x.game && x.game.title) || x.title || t.label, block:(x.game && x.game.block) || "", options:clone((x.game && x.game.options) || {}), app:true, ed:nowIso() }; pp.games = (pp.games || []).concat([g]); touchPack(pp); PACKS = PACKS.map(function(y){ return y.id === pp.id ? pp : y; }); }
   if(UI.run && rkey(UI.run) !== pp.id + "|" + gid) parkRun(); if(UI.parked) delete UI.parked[pp.id + "|" + gid];
   UNDO = []; UI.settingsOpen = false; UI.spPick = false; SP_GO = -1; SP_SUB = 0; UI.finishAsk = false; UI.flAsk = false; BS_PEEK = false; TY_VIEW = ""; TY_EDIT = false; TY_PLED = false; TD_SEL = -1; TD_SHUF = 0;
@@ -7770,9 +7789,11 @@ function gamesShown(p){
 function gameCardHtml(p, g){
   var rs = resultsFor(p.id, g.id), last = rs[0], t = TYPES[g.type]; if(!t) return "";
   var lr = findRun(p.id, g.id), mo = modeOf(g), nm = missedItems && last ? missedItems(last).length : 0, gid = esc(g.id);
-  var main = lr ? '<button class="btn sm" data-a="play-resume" data-k="' + esc(p.id + "|" + g.id) + '">▶ Resume</button>' : '<button class="btn sm" data-a="play" data-g="' + gid + '">' + (rs.length ? "Play again" : "Play") + '</button>';
+  var kept = lr ? null : flFor(p, g), goes = kept && inProgress().some(function(r){ return r.cont && r.cont.id === kept.id; });
+  if(goes) kept = null;   /* carried on under its own card */
+  var main = kept ? '<button class="btn sm" data-a="fl-cont" data-t="' + esc(g.type) + '">Continue</button>' : lr ? '<button class="btn sm" data-a="play-resume" data-k="' + esc(p.id + "|" + g.id) + '">▶ Resume</button>' : '<button class="btn sm" data-a="play" data-g="' + gid + '">' + (rs.length ? "Play again" : "Play") + '</button>';
   function item(a, label, extra, hint){ return '<button class="gm-it" data-a="' + a + '"' + (extra || "") + '>' + label + (hint ? '<small>' + hint + '</small>' : "") + '</button>'; }
-  var menu = (lr ? item("play", "Start over", ' data-g="' + gid + '"') : "") +
+  var menu = (lr || kept ? item("play", "Start over", ' data-g="' + gid + '"') : "") +
     (g.type === "hangman" || g.type === "anagrams" ? ((g.options || {}).hard ? item("play-nm", "Play in normal mode", ' data-g="' + gid + '"', "Free clues, the usual lives or tries") : item("play-ch", "Play in hard mode", ' data-g="' + gid + '"', "No free clues, fewer lives or tries")) : "") +
     (mo ? GROUPS[mo.g].modes.filter(function(m){ return m.k !== mo.m.k; }).map(function(m){ return item("playas", "Play as " + esc(m.label), ' data-g="' + gid + '" data-m="' + m.k + '"'); }).join("") : "") +
     (g.type === "build" ? item("playas", "Play as Listening", ' data-g="' + gid + '" data-m="listen"', "They hear each sentence, then build it") : "") +
@@ -8062,6 +8083,50 @@ var LIVE = { room:null, chan:null, sb:null, me:"", last:{}, heard:{}, peers:0, p
    tabs only listen: they stay in the room (the class bar still shows who's connected, and a game started from the
    run sheet carries on where the live tab was) but send nothing, join no game and show no presence. */
 var LIVE_TABS = null;
+/* A game lives in the tab it was started in, and the other tabs don't know of it: Play there used to start a new one and put it on
+   the student's screen over the old (2 Jan 2027). So Play and Continue first ask the other open tabs (tabAsk). If one has the game,
+   it moves here as it stands and leaves that tab (ask -> run -> took). A game finished, quit, kept for later or started over is
+   dropped by every tab holding the same play (drop), so an old copy never comes back. A tab that is asleep doesn't answer. */
+var TABN = {}, TAB_ASK = null;   /* the other open tabs, by LIVE.me */
+function tabSay(m){ if(LIVE_TABS && !SMODE) try{ m.id = LIVE.me; LIVE_TABS.postMessage(m); }catch(e){} }
+function tabRuns(q){ return inProgress().filter(function(r){ return q.cont ? !!r.cont && r.cont.id === q.cont : rkey(r) === q.k; }); }
+function tabAsk(q, found, none){
+  if(TAB_ASK) return;   /* a second tap while asking */
+  if(SMODE || !LIVE_TABS || !Object.keys(TABN).length){ none(); return; }
+  var me = TAB_ASK = { n:shortId(), got:[] }, view = UI.view, pid = UI.packId;
+  tabSay({ t:"ask", n:me.n, q:q });
+  setTimeout(function(){
+    TAB_ASK = null; if(UI.view !== view || UI.packId !== pid) return;
+    /* the live tab's copy first, then the newest */
+    var b = me.got.sort(function(x, y){ return (y.live ? 1 : 0) - (x.live ? 1 : 0) || (y.run.st._rev || 0) - (x.run.st._rev || 0); })[0], r = b && b.run;
+    if(!r || RESULTS.some(function(x){ return r.liveGen && x.liveGen === r.liveGen; })){ none(); return; }
+    var k = rkey(r); UI.parked = UI.parked || {}; UI.parked[k] = r; llog("from tab", r);
+    tabSay({ t:"took", k:k, s:r.startedAt }); found(k);
+    setTimeout(saveUI, 300);   /* the other tab has saved its page without the game by now: this one's, with it, is the last word */
+  }, 180);
+}
+function tabDrop(r){ if(r && r.startedAt) tabSay({ t:"drop", k:rkey(r), s:r.startedAt }); }
+function tabMsg(d){
+  if(d.t === "who" || d.t === "here"){ if(d.id) TABN[d.id] = 1; if(d.t === "who") tabSay({ t:"here" }); return; }
+  if(d.t === "bye"){ delete TABN[d.id]; return; }
+  if(d.t === "ask"){ tabRuns(d.q || {}).forEach(function(r){
+    if(!r.st || r.st.phase === "over" || r.st.winner) return;
+    var c = clone(r); delete c.sim; c.act = clockMs(r); c.left = true; tabSay({ t:"run", n:d.n, live:!LIVE.away, run:c }); }); return; }
+  if(d.t === "run"){ if(TAB_ASK && TAB_ASK.n === d.n && d.run && d.run.st) TAB_ASK.got.push(d); return; }
+  if(d.t === "mine"){   /* Typhoon / Battleships: the teacher's copy is the game, and the tab that was live has the newest */
+    var o = d.run, l = o && o.st && findRun(o.packId, o.gameId); if(!l || l.startedAt !== o.startedAt || !((o.st._rev || 0) > (l.st._rev || 0) || (o.st._rev || 0) === (l.st._rev || 0) && (o.act || 0) > clockMs(l))) return;
+    var on = UI.run === l; l.st = o.st; l.hid = o.hid; l.act = o.act; l.resumedAt = Date.now(); l.peerIn = l.peerIn || o.peerIn; if(on) UNDO = []; llog("newer from tab", l); saveUI();
+    if(on){ LIVE.sent = ""; if(!LIVE.away) liveOut(true); if(UI.view === "play") render(); }
+    return;
+  }
+  if(d.t === "took" || d.t === "drop"){
+    if(UI.parked && UI.parked[d.k] && UI.parked[d.k].startedAt === d.s){ delete UI.parked[d.k]; saveUI(); if(UI.view !== "play") render(); }
+    if(UI.run && rkey(UI.run) === d.k && UI.run.startedAt === d.s){
+      llog(d.t === "took" ? "to tab" : "dropped (other tab)", UI.run); UI.run = null; UNDO = []; UI.finishAsk = false; UI.settingsOpen = false;
+      if(UI.view === "play") go("pack"); else { saveUI(); render(); }
+    }
+  }
+}
 function liveAnnounce(){
   var ch = LIVE.chan; if(!ch || LIVE.away) return;
   try{ ch.track({ role: SMODE ? "student" : "teacher", name: SMODE ? liveStudentName() : "Teacher", cls: !!(SMODE && SMODE.cls), seat: !!(SMODE && SMODE.seat), b:APP_B, g: SMODE && !SMODE.cls && SMODE.d && SMODE.d.g && SMODE.d.g.id || "" }); }catch(e){}
@@ -8089,6 +8154,7 @@ function liveOnGame(){ return UI.view === "play" && !!UI.run && LIVE_TYPES.index
   var heard = false, ready = false;   /* ready: the other tabs have had their time to answer */
   LIVE_TABS.onmessage = function(e){
     var d = e.data || {}; if(SMODE || d.id === LIVE.me) return;
+    tabMsg(d);
     if(d.t === "who"){ if(!LIVE.away) try{ LIVE_TABS.postMessage({ t:"live", id:LIVE.me, sl:slUp() ? UI.sl.gen : "", tab:TAB.id }); }catch(x){} return; }
     if(d.t === "gone"){ if(!document.hidden) liveTakeOver(); return; }
     if(d.t !== "live") return;
@@ -8100,6 +8166,7 @@ function liveOnGame(){ return UI.view === "play" && !!UI.run && LIVE_TYPES.index
     if(LIVE.away){ if(slUp() && !slOn()){ UI.sl = null; slBar(); } return; }   /* a slide kept behind this tab's plan: the live tab has it */
     if(slUp() && d.sl !== UI.sl.gen){ var su = UI.sl, sp = getPack(su.p); su.rev = slRev(su); slSendOff({ p:su.p, gen:su.gen, t0:su.t0, rev:su.rev, room:sp && sp.liveRoom }); }
     if(slUp()){ if(!slOn()) UI.sl = null; saveUI(); }   /* the other tab decides what the student sees now */
+    if(UI.run && ownedType(UI.run.type)){ var mc = clone(UI.run); mc.act = clockMs(UI.run); tabSay({ t:"mine", run:mc }); }
     LIVE.away = true;
     try{ if(LIVE.chan) LIVE.chan.untrack(); }catch(x){}
     if(UI.view === "play" || slOn()) render(); else { livePaint(); slBar(); }
@@ -8107,7 +8174,7 @@ function liveOnGame(){ return UI.view === "play" && !!UI.run && LIVE_TYPES.index
   function front(){ if(ready && !document.hidden && !SMODE && (liveOnGame() || slOn())) liveTakeOver(); }
   document.addEventListener("visibilitychange", front);
   window.addEventListener("focus", front);   /* two windows side by side: the one being used */
-  window.addEventListener("pagehide", function(){ if(!LIVE.away) try{ LIVE_TABS.postMessage({ t:"gone", id:LIVE.me }); }catch(x){} });
+  window.addEventListener("pagehide", function(){ tabSay({ t:"bye" }); if(!LIVE.away) try{ LIVE_TABS.postMessage({ t:"gone", id:LIVE.me }); }catch(x){} });
   try{ LIVE_TABS.postMessage({ t:"who", id:LIVE.me }); }catch(x){}
   setTimeout(function(){ ready = true; if(!heard && LIVE.away) liveTakeOver(); else front(); }, 400);
 })();
@@ -9368,7 +9435,7 @@ function rsLine(p, x, G, gk, ja){
     return '<div class="rs-ln' + gap + '">' + (r ? '<span class="rs-tk y auto" title="Played in the app">✓</span>' : rsTick(pid, k, ln.label)) +
       tx + '<b>' + esc((ln._code ? ln._code + " " : "") + ln.label) + '</b> <span class="muted">' + esc(ln._note || (gm ? "app game" : "")) + (gm ? "" : " — app game not found in this lesson") + '</span>' +
       (r ? '<small class="rs-res">Played · ' + esc(r.score && r.score.text ? r.score.text : "saved") + '</small>' : "") + '</span>' +
-      (gm ? '<button class="btn sm' + (r ? " ghost" : "") + '" data-a="rs-play" data-g="' + esc(gm.id) + '">' + (r ? "Play again" : "Play") + '</button>' : "") + '</div>';
+      (gm ? '<button class="btn sm' + (r ? " ghost" : "") + '" data-a="rs-play" data-g="' + esc(gm.id) + '">' + (findRun(p.id, gm.id) ? "▶ Resume" : flFor(p, gm) ? "Continue" : r ? "Play again" : "Play") + '</button>' : "") + '</div>';
   }
   if(t === "trap") return '<div class="rs-ln' + gap + '">' + tx + '<span class="rs-trapb">TRAP</span>“' + esc(ln.spring) + '”</span>' +
     G.map(function(s){ return '<span class="rs-grp">' + rsWho(s) + rsSeg(pid, rsPer(k, s), [["r", "right", "ok"], ["w", "wrong", "no"]], "Trap" + (s ? " " + s : "")) + '</span>'; }).join("") + '</div>';
@@ -10069,7 +10136,8 @@ function playLessonGame(p, gid, ret){
   if(UI.view === "sheet") rsFlush(p.id);
   UI.rsRet = ret === "sheet" ? p.id : null; UI.plRet = ret === "plan" ? p.id : null; UI.clsPlay = true;
   if(findRun(p.id, gm.id)){ resumeRun(p.id + "|" + gm.id); return; }
-  startRun(p, Object.assign({}, gm, { options: Object.assign({}, TYPES[gm.type].defaults(p), gm.options || {}), _replay: resultsFor(p.id, gm.id).length > 0, _challenge: hardStart(gm) }));
+  if(flFor(p, gm)){ flContinue(p, gm.type); return; }
+  tabAsk({ k:p.id + "|" + gm.id }, resumeRun, function(){ startRun(p, Object.assign({}, gm, { options: Object.assign({}, TYPES[gm.type].defaults(p), gm.options || {}), _replay: resultsFor(p.id, gm.id).length > 0, _challenge: hardStart(gm) })); });
 }
 function plWhen(iso){ try{ var d = new Date(iso); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" }) : fmtWhen(iso); }catch(e){ return ""; } }
 function viewPlan(){
@@ -10982,7 +11050,7 @@ function inProgressHtml(small, pid){
 })();
 function startRun(p, g){
   var t = TYPES[g.type];
-  if(!SMODE){ if(UI.run && rkey(UI.run) !== p.id + "|" + g.id) parkRun(); if(UI.parked) delete UI.parked[p.id + "|" + g.id]; }
+  if(!SMODE){ if(UI.run && rkey(UI.run) !== p.id + "|" + g.id) parkRun(); if(UI.parked){ tabDrop(findRun(p.id, g.id)); delete UI.parked[p.id + "|" + g.id]; } else tabDrop(UI.run && rkey(UI.run) === p.id + "|" + g.id ? UI.run : null); }
   UNDO = []; UI.settingsOpen = false; UI.finishAsk = false;
   var prev = resultsFor(p.id, g.id).filter(function(x){ return x.score && x.score.text && !x.retry; })[0];
   UI.runKey = SMODE ? SMODE.key : null;
@@ -11025,7 +11093,7 @@ function finishRun(){
   var r = resultFrom(run), sc = r.score, its = r.items, sum = r.summary, secs = r.activeSecs;
   if(SMODE){ UI.run = null; UNDO = []; UI.lastResult = { id:r.id, summary:sum, packId:r.packId, gameId:r.gameId, type:r.type, title:r.title, at:r.at, score:sc, items:its, activeSecs:secs, points:r.points }; UI.lastResult.liveSaved = liveSaved; UI.lastResult.gen = run.liveGen || null; UI.sKey = SMODE.key; UI.sCode = null; makeSCode(UI.lastResult); if(SMODE.d.h && !SMODE.cls && !liveSaved) UI.lastResult.hw = "sending"; go("sdone"); hwSubmit(); return; }
   if(run.cont){ r.cont = true; r.finished = true; var cp = getPack(run.packId); if(cp && (flPaused(cp)[run.type] || {}).id === run.cont.id) flSet(cp, run.type, null); }   /* a game carried over from an earlier lesson, now done */
-  UI.run = null; UI.lastResult = { id:r.id, summary:r.summary, packId:r.packId, gameId:r.gameId, score:sc, items:its, activeSecs:secs, points:r.points }; UNDO = [];
+  tabDrop(run); UI.run = null; UI.lastResult = { id:r.id, summary:r.summary, packId:r.packId, gameId:r.gameId, score:sc, items:its, activeSecs:secs, points:r.points }; UNDO = [];
   STORE.saveResult(r).then(function(){ refresh(); if(ackFor) liveSend({ t:"ack", g:ackFor.g, gen:ackFor.gen }); }).catch(saveErr);
   go("done");
 }
@@ -11924,6 +11992,7 @@ function handle(a, el){
     var bad = TYPES[gm.type].validate(gm.block, Object.assign({}, TYPES[gm.type].defaults(pk2), gm.options || {}));
     if(bad){ toast("This game needs fixing first: " + bad); return; }
     gm = Object.assign({}, gm, { options: Object.assign({}, TYPES[gm.type].defaults(pk2), gm.options || {}), _replay: resultsFor(pk2.id, gm.id).length > 0, _challenge: a === "play-ch" || (a === "play" && hardStart(gm)) });   /* Hard mode ticked in setup: Play starts hard; ⋯ › Play in normal mode (play-nm) doesn't */
+    if(a === "play" && !findRun(pk2.id, gm.id) && !flFor(pk2, gm)){ tabAsk({ k:pk2.id + "|" + gm.id }, resumeRun, function(){ startRun(pk2, gm); }); return; }
     startRun(pk2, gm); return;
   }
   if(a === "retry"){
@@ -11987,7 +12056,7 @@ function handle(a, el){
     UI.flDisc = null; flSet(fdp, fdt, null); render(); toast((TYPES[fdt] ? TYPES[fdt].label : "Game") + " thrown away."); return;
   }
   if(a === "discard" && SMODE){ UI.finishAsk = false; UI.run = null; UNDO = []; saveUI(); go("sready"); return; }
-  if(a === "discard"){ llog("discard", run); if(run && run.liveGen && LIVE.room){ liveSend({ t:"stop", g:run.gameId, gen:run.liveGen }); delete LIVE.last[run.gameId]; } var pid0 = run ? run.packId : UI.packId; UI.finishAsk = false; UI.run = null; UNDO = []; saveUI(); go(lessonView(pid0), { packId: pid0 }); return; }
+  if(a === "discard"){ llog("discard", run); tabDrop(run); if(run && run.liveGen && LIVE.room){ liveSend({ t:"stop", g:run.gameId, gen:run.liveGen }); delete LIVE.last[run.gameId]; } var pid0 = run ? run.packId : UI.packId; UI.finishAsk = false; UI.run = null; UNDO = []; saveUI(); go(lessonView(pid0), { packId: pid0 }); return; }
   if(a === "finish"){ UI.finishAsk = false; if(run) finishRun(); return; }
   if(a === "undo"){ UI.settingsOpen = false; saveUI(); undoMove(run); return; }
   if(a === "undo-toast"){ var ut = document.querySelector(".toast.undo"); if(ut) ut.remove(); if(run && UNDO.length && UNDO[UNDO.length-1] === UNDO_TOAST.snap && run === UNDO_TOAST.run) undoMove(run); UNDO_TOAST = {}; return; }

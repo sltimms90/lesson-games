@@ -152,7 +152,8 @@ with sync_playwright() as p:
     # ---- 9. Discard, and the replace prompt (Typhoon too: Finish later is for any pausable game)
     t.click("[data-a=backlesson]"); t.wait_for_timeout(300)
     for k in range(2):
-        t.click("[data-a=play][data-g=%s]" % ("bs1" if k == 0 else "bs1")) if t.locator("[data-a=play][data-g=bs1]").count() else (t.click("[data-a=home]"), go_lesson(t, "Lily · LP7"), t.click("[data-a=play][data-g=bs1]"))
+        if not t.locator("[data-a=play][data-g=bs1]").count(): t.click("[data-a=home]"); go_lesson(t, "Lily · LP7")
+        menu_click(t, "[data-a=play][data-g=bs1]")   # k 1: Start over, in the card's ⋯ menu (its main button is Continue, 2 Jan)
         t.wait_for_timeout(400); t.click("[data-a=finish-ask]"); t.click("[data-a=fl-later]"); t.wait_for_timeout(400)
         if k == 1:
             check("already has a Battleships game kept from" in t.inner_text(".setpop"), "starting another one asks to replace the kept game")
