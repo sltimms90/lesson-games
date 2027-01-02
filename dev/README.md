@@ -136,6 +136,8 @@ tabs in one browser can play a live game together). Nothing here talks to the re
     python3 spellhw.py                  # 1 Jan 2027: Spelling Test homework: Back / Skip / Next, the list of answers, Submit, practice mode, the voice picked
     python3 listen.py                   # 1 Jan 2027: Listening (build / meaning, Slowly, Show me, Play as Listening, Add a game, class link: only the
                                         # student's screen speaks) and the Spelling Test homework link's voice (a stand-in voice writes down what it's asked)
+    python3 slides_parts.py             # 1 Jan 2027: the stop at the end of each part (1A, 1C, 3B), the preview of the next tap against what the tap
+                                        # then does, and the lesson page's one Presentation entry, its slides grouped by part
     python3 slides.py                   # 30 Dec: "Show it" slides (packs.data.slides). Class link + iPad seat follow Sam tap by tap; Back; ✕ puts
                                         # the student's screen back; reloads, two tabs, drops; alone = full screen + ⋯ peek; dead picture,
                                         # Find a picture, a pasted link kept through a re-save; plan label + run sheet "slide" key; the
@@ -144,6 +146,9 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # failed picture, double taps, previews not "shown", the joined button, grammar steps
                                         # Several tabs: a tab opened, reloaded or duplicated while the slides are up in another keeps to
                                         # its own page (sessionStorage `lessonGames.tab`) and never takes the slide over
+                                        # A video slide: Play / Pause on Sam's remote for the student's player (message `slv`; YouTube's
+                                        # frame messages, no API script), "needs one tap first", Open it here. The player is a stand-in
+    python3 slides_taps.py              # 1 Jan 2027: one line per tap (skill turns, topic stories), Show the rest (`slOwn`: before the edge rows)
     python3 carried.py                  # 27 Dec: the "carried" mark on the end check: which lines have the button, carried / not done /
                                         # met · part · not clearing each other, the Phase B reading, a pair, the red Close cue, phone +
                                         # iPad, nothing on student pages, links or live messages. Layout: fit.py carried

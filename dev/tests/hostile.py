@@ -223,6 +223,7 @@ with sync_playwright() as p:
     ts = teacher(ctxs, seed_db([dict(pack, slides=evil_slides, runsheet={"student":"Mia", "lp":9, "blocks":[{"label":"1 A", "mins":5, "lines":[{"type":"cue", "label":"1A x", "slide":"s1"}, {"type":"cue", "label":"1B y", "slide":X}]}]})]), es); go_lesson(ts, "Mia · LP9"); ts.wait_for_timeout(300)
     check(ts.locator("#app img[src='x']").count() == 0 and ts.evaluate("window.__pwn") is None and ts.locator(".rs [data-a=sw-open]").count() == 1, "a run sheet pointing at slides full of markup: text, one Show button"); ts.click("[data-a=nav-games]"); ts.wait_for_timeout(200)
     check(ts.locator("#app img[src='x']").count() == 0 and ts.evaluate("window.__pwn") is None and ts.locator("#slSec [data-a=sw-open]").count() == 8, "slides full of markup: the lesson page shows text, junk entries are dropped (%d slides)" % ts.locator("#slSec [data-a=sw-open]").count())
+    ts.evaluate("() => { document.getElementById('slAll').open = true; }"); ts.wait_for_timeout(60)   # the slides are folded away at first
     ts.click("#clsBar [data-a=clink]"); ts.wait_for_selector("#slinkUrl"); us = ts.input_value("#slinkUrl"); ts.click("[data-a=clink-close]")
     ss = student(ctxs, us, es); ss.wait_for_timeout(900)
     BADTAG = """() => [...document.querySelectorAll('#app img, #app iframe, #app a')].filter(e => !/^(https:|#|$)/.test(e.getAttribute('src') || e.getAttribute('href') || '')).length + [...document.querySelectorAll('#app *')].filter(e => e.hasAttribute('onerror') || e.hasAttribute('onload')).length"""
@@ -264,7 +265,21 @@ with sync_playwright() as p:
     ss.evaluate(SLP, {}); g1 = told(); ss.evaluate(SLP, {"v":"ok"}); g2 = told()
     check([g1, g2] == [1, 0] and ts.evaluate("[__T.UI.view, __T.UI.sl.id, __T.UI.sl.step, JSON.stringify(__MOCK.db)]") == p0, "a right one only shows a notice: the slide, its step and everything saved stay as they were %s" % [g1, g2])
     w0 = ss.evaluate("JSON.stringify(__T.UI.sl)"); ts.evaluate(SLP, {"r":"t"}); ts.evaluate(SLP, {}); ss.wait_for_timeout(200); check(ss.evaluate("JSON.stringify(__T.UI.sl)") == w0 and ss.locator("#slTool, #slBar").count() == 0, "sent at a student's page: nothing happens")
-    ts.evaluate("x => { __T.PACKS.find(p => p.id === 'mia-lp9').slides[0].title = x; }", X); ts.click("header [data-a=sw-to][data-v=sheet]"); ts.wait_for_selector("#slBar"); check(ts.evaluate("window.__pwn") is None and ts.locator("#slBar img").count() == 0 and "<img" in ts.inner_text("#slBar"), "a title full of markup is plain text in the bar")
+    # the video messages (slv): the student's page may only name what its video is doing, the teacher's only say play or pause
+    ts.evaluate("() => { const p = __T.PACKS.find(p => p.id === 'mia-lp9'); p.slides.push({ id:'sv', layout:'topic', title:'V', ask:'What?', clip:{ url:'https://youtu.be/jNQXAC9IVRw' } }); }")
+    for q in (ts, ss): q.route("https://www.youtube-nocookie.com/**", lambda r: r.fulfill(body="<script>var log = []; onmessage = e => { const d = JSON.parse(e.data); log.push(d.func || d.event); if (d.event === 'listening') parent.postMessage(JSON.stringify({ event:'initialDelivery', info:{ playerState:5 } }), '*'); }</script>", content_type="text/html"))
+    ts.click("header [data-a=sw-close]"); ts.click("#slSec [data-id=sv]"); ss.wait_for_selector(".sw iframe", timeout=6000); ts.wait_for_function("document.getElementById('slVid').innerText.includes('Ready')", timeout=6000)
+    SLV = """over => { const m = Object.assign({ t:'slv', gen:__T.UI.sl.gen, sid:'sv', v:'end', from:'zzzz', r:'s' }, over); Object.keys(m).forEach(k => { if (m[k] === '__drop') delete m[k]; }); __T.LIVE.chan.send({ type:'broadcast', event:'m', payload:m }); }"""
+    vt = lambda: ts.inner_text("#slVid"); v1 = vt(); d1 = ts.evaluate("JSON.stringify(__MOCK.db)"); bad = []
+    for over in ({"v":X}, {"v":True}, {"v":"__drop"}, {"v":"seek"}, {"v":"constructor"}, {"sid":X}, {"sid":"s2"}, {"sid":"__drop"}, {"gen":"other"}, {"gen":X}, {"r":"t"}, {"r":"t", "v":"pause"}, {"r":"__drop"}, {"from":7}, {"url":"https://evil.example"}, {"b":X}):
+        ss.evaluate(SLV, over); ts.wait_for_timeout(120); bad.append(vt() == v1)
+    check(all(bad) and ts.evaluate("window.__pwn") is None, "a video report that is wrong in any way (%d kinds) changes nothing %s" % (len(bad), bad))
+    ss.evaluate(SLV, {}); ts.wait_for_timeout(200); check("Finished" in vt() and ts.evaluate("JSON.stringify(__MOCK.db)") == d1, "a right one only changes the line under the video")
+    fr = [f for f in ss.frames if "youtube-nocookie" in f.url][0]; l0 = fr.evaluate("log.filter(x => x !== 'listening').length")
+    for over in ({"r":"s", "v":"play"}, {"r":"t", "v":"end"}, {"r":"t", "v":"play", "sid":"s2"}, {"r":"t", "v":"play", "gen":"other"}, {"r":"t", "v":"loadVideoById"}, {"r":"t", "v":"play", "args":["x"]}): ts.evaluate(SLV, over)
+    ss.evaluate("() => { for (const d of ['{', 'null', '{\"event\":\"infoDelivery\",\"info\":{\"playerState\":1}}', 5]) window.postMessage(d, '*'); }"); ss.wait_for_timeout(300)
+    check(fr.evaluate("log.filter(x => x !== 'listening').length") == l0 and "Finished" in vt(), "her player gets only play and pause for the slide that is up, and a message from anywhere but the player counts for nothing")
+    ts.evaluate("x => { __T.PACKS.find(p => p.id === 'mia-lp9').slides.forEach(y => { y.title = x; }); }", X); ts.click("header [data-a=sw-to][data-v=sheet]"); ts.wait_for_selector("#slBar"); check(ts.evaluate("window.__pwn") is None and ts.locator("#slBar img").count() == 0 and "<img" in ts.inner_text("#slBar"), "a title full of markup is plain text in the bar")
     check(not es, "no page errors (slides) %s" % es[:3]); ctxs.close()
     # the real page, untouched: it runs under its CSP, and injected inline code is blocked
     raw = open(ROOT + "/index.html", encoding="utf-8").read()

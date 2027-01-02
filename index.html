@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-+yZJX1WZEAjxJt+Ejxja4B6gDM2RlWaGBrbzW1OjEFI='; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-FpHLVPlLFeQ4NWm1K182tBWVhoTtwek1s7If+91E+NM='; object-src 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lesson Desk</title>
@@ -1405,7 +1405,11 @@ button.bs-c:hover{box-shadow:inset 0 0 0 2px var(--c-battleships)}
 .sw-zh{display:flex;flex-wrap:wrap;gap:.2em 1em;justify-content:center;align-items:baseline;padding:.4em .9em;border-radius:var(--r3);background:var(--soft)}
 .sw-hid{visibility:hidden}
 .sw-why{font-size:1.1em}
-.sw-turn{position:relative;display:flex;flex-direction:column;gap:.35em;text-align:left;font-size:1.25em;padding:.7em 1em;border-radius:var(--r3);background:var(--surface);border:3px solid var(--ball)}
+.sw-talk{display:flex;flex-direction:column;text-align:left;font-size:1.25em}
+.sw-turn,.sw-wait{display:flex;flex-direction:column;gap:.35em}
+.sw-wait{padding:.35em 1em 0;border:solid transparent;border-width:0 3px}
+.sw-wait.all{padding:.7em 1em;border-width:3px}
+.sw-turn{position:relative;padding:.7em 1em;border-radius:var(--r3);background:var(--surface);border:3px solid var(--ball)}
 .sw-turn::after{content:"";position:absolute;left:1.4em;bottom:calc(-.45em - 3px);width:.8em;height:.8em;background:var(--surface);border:solid var(--ball);border-width:0 3px 3px 0;transform:rotate(45deg)}
 .sw-tip{margin-top:.4em}
 .sw .sw-in>.sw-tip{margin-top:.5em}
@@ -1461,6 +1465,10 @@ body.sw-held .toast{bottom:calc(var(--tap) + var(--s6) + var(--s1) + env(safe-ar
 .sw-say p{margin:0 0 var(--s2);font:700 var(--t-title)/1.25 var(--text);overflow-wrap:anywhere}
 .sw-say p.muted{font-size:var(--t-body);font-weight:400}
 .sw-prev{position:relative;width:100%;max-width:min(100%,calc(34dvh*1.44));aspect-ratio:1180/820;margin:0 auto;border:2px solid var(--edge);border-radius:var(--r2);overflow:hidden;pointer-events:none}
+.sw-entry{margin-top:var(--s5)}
+.sw-entry .body>.muted{font-size:var(--t-note)}
+.sw-entry details{margin-top:var(--s2)}
+.sw-entry summary{min-height:var(--tap);align-items:center}
 .sw-after{display:flex;align-items:center;gap:var(--s3);margin:var(--s3) 0}
 .sw-after>p{flex:1 1 0;min-width:0;margin:0;overflow-wrap:anywhere}
 .sw-after>p>*{display:block}
@@ -1468,6 +1476,12 @@ body.sw-held .toast{bottom:calc(var(--tap) + var(--s6) + var(--s1) + env(safe-ar
 .sw-mini{position:relative;flex:0 0 58%;max-width:min(280px,calc(24dvh*1.44));aspect-ratio:1180/820;border:2px solid var(--line);border-radius:var(--r2);overflow:hidden;pointer-events:none}
 .sw-st{margin:var(--s2) 0;text-align:center;font-size:var(--t-note);color:var(--muted)}
 .sw-st.on{color:var(--ok);font-weight:700}
+.sw-vid{margin:var(--s2) 0;text-align:center;font-size:var(--t-note)}
+.sw-vid .row{justify-content:center}
+.sw-vid a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.sw-vid p{margin:var(--s1) 0 0}
+.sw-vid p:empty{display:none}
+.sw-vid p.warn{font-weight:700}
 .sw-tool{margin:var(--s3) 0;padding:var(--s3);border:2px solid var(--line);border-radius:var(--r2);background:var(--surface)}
 .sw-tool.warn{border-color:var(--amber)}
 .sw-tool p{margin:0 0 var(--s2)}
@@ -1478,11 +1492,18 @@ body.sw-held .toast{bottom:calc(var(--tap) + var(--s6) + var(--s1) + env(safe-ar
 #slPic{flex:1 1 200px;min-width:0;width:100%;min-height:var(--tap);font:inherit;font-size:var(--t-body);color:var(--ink);background:var(--surface);border:2px solid var(--edge);border-radius:var(--r2);padding:var(--s2) var(--s3)}
 .sw-src{margin:var(--s2) 0;font-size:var(--t-note);color:var(--muted);overflow-wrap:anywhere}
 .sw-all{margin-top:var(--s4)}
+.sw-now{margin:0 0 var(--s2);font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+.sw-nav #slNext{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.sw-part{padding:var(--s3) var(--s3) var(--s1);font-weight:700;color:var(--muted);font-size:var(--t-note)}
+.sw-after.stop .sw-mini{border:2px dashed var(--edge)}
 .sw-list .item.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--ball)}
 .sw-list .item{padding-left:var(--s3);padding-right:var(--s3)}
 .sw-nav{position:sticky;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:var(--s2) var(--s4) calc(var(--s2) + env(safe-area-inset-bottom,0px))}
 .sw-nav .in{max-width:780px;margin:0 auto}
 .sw-nav p{margin:0;text-align:center;font-size:var(--t-body);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sw-left{display:flex;align-items:center;gap:var(--s3)}
+.sw-left>div{flex:1 1 0;min-width:0}
+.sw-nav .sw-left .btn{flex:none}
 .sw-nav .row{margin-top:var(--s2)}
 .sw-nav .row{flex-wrap:nowrap}
 .sw-nav .btn{flex:1 1 0} .sw-nav .btn.go{flex-grow:2}
@@ -1530,7 +1551,7 @@ var AUTH = { need:false, sending:false, sent:"", err:"", notTeacher:false, email
 /* #i= is the iPad seat (22 Dec): its own key, so a class-link tab and the seat tab in one browser never share a screen state */
 var LKEY = /^#i=/.test(location.hash) ? "lessonGames.seat.v1" : STUDENT_PAGE ? "lessonGames.student.v1" : "lessonGames.ui.v2";
 var APP_V = 20261113, SMODE = null;
-var APP_B = "3d71e5aadc";   /* build id, stamped by dev/build.py */
+var APP_B = "e32d1d877a";   /* build id, stamped by dev/build.py */
 /* Spelling Test is off this list (19 Dec): it has no audio yet, so at home the student would see "Listen, then type the word" in
    silence. Links already sent still open (the student page doesn't check this list). */
 var SLINK_TYPES = ["hangman", "anagrams", "cards", "typeit", "match", "whack", "cross", "quiz", "build", "spot", "odd", "phon", "bingo", "hilo", "spelling", "listen"];
@@ -8266,7 +8287,8 @@ function liveGotoOk(m){
   return Object.keys(m).every(function(k){ return GOTO_KEYS.indexOf(k) !== -1; });
 }
 function liveMsgOk(m){
-  if(["hello", "st", "fin", "stop", "ack", "goto", "sl", "slp"].indexOf(m.t) === -1) return false;
+  if(["hello", "st", "fin", "stop", "ack", "goto", "sl", "slp", "slv"].indexOf(m.t) === -1) return false;
+  if(m.t === "slv") return liveSlvOk(m);
   if(m.t === "slp") return liveSlpOk(m);
   if(m.t === "sl") return liveSlideOk(m);
   if(m.t === "goto") return typeof m.from === "string" && m.from.length <= 40 && (m.b === undefined || (typeof m.b === "string" && /^[0-9a-f]{0,16}$/.test(m.b))) && liveGotoOk(m);
@@ -8312,6 +8334,7 @@ function liveRecv(m){
     if(SMODE && run && run.type === "spelling" && run.gameId === m.g && run.liveGen === m.gen && !run.paused) spGotoIn(run, m);
     return;
   }
+  if(m.t === "slv"){ if(SMODE) slVidDo(m); else slVidIn(m); return; }   /* Sam's Play / Pause, and what the student's video says back */
   if(m.t === "slp"){ slFarIn(m); return; }   /* only from a student's page to Sam's (r:"s" is dropped above on a student's) */
   if(m.t === "sl"){ slIn(m); return; }   /* only a class-link or iPad seat page gets this far (r:"t" is dropped on a teacher's) */
   if(m.t === "hello"){ if(run && liveOn(run)) liveOut(true); slHello(); return; }
@@ -10248,9 +10271,9 @@ function llogText(){
 var SL_LAYOUTS = ["grammar", "skill", "word", "sound", "topic", "edge"], SL_NAMES = { grammar:"Grammar", skill:"Speaking skill", word:"Word", sound:"Sound", topic:"Topic", edge:"Tips" };
 var SLLOG = {}, SLMEM = {};   /* pack id -> its slides row: as saved, and this device's own changes (merged, so a late echo loses nothing) */
 var SLPIC = {};               /* picture address -> wait | ok | slow | bad */
-var SLP = { peek:false, tile:-1, draft:"", msg:"", pend:false, sig:"", far:{}, told:"", hop:null };
+var SLP = { peek:false, tile:-1, draft:"", msg:"", pend:false, sig:"", far:{}, told:"", hop:null, vid:null };
 /* far: slide id -> the picture that didn't load on the student's screen. told: what this student page last said about one.
-   hop: the last move to another slide (slMove). */
+   hop: the last move to another slide (slMove). vid: what the student's video is doing, { id, v } (slVidIn). */
 var SL_GRACE = 8000, SL_SLOW = 10000, SL_HOP = 400, SL_EARLY = 10;   /* ms, ms, ms; minutes before the run sheet's start that count as the lesson */
 
 /* --- what a slide is --- */
@@ -10302,15 +10325,21 @@ function slPub(s, pic){
   }
   return o;
 }
-/* What each tap brings, after what's there from the start: the grammar moves one by one, the ✓ / ✗ pair, the Chinese line,
-   a topic's story, then the edge rows. A slide with only edge rows opens on its first one. */
+/* What each tap brings, after what's there from the start: the grammar moves one by one, the ✓ / ✗ pair, the Chinese line;
+   a skill's turn line by line, then the tip (1 Jan 2027: all at once, the student read the answer first); a topic's story, one
+   sentence at a time; then the edge rows. No slide opens with only a title: with nothing before it, the first line, tip or edge
+   row is there from the start. */
+var SL_EDGE = { watch:"Watch out", real:"Real English", test:"In the test" };
 function slRows(s){ return s.edge ? ["watch", "real", "test"].filter(function(k){ return s.edge[k]; }) : []; }
 function slBeats(s){
   var b = [], rows = slRows(s).map(function(k){ return "edge-" + k; });
   if(s.layout === "grammar"){ (s.moves || []).forEach(function(_, i){ b.push("move-" + i); }); if(s.right || s.wrong) b.push("pair"); if(s.zh) b.push("zh"); }
-  if(s.layout === "topic" && s.story && (s.ask || s.img || s.clip)) b.push("story");
+  if(s.layout === "skill"){ (s.turn || []).forEach(function(_, i){ if(i || s.why) b.push("turn-" + i); }); if(s.tip && (s.why || s.turn)) b.push("tip"); }
+  if(s.layout === "topic") (s.story || []).forEach(function(_, i){ if(i || s.ask || s.img || s.clip) b.push("story-" + i); });
   return s.layout === "edge" ? rows.slice(1) : b.concat(rows);
 }
+/* The step at which all of the slide's own content is up; any edge rows come after it, on their own taps. */
+function slOwn(s){ return slBeats(s).filter(function(b){ return b.indexOf("edge-") !== 0; }).length; }
 function slList(p){ var seen = {}; return (p && Array.isArray(p.slides) ? p.slides : []).filter(function(s){ if(!s || typeof s !== "object" || !idOk(s.id) || seen[s.id]) return false; seen[s.id] = 1; return true; }); }
 function slFind(p, id){ return slList(p).filter(function(s){ return s.id === id; })[0] || null; }
 function slTitle(s){ return String(s.title || s.word || s.letters || s.page || SL_NAMES[s.layout] || "Slide"); }
@@ -10349,6 +10378,83 @@ function slFarIn(m){
   if(was !== slFarBad(s, pub)){ slRedraw(); slBar(); }
 }
 function slFarBad(s, pub){ return !!pub && !!pub.img && slPeer() && SLP.far[s.id] === slHex(pub.img); }
+/* --- the video on the student's screen, played from Sam's ---
+   { t:"slv", gen, sid, v } both ways: play / pause from Sam, and back from the student's page what its video is doing (ready, play,
+   pause, end; tap: the browser wants a tap there first, which iPads often do for anything with sound). It can only start, stop or
+   name the video of the slide that is up. YouTube's player is asked by messages to its frame (enablejsapi), so none of its code
+   runs on this page. */
+var SLV_KEYS = ["t", "gen", "sid", "v", "from", "r", "b"], SLV_T = ["play", "pause"], SLV_S = ["ready", "play", "pause", "end", "tap"];
+var SL_YT = "https://www.youtube-nocookie.com", SLV_TAP = 4000, SLV_ASK = 12000, SLV = { f:null, st:null, want:false, buf:false, tm:0, said:"" };
+function liveSlvOk(m){
+  return (m.r === "s" ? SLV_S : m.r === "t" ? SLV_T : []).indexOf(m.v) !== -1 && typeof m.from === "string" && m.from.length <= 40 && (m.b === undefined || (typeof m.b === "string" && /^[0-9a-f]{0,16}$/.test(m.b))) &&
+    idOk(m.gen) && idOk(m.sid) && Object.keys(m).every(function(k){ return SLV_KEYS.indexOf(k) !== -1; });
+}
+function slClipUp(s, step){ if(!s || !s.clip) return false; var i = slBeats(s).indexOf("story-0"); return i === -1 || step <= i; }
+/* the student's page */
+function slvPost(o){ try{ SLV.f.contentWindow.postMessage(JSON.stringify(o), SL_YT); }catch(e){} }
+function slvCmd(f, a){ slvPost({ event:"command", func:f, args:a || [] }); }
+function slvWatch(){   /* a slide was drawn: its video, if it has one */
+  clearTimeout(SLV.tm); var f = SMODE && SMODE.cls ? document.querySelector("#slStage iframe") : null;
+  SLV = { f:f, st:null, want:false, buf:false, tm:0, said:"" }; if(!f) return;
+  var n = 0, me = SLV;
+  (function knock(){ if(SLV !== me || me.st !== null || n++ > 40) return; slvPost({ event:"listening", id:"sl", channel:"widget" }); setTimeout(knock, 500); })();
+}
+function slvTell(v, again){
+  if(!SMODE || !SMODE.cls || UI.view !== "show" || !UI.sl || !v || !SLV.f || (v === SLV.said && !again)) return;
+  SLV.said = v; liveSend({ t:"slv", gen:UI.sl.gen, sid:UI.sl.s.id, v:v });
+}
+function slvPlay(){ if(SLV.st === 0) slvCmd("seekTo", [UI.sl.s.clip.s || 0, true]); slvCmd("playVideo"); }
+function slvLate(){   /* asked to play, and it isn't: a slow connection gets one more wait */
+  if(!SLV.want) return;
+  if(SLV.st === 3 && !SLV.buf){ SLV.buf = true; SLV.tm = setTimeout(slvLate, SLV_TAP); return; }
+  SLV.want = false; slvTell("tap", true);
+}
+function slVidDo(m){
+  if(!SMODE.cls || UI.view !== "show" || !UI.sl || !UI.sl.s || m.gen !== UI.sl.gen || m.sid !== UI.sl.s.id || !SLV.f) return;
+  clearTimeout(SLV.tm); SLV.want = m.v === "play"; SLV.buf = false;
+  if(!SLV.want){ slvCmd("pauseVideo"); return; }
+  if(SLV.st === 1){ SLV.want = false; slvTell("play", true); return; }
+  if(SLV.st !== null) slvPlay();   /* else as soon as the player answers */
+  SLV.tm = setTimeout(slvLate, SLV_TAP);
+}
+window.addEventListener("message", function(e){
+  if(!SLV.f || e.origin !== SL_YT || e.source !== SLV.f.contentWindow || typeof e.data !== "string") return;
+  var d; try{ d = JSON.parse(e.data); }catch(x){ return; } if(!d || typeof d !== "object") return;
+  var first = SLV.st === null; if(first){ SLV.st = -1; slvCmd("addEventListener", ["onAutoplayBlocked"]); }
+  if(d.event === "onAutoplayBlocked"){ if(SLV.want){ SLV.want = false; clearTimeout(SLV.tm); slvTell("tap", true); } return; }
+  var st = d.info && typeof d.info === "object" ? d.info.playerState : undefined;
+  if([-1, 0, 1, 2, 3, 5].indexOf(st) !== -1) SLV.st = st;
+  if(first && SLV.want && SLV.st !== 1) slvPlay();
+  if(SLV.st === 1){ SLV.want = false; clearTimeout(SLV.tm); slvTell("play"); }
+  else if(SLV.st === 0) slvTell("end");
+  else if(SLV.st === 2 && !SLV.want) slvTell("pause");
+  else if(first && !SLV.want) slvTell("ready");
+});
+/* Sam's remote */
+function slVidAsk(v){
+  if(!slUp() || !slPeer()) return; var u = UI.sl;
+  liveSend({ t:"slv", gen:u.gen, sid:u.id, v:v }); if(v !== "play") return;
+  var x = SLP.vid = { id:u.id, v:"ask" }; slVidPaint();
+  setTimeout(function(){ if(SLP.vid === x){ x.v = "none"; slVidPaint(); } }, SLV_ASK);
+}
+function slVidIn(m){
+  if(!slUp() || m.gen !== UI.sl.gen || m.sid !== UI.sl.id) return;
+  var p = getPack(UI.sl.p), s = p && slFind(p, m.sid); if(!s || !slClipUp(slPub(s, slPicOf(p, s)), UI.sl.step)) return;
+  SLP.vid = { id:m.sid, v:m.v }; slVidPaint();
+}
+function slVidHtml(p, s, pub, step){
+  if(!slClipUp(pub, step)){ SLP.vid = null; return ""; }
+  if(SLP.vid && SLP.vid.id !== s.id) SLP.vid = null;
+  var v = slPeer() && SLP.vid ? SLP.vid.v : "", who = esc(slWho(p)), say = { ready:"Ready on " + who + "’s screen", ask:"Starting on " + who + "’s screen…", play:"● Playing on " + who + "’s screen", pause:"Paused on " + who + "’s screen", end:"Finished on " + who + "’s screen",
+    tap:who + "’s browser needs one tap first. Ask them to tap the video; then you can pause and play it from here.", none:"No answer from " + who + "’s screen. Ask them to tap the video." }[v] || "";
+  var url = "https://www.youtube.com/watch?v=" + pub.clip.v + (pub.clip.s ? "&t=" + pub.clip.s + "s" : "");
+  return '<div class="sw-vid" id="slVid"><div class="row">' + (!slPeer() ? "" : v === "play" ? '<button class="btn sm" data-a="sw-vid" data-v="pause">❚❚ Pause</button>' : '<button class="btn sm" data-a="sw-vid" data-v="play"' + (v === "ask" ? " disabled" : "") + '>▶ ' + (v === "end" ? "Play again" : "Play for " + who) + '</button>') +
+    '<a class="btn ghost sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Open it here</a></div>' + '<p class="' + (v === "tap" || v === "none" ? "warn" : "") + '" role="status">' + say + '</p>' + (s.clip && s.clip.title ? '<p class="muted">' + esc(s.clip.title) + '</p>' : "") + '</div>';
+}
+function slVidPaint(){
+  var el = $("slVid"), p = slOn() && getPack(UI.sl.p), s = p && slFind(p, UI.sl.id); if(!el || !s) return;
+  var w = document.createElement("div"); w.innerHTML = slVidHtml(p, s, slPub(s, slPicOf(p, s)), UI.sl.step); if(w.firstChild) el.replaceWith(w.firstChild);
+}
 function slPicShows(st){ return st === "ok" || st === "wait"; }
 function slForget(){ Object.keys(SLPIC).forEach(function(u){ if(SLPIC[u] !== "ok") delete SLPIC[u]; }); }   /* slides opened again: a picture that failed gets another try */
 
@@ -10372,19 +10478,18 @@ function slLetters(word, letters){
   return out + esc(word.slice(at));
 }
 function slPairHtml(r, w){ return (r ? '<p class="y"><i aria-label="Right">✓</i><span>' + esc(r) + '</span></p>' : "") + (w ? '<p class="n"><i aria-label="Wrong">✗</i><span>' + esc(w) + '</span></p>' : ""); }
-/* s: a slide from slPub. o.prev: Sam's preview (no player). o.live: tiles can be tapped. o.ext: a clip that isn't on YouTube (Sam's own screen only). */
+/* s: a slide from slPub. o.prev: Sam's preview (no player). o.live: tiles can be tapped. o.ctl: a video Sam can play from his screen (the student's). o.ext: a clip that isn't on YouTube (Sam's own screen only). */
 function slHtml(s, step, o){
   o = o || {};
-  var beats = slBeats(s), at = {}, h = "", cls = "sw sw-l-" + s.layout, rows = slRows(s), nEdge = beats.filter(function(b){ return b.indexOf("edge-") === 0; }).length, own = beats.length - nEdge;
+  var beats = slBeats(s), at = {}, h = "", cls = "sw sw-l-" + s.layout, rows = slRows(s), own = slOwn(s);
   beats.forEach(function(b, i){ at[b] = i + 1; });
   function hid(b){ return step >= (at[b] || 0) ? "" : " sw-hid"; }
-  function lines(a){ return a.map(function(x){ return "<p>" + esc(x) + "</p>"; }).join(""); }
+  function lines(a, b){ return a.map(function(x, i){ return '<p class="' + (b ? hid(b + "-" + i).trim() : "") + '">' + esc(x) + "</p>"; }).join(""); }   /* b: one tap each */
   var ttl = s.title ? '<h1 class="sw-h">' + esc(s.title) + '</h1>' : "";
   if(s.layout === "edge" || step > own){
     cls += " sw-tips";
-    var EH = { watch:"Watch out", real:"Real English", test:"In the test" };
     h = ttl + (s.page ? '<p class="sw-page">' + esc(s.page) + '</p>' : "") + rows.map(function(k){
-      return '<div class="sw-row' + hid("edge-" + k) + '" data-edge="' + k + '"><h2>' + EH[k] + '</h2>' + (k === "watch" ? '<div class="sw-pair">' + slPairHtml(s.edge.watch.right, s.edge.watch.wrong) + '</div>' : '<p>' + esc(s.edge[k]) + '</p>') + '</div>';
+      return '<div class="sw-row' + hid("edge-" + k) + '" data-edge="' + k + '"><h2>' + SL_EDGE[k] + '</h2>' + (k === "watch" ? '<div class="sw-pair">' + slPairHtml(s.edge.watch.right, s.edge.watch.wrong) + '</div>' : '<p>' + esc(s.edge[k]) + '</p>') + '</div>';
     }).join("");
   } else if(s.layout === "grammar"){
     h = ttl + (s.examples ? '<div class="sw-ex">' + lines(s.examples) + '</div>' : "") +
@@ -10393,7 +10498,12 @@ function slHtml(s, step, o){
       (s.zh ? '<div class="sw-zh' + hid("zh") + '">' + (s.zh.zh ? '<p lang="zh-Hant">' + esc(s.zh.zh) + '</p>' : "") + (s.zh.en ? '<p>' + esc(s.zh.en) + '</p>' : "") + '</div>' : "") + '</div></div>';
     if(!step && beats.length) cls += " sw-first";
   } else if(s.layout === "skill"){
-    h = ttl + (s.why ? '<p class="sw-why">' + esc(s.why) + '</p>' : "") + (s.turn ? '<div class="sw-turn">' + lines(s.turn) + '</div>' : "") + (s.tip ? '<p class="sw-tip">' + esc(s.tip) + '</p>' : "");
+    h = ttl + (s.why ? '<p class="sw-why">' + esc(s.why) + '</p>' : "") + "";
+    if(s.turn){   /* the bubble holds the lines that are up and grows with them; the rest wait under it, unseen, in the room they will need */
+      var up = s.turn.filter(function(_, i){ return !hid("turn-" + i); }).length;
+      h += '<div class="sw-talk">' + (up ? '<div class="sw-turn">' + lines(s.turn.slice(0, up)) + '</div>' : "") + (up < s.turn.length ? '<div class="sw-wait sw-hid' + (up ? "" : " all") + '">' + lines(s.turn.slice(up)) + '</div>' : "") + '</div>';
+    }
+    h += s.tip ? '<p class="sw-tip' + hid("tip") + '">' + esc(s.tip) + '</p>' : "";
   } else if(s.layout === "word"){
     var wp = slPicState(s.img), wok = slPicShows(wp); if(!wok) cls += " sw-nopic";
     h = ttl + (wok ? '<div class="sw-pic">' + (wp === "ok" ? '<img src="' + esc(s.img) + '" alt="" referrerpolicy="no-referrer">' : "") + '</div>' : "") +
@@ -10403,11 +10513,11 @@ function slHtml(s, step, o){
       var on = o.live && SLP.tile === i, t = on ? slLetters(w, s.letters) : esc(w);
       return o.live ? '<button type="button" class="sw-tile' + (on ? " on" : "") + '" data-a="sw-tile" data-i="' + i + '" aria-pressed="' + on + '">' + t + '</button>' : '<span class="sw-tile">' + t + '</span>';
     }).join("") + '</div>' : "");
-  } else if(s.story && step >= (at.story || 0)){
-    h = ttl + '<div class="sw-lines">' + lines(s.story) + '</div>'; cls += " sw-story";
+  } else if(s.story && step >= (at["story-0"] || 0)){
+    h = ttl + '<div class="sw-lines">' + lines(s.story, "story") + '</div>'; cls += " sw-story";
   } else {
     var tp = slPicState(s.img), tok = slPicShows(tp), media = "";
-    if(s.clip) media = o.prev ? '<div class="sw-pic ph"><p>▶ video</p></div>' : '<div class="sw-pic"><iframe title="Video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + esc(s.clip.v) + '?rel=0&amp;playsinline=1' + (s.clip.s ? "&amp;start=" + s.clip.s : "") + (s.clip.e ? "&amp;end=" + s.clip.e : "") + '"></iframe></div>';
+    if(s.clip) media = o.prev ? '<div class="sw-pic ph"><p>▶ video</p></div>' : '<div class="sw-pic"><iframe title="Video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + esc(s.clip.v) + '?rel=0&amp;playsinline=1' + (s.clip.s ? "&amp;start=" + s.clip.s : "") + (s.clip.e ? "&amp;end=" + s.clip.e : "") + (o.ctl ? "&amp;enablejsapi=1&amp;origin=" + encodeURIComponent(location.origin) : "") + '"></iframe></div>';
     else if(tok) media = '<div class="sw-pic">' + (tp === "ok" ? '<img src="' + esc(s.img) + '" alt="" referrerpolicy="no-referrer">' : "") + '</div>';
     else cls += " sw-nopic";
     h = ttl + media + (s.ask ? '<p class="sw-ask">' + esc(s.ask) + '</p>' : "") + (o.ext ? '<div class="sw-ext"><a class="btn sm" href="' + esc(o.ext) + '" target="_blank" rel="noopener noreferrer">▶ Open the clip</a></div>' : "");
@@ -10459,7 +10569,7 @@ function slStage(cls, html){
   var el = $("slStage"), sig = cls + html;
   if(el && el._sig === sig) return;
   $("app").innerHTML = '<main class="sw-stage' + cls + '" id="slStage">' + html + '</main>';
-  $("slStage")._sig = sig;
+  $("slStage")._sig = sig; slvWatch();
   document.querySelectorAll("#slStage img").forEach(function(im){ im.addEventListener("error", function(){ SLPIC[im.getAttribute("src")] = "bad"; slRedraw(); slTell(); }); });
 }
 function slOn(){ return UI.view === "show" && !!UI.sl; }
@@ -10532,7 +10642,7 @@ function slIn(m){
   if(!c){ if(UI.view === "play") stopClock(UI.run); slForget(); }
   if(!c || c.s.id !== m.s.id) SLP.tile = -1;
   UI.sl = { base:c ? c.base : UI.view, key:SMODE.key, gen:m.gen, t0:m.t0, rev:m.rev, k:m.k, step:m.step, s:m.s };
-  UI.view = "show"; saveUI(); render(); slTell(true);
+  UI.view = "show"; saveUI(); render(); slTell(true); slvTell(SLV.said, true);
 }
 function slBase(){ var b = UI.sl && UI.sl.base; return b === "play" && UI.run ? "play" : b === "sdone" && UI.lastResult ? "sdone" : "sready"; }
 function slDrop(){
@@ -10546,7 +10656,7 @@ function slResume(keep){
   if(keep && UI.sl && UI.sl.key === SMODE.key){ try{ var s = slPub(UI.sl.s); if(s){ UI.sl.s = s; UI.sl.step = Math.max(0, Math.min(+UI.sl.step || 0, slBeats(s).length)); return; } }catch(e){} }
   UI.view = slBase(); UI.sl = null;
 }
-function viewSlide(){ slStage("", slHtml(UI.sl.s, UI.sl.step, { live:true })); slFit(); }
+function viewSlide(){ slStage("", slHtml(UI.sl.s, UI.sl.step, { live:true, ctl:true })); slFit(); }
 
 /* --- the row in results: what was shown and when, and the pictures Sam pasted --- */
 function slRowId(pid){ return (pid + "_slides").replace(/[^A-Za-z0-9_\-.~:@+]/g, "-"); }
@@ -10606,16 +10716,17 @@ function slKeep(p, id, step){ if(!UI.slAt || UI.slAt.p !== p.id || UI.slAt.d !==
 function slTo(id, step, fresh){
   var u = UI.sl, p = u && getPack(u.p), s = p && slFind(p, id); if(!s) return;
   if(u.id !== id){ SLP.draft = ""; SLP.msg = ""; }
-  SLP.tile = -1; u.id = id; u.step = Math.max(0, Math.min(step, slBeats(slPub(s, slPicOf(p, s))).length));
+  SLP.tile = -1; SLP.at = Date.now(); u.id = id; u.step = Math.max(0, Math.min(step, slBeats(slPub(s, slPicOf(p, s))).length));
   u.was = fresh && !u.step ? slWas(p, s) : 0; if(!u.was) slKeep(p, id, u.step);
   slMark(p, s); slSend(); render();
 }
-function slMove(d){
+function slMove(d, over){
   var u = UI.sl, p = getPack(u.p), all = slList(p), i = all.map(function(s){ return s.id; }).indexOf(u.id); if(i === -1) return;
-  var n = slBeats(slPub(all[i])).length, st = u.step + d;
+  var n = slBeats(slPub(all[i], slPicOf(p, all[i]))).length, st = u.step + d;
   if(SLP.hop && SLP.hop.d === d && Date.now() - SLP.hop.at < SL_HOP) return;   /* the rest of a double tap that has just changed the slide */
   if(st >= 0 && st <= n){ slTo(u.id, st); return; }
   if(!all[i + d]) return;
+  if(d > 0 && !over){ var pts = slParts(p); if(pts[i] !== pts[i + 1]) return; }   /* the end of a part: only its own button goes on */
   SLP.hop = { d:d, at:Date.now() }; slTo(all[i + d].id, d > 0 ? 0 : 99);
 }
 /* A student's screen joined or left while a slide is up. Opened a moment before the student's screen was seen: this becomes
@@ -10640,31 +10751,75 @@ function slToolHtml(p, s, pub){
     : '<details class="sw-tool fold" id="slTool"' + (SLP.msg || SLP.draft ? " open" : "") + '><summary>Change picture</summary>' + body + '</details>';
 }
 function slLink(u){ var x; try{ x = new URL(String(u || "").trim()); }catch(e){ return ""; } return /^https?:$/.test(x.protocol) ? x.href : ""; }
-function slSrcHtml(s, pub){
+function slSrcHtml(s, pub, rem){
   var out = [], cu = s.clip && !pub.clip ? slLink(s.clip.url) : "";
   if(cu) out.push('<a class="btn sm" id="slClip" href="' + esc(cu) + '" target="_blank" rel="noopener noreferrer">▶ Open the clip</a> ' + esc(s.clip.title || ""));
-  if(pub.clip) out.push("▶ The video plays inside the slide: tap it there to start." + (s.clip && s.clip.title ? " " + esc(s.clip.title) : ""));
+  if(pub.clip && !rem) out.push("▶ The video plays inside the slide: tap it there to start." + (s.clip && s.clip.title ? " " + esc(s.clip.title) : ""));
   [s.source, s.img && s.img.source].forEach(function(x, i){ if(!x) return; var l = slLink(x); out.push((i ? "Picture: " : "Source: ") + (l ? '<a href="' + esc(l) + '" target="_blank" rel="noopener noreferrer">' + esc(trunc(l, 60)) + '</a>' : esc(x))); });
   return out.map(function(x){ return '<p class="sw-src">' + x + '</p>'; }).join("");
 }
 function slItems(p, a, cur){
-  var done = {}; slRow(p).shown.forEach(function(x){ done[x.id] = x.at; });
-  return '<ul class="list sw-list">' + slList(p).map(function(s){
-    var on = cur === s.id;
-    return '<li><button class="item' + (on ? " on" : "") + '" data-a="' + a + '" data-id="' + esc(s.id) + '"' + (on ? ' aria-current="true"' : "") + '><span><b>' + esc(slTitle(s)) + '</b><small>' + esc([s.part, SL_NAMES[s.layout] || "Slide"].filter(Boolean).join(" · ")) + '</small></span>' + (done[s.id] ? '<small>✓ shown</small>' : "") + '</button></li>';
+  var done = {}, pts = slParts(p), had = ""; slRow(p).shown.forEach(function(x){ done[x.id] = x.at; });
+  return '<ul class="list sw-list">' + slList(p).map(function(s, i){
+    var on = cur === s.id, head = pts[i] !== had ? '<li class="sw-part">' + esc(slPartFull(p, pts[i])) + '</li>' : ""; had = pts[i];
+    return head + '<li><button class="item' + (on ? " on" : "") + '" data-a="' + a + '" data-id="' + esc(s.id) + '"' + (on ? ' aria-current="true"' : "") + '><span><b>' + esc(slTitle(s)) + '</b><small>' + esc(SL_NAMES[s.layout] || "Slide") + '</small></span>' + (done[s.id] ? '<small>✓ shown</small>' : "") + '</button></li>';
   }).join("") + '</ul>';
 }
-/* The lesson page's Show it section (nothing at all when the lesson has no slides). */
-function slSection(p){ return slList(p).length ? '<section id="slSec"><h3 style="margin:var(--s5) 0 var(--s2)">Show it</h3>' + slItems(p, "sw-open", slHolds("pack", { packId:p.id }) ? UI.sl.id : "") + '</section>' : ""; }
+/* The part of the lesson each slide belongs to, in order: its own part, or the run sheet line that shows it ("1C Sell it to me" is 1C),
+   or else the part of the slide before. Next stops where the part changes, since something else comes in between (1 Jan 2027). */
+function slParts(p){
+  var rs = rsSpec(p), at = Object.create(null), last = "";
+  ((rs && rs.blocks) || []).forEach(function(b){ (b && Array.isArray(b.lines) ? b.lines : []).forEach(function(ln){ var m = ln && ln.slide && /^\s*(\d+\s?[A-Z])\b/.exec(String(ln.label || "")); if(m && !at[ln.slide]) at[ln.slide] = m[1]; }); });
+  return slList(p).map(function(s){ var t = String(s.part == null ? "" : s.part).trim() || at[s.id] || "", m = /^(\d+)\s?([A-Za-z])\b/.exec(t); return last = (m ? m[1] + m[2].toUpperCase() : t) || last; });
+}
+function slPartName(k){ return /^\d/.test(k) && k.length < 5 ? "Part " + k : trunc(k, 40); }
+/* A part by number and name, as in the run sheet and plan: "1C · Sell it to me". With no such line, the title of its first slide. */
+function slPartFull(p, k){
+  if(!k) return "";
+  var rs = rsSpec(p), nm = "", m = /^(\d+)([A-Z])$/.exec(k);
+  if(!m) return slPartName(k);
+  ((rs && rs.blocks) || []).forEach(function(b){ (b && Array.isArray(b.lines) ? b.lines : []).forEach(function(ln){ var x = ln && /^\s*(\d+)\s?([A-Z])\b[\s·.:–—-]*(.*)$/.exec(String(ln.label || "")); if(x && !nm && x[1] === m[1] && x[2] === m[2] && !/^(show it|presentation)?$/i.test(x[3].trim())) nm = x[3].trim(); }); });
+  if(!nm){ var at = slParts(p).indexOf(k); if(at !== -1) nm = slTitle(slList(p)[at]); }
+  return k + (nm ? " · " + trunc(nm, 60) : "");
+}
+function slPartBtn(N, full){ return N.stop ? '<button class="btn' + (full ? "" : " ghost") + ' sm' + (full === "chip" ? " sw-chip" : "") + '" data-a="sw-part">' + (full === "chip" ? "End of this part · Next part" : N.to.length < 5 ? "Go to " + esc(N.to) : "Go to the next part") + '</button>' : ""; }
+/* The lesson page's Presentation: one entry with one button, which opens out to the slides (nothing at all when the lesson has
+   none). Called Show it until 1 Jan 2027; plans still say "Show it — [title]", and both names link (plSlideChips). */
+function slSection(p){
+  var all = slList(p), done = {}, up = slHolds("pack", { packId:p.id }) && !LIVE.away; if(!all.length) return "";
+  slRow(p).shown.forEach(function(x){ done[x.id] = 1; }); var k = all.filter(function(s){ return done[s.id]; }).length;
+  var nx = k && all.filter(function(s){ return !done[s.id]; })[0], pt = nx && slParts(p)[all.indexOf(nx)];
+  return '<section id="slSec" class="game sw-entry"><div class="body"><b>Presentation</b><span class="muted">' + all.length + (all.length === 1 ? " slide" : " slides") + (k ? " · " + (k === all.length ? "all" : k) + " shown" : "") + '</span>' +
+    '<div class="row"><button class="btn sm" data-a="' + (up ? "sw-return" : "sw-start") + '" data-sl="' + esc((nx || all[0]).id) + '">' + (up ? "Back to slide" : nx ? "Carry on" + (pt && pt.length < 5 ? ": " + esc(pt) : "") : k ? "Present again" : "Present") + '</button></div>' +
+    '<details class="fold" id="slAll"' + (FOLD.slAll ? " open" : "") + '><summary>Choose a slide</summary>' + slItems(p, "sw-open", slHolds("pack", { packId:p.id }) ? UI.sl.id : "") + '</details></div></section>';
+}
 function slNextHtml(p, u, n){
-  var all = slList(p), i = all.map(function(s){ return s.id; }).indexOf(u.id), left = n - u.step, nx = all[i + 1];
-  return { left:left, next:nx, i:i, n:all.length, text:left ? left + (left === 1 ? " tap" : " taps") + " left on this slide" : "All of this slide is showing", after:nx ? "Next: " + slTitle(nx) : "Last slide" };
+  var all = slList(p), i = all.map(function(s){ return s.id; }).indexOf(u.id), left = n - u.step, nx = all[i + 1], pts = slParts(p), cut = !!nx && pts[i] !== pts[i + 1], stop = cut && !left;
+  return { left:left, next:nx, i:i, n:all.length, cut:cut, stop:stop, to:cut ? pts[i + 1] : "", toFull:cut ? slPartFull(p, pts[i + 1]) : "", now:slPartFull(p, pts[i]),
+    text:left ? left + (left === 1 ? " tap" : " taps") + " left" : stop || !nx ? (pts[i] ? slPartName(pts[i]) : "This part") + " is finished" : "All of this slide is showing",
+    after:nx ? (cut ? (stop ? "Next part: " : "Next stops here. Then ") + slPartFull(p, pts[i + 1]) : "Next slide" + (pts[i] && pts[i].length < 5 ? ", still " + pts[i] : "") + ": " + slTitle(nx)) : "Last slide" };
+}
+/* What one tap brings, in words. */
+function slBeatText(s, b){
+  var m = /^([a-z]+)-?(.*)$/.exec(b), k = m[1], x = m[2];
+  if(k === "move") return s.moves[x]; if(k === "turn") return s.turn[x]; if(k === "story") return s.story[x]; if(k === "tip") return s.tip;
+  if(k === "pair") return [s.right && "✓ " + s.right, s.wrong && "✗ " + s.wrong].filter(Boolean).join("  ");
+  if(k === "zh") return [s.zh.zh, s.zh.en].filter(Boolean).join(" · ");
+  return k === "edge" ? SL_EDGE[x] + ": " + (x === "watch" ? [s.edge.watch.right, s.edge.watch.wrong].filter(Boolean).join(" / ") : s.edge[x]) : "";
+}
+/* Under his preview: her screen as it will be after his next tap. That is the next line on this slide, and the next slide only when
+   all of this one is showing (1 Jan 2027: it always showed the next slide, and Next then did something else). */
+function slAfterHtml(pub, u, N, nx){
+  if(!N.left && !nx) return "";
+  var here = !!N.left, lab = here ? "Your next tap" : N.stop ? "Not yet. Next part: " + N.toFull : "Your next tap: a new slide" + (N.now ? ", same part" : "");
+  return '<div class="sw-after' + (N.stop ? " stop" : "") + '" id="slAfter"><div class="sw-mini" aria-hidden="true">' + (here ? slHtml(pub, u.step + 1, { prev:true }) : slHtml(nx, 0, { prev:true })) + '</div><p><small>' + esc(lab) + '</small><b>' + esc(here ? trunc(slBeatText(pub, slBeats(pub)[u.step]), 110) : slTitle(N.next)) + '</b><small>Only you see this</small></p></div>';
 }
 /* The plan and run sheet, from the slide and back (the slide stays up). */
 function slToHtml(p, words){
   function b(v, ic, t){ return '<button class="btn ghost sm' + (words ? "" : " ic") + '" data-a="sw-to" data-v="' + v + '"' + (words ? ">" + ic + " " + t : ' aria-label="' + t + '" title="' + t + '">' + ic) + '</button>'; }
   return (rsSpec(p) ? b("sheet", "📋", "Run sheet") : "") + (plDocId(p) ? b("plan", "📖", "Plan") : "");
 }
+function slRestHtml(pub, u){ return u.step < slOwn(pub) ? '<button class="btn ghost sm" data-a="sw-rest">Show the rest</button>' : ""; }
 function slWasText(u, n){ return u.was >= n ? "all of it" : "tap " + u.was + " of " + n; }
 function viewShow(){
   var u = UI.sl, p = u && getPack(u.p), s = p && slFind(p, u.id);
@@ -10676,20 +10831,20 @@ function viewShow(){
   if(u.mode !== "remote"){
     slStage(" mine", slHtml(pub, u.step, { live:true, ext:s.clip && !pub.clip ? slLink(s.clip.url) : "" }));
     var old = $("slOver"); if(old) old.remove();
-    /* one button at most beside the slide: a student's screen is there, or this slide was open before */
-    var chip = SLP.peek ? "" : slPeer() ? '<button class="btn sm sw-chip" data-a="sw-mode" data-v="remote">' + esc(slWho(p)) + (slFarBad(s, pub) ? ": no picture" : " joined") + ' · Use as remote</button>' : u.was ? '<button class="btn ghost sm sw-chip" data-a="sw-was">Carry on from ' + slWasText(u, n) + '</button>' : "";
+    /* one button at most beside the slide: the end of a part (worded for a screen she can see), a student's screen is there, or this slide was open before */
+    var chip = SLP.peek ? "" : N.stop ? slPartBtn(N, "chip") : slPeer() ? '<button class="btn sm sw-chip" data-a="sw-mode" data-v="remote">' + esc(slWho(p)) + (slFarBad(s, pub) ? ": no picture" : " joined") + ' · Use as remote</button>' : u.was ? '<button class="btn ghost sm sw-chip" data-a="sw-was">Carry on from ' + slWasText(u, n) + '</button>' : "";
     $("app").insertAdjacentHTML("beforeend", '<div id="slOver">' + chip + '<button class="btn ghost sm ic sw-x" data-a="sw-close" aria-label="Close the slides" title="Close">✕</button>' +
       (SLP.peek ? '<div class="sw-peek" role="dialog" aria-label="Your lines"><div class="in"><div class="spread">' + slSayHtml(s) + '<button class="btn ghost sm ic" data-a="sw-peek" aria-label="Hide your lines" title="Hide">✕</button></div>' + away +
-        '<p class="sw-st">' + esc(N.text + " · " + N.after) + '</p>' + slToolHtml(p, s, pub) + slSrcHtml(s, pub) + (slPeer() ? '<div class="row"><button class="btn sm" data-a="sw-mode" data-v="remote">Use this screen as the remote</button></div>' : "") + (slToHtml(p) ? '<div class="row sw-go2">' + slToHtml(p, true) + '</div>' : "") + '<div class="sw-all">' + slItems(p, "sw-go", s.id) + '</div></div></div>'
+        '<p class="sw-st">' + esc(N.text + " · " + N.after) + '</p>' + (slRestHtml(pub, u) || N.stop ? '<div class="row sw-go2">' + (slRestHtml(pub, u) || slPartBtn(N, "nav")) + '</div>' : "") + slToolHtml(p, s, pub) + slSrcHtml(s, pub) + (slPeer() ? '<div class="row"><button class="btn sm" data-a="sw-mode" data-v="remote">Use this screen as the remote</button></div>' : "") + (slToHtml(p) ? '<div class="row sw-go2">' + slToHtml(p, true) + '</div>' : "") + '<div class="sw-all">' + slItems(p, "sw-go", s.id) + '</div></div></div>'
         : '<button class="btn ghost sm ic sw-eye" data-a="sw-peek" aria-label="Your lines and tools" title="Your lines">⋯</button>') + '</div>');
     slFit(); return;
   }
   var on = slPeer(), who = slWho(p), held = !on && !!LIVE.seatGone && Date.now() - LIVE.seatGone < SEAT_HOLD;
-  $("app").innerHTML = '<header class="bar"><div class="t">Show it · ' + (N.i + 1) + ' of ' + N.n + '</div>' + slToHtml(p) + '<button class="btn ghost sm ic" data-a="sw-close" aria-label="Close the slides" title="Close">✕</button></header>' + (isTestPack(p) ? sbxStripe() : "") + gstStripe() +
-    '<main class="wrap sw-rem">' + '<div>' + away + slSayHtml(s) + (u.was ? '<p class="sw-was"><button class="btn ghost sm" data-a="sw-was">Carry on from ' + slWasText(u, n) + '</button></p>' : "") + '</div><div><div class="sw-prev" aria-label="What the student sees">' + slHtml(pub, u.step, { prev:true }) + '</div>' +
-    '<p class="sw-st' + (on ? " on" : "") + '" id="slSt" role="status">' + (on ? "● On " + esc(who) + "’s screen" + (slFarBad(s, pub) ? ", without the picture" : "") : "○ " + (held ? "The " + SEAT_NAME + " dropped out. Waiting for it to come back…" : "No student screen connected") + ' <button class="btn ghost sm" data-a="sw-mode" data-v="full">Show it on this screen</button>') + '</p>' + slToolHtml(p, s, pub) + (nx ? '<div class="sw-after" id="slAfter"><div class="sw-mini" aria-hidden="true">' + slHtml(nx, 0, { prev:true }) + '</div><p><small>Next slide</small><b>' + esc(slTitle(N.next)) + '</b><small>Only you see this</small></p></div>' : "") + slSrcHtml(s, pub) + '</div>' +
+  $("app").innerHTML = '<header class="bar"><div class="t">Presentation · ' + (N.i + 1) + ' of ' + N.n + '</div>' + slToHtml(p) + '<button class="btn ghost sm ic" data-a="sw-close" aria-label="Close the slides" title="Close">✕</button></header>' + (isTestPack(p) ? sbxStripe() : "") + gstStripe() +
+    '<main class="wrap sw-rem">' + '<div>' + (N.now ? '<p class="sw-now">' + esc(N.now) + '</p>' : "") + away + slSayHtml(s) + (u.was ? '<p class="sw-was"><button class="btn ghost sm" data-a="sw-was">Carry on from ' + slWasText(u, n) + '</button></p>' : "") + '</div><div><div class="sw-prev" aria-label="What the student sees">' + slHtml(pub, u.step, { prev:true }) + '</div>' +
+    '<p class="sw-st' + (on ? " on" : "") + '" id="slSt" role="status">' + (on ? "● On " + esc(who) + "’s screen" + (slFarBad(s, pub) ? ", without the picture" : "") : "○ " + (held ? "The " + SEAT_NAME + " dropped out. Waiting for it to come back…" : "No student screen connected") + ' <button class="btn ghost sm" data-a="sw-mode" data-v="full">Show it on this screen</button>') + '</p>' + slVidHtml(p, s, pub, u.step) + slToolHtml(p, s, pub) + slAfterHtml(pub, u, N, nx) + slSrcHtml(s, pub, true) + '</div>' +
     '<div class="sw-all">' + slItems(p, "sw-go", s.id) + '</div></main>' +
-    '<nav class="sw-nav" aria-label="Move the slides"><div class="in"><p id="slLeft"><b>' + esc(N.text) + '</b></p><p class="muted" id="slNext">' + esc(N.after) + '</p><div class="row"><button class="btn ghost" data-a="sw-back"' + (u.step || N.i ? "" : " disabled") + '>Back</button><button class="btn go" data-a="sw-next"' + (N.left || N.next ? "" : " disabled") + '>' + (N.left || !N.next ? "Next" : "Next slide") + '</button></div></div></nav>';
+    '<nav class="sw-nav" aria-label="Move the slides"><div class="in"><div class="sw-left"><div><p id="slLeft"><b>' + esc(N.text) + '</b></p><p class="muted" id="slNext">' + esc(N.after) + '</p></div>' + (slRestHtml(pub, u) || slPartBtn(N, "nav")) + '</div><div class="row"><button class="btn ghost" data-a="sw-back"' + (u.step || N.i ? "" : " disabled") + '>Back</button><button class="btn go" data-a="sw-next"' + (N.left || N.next && !N.stop ? "" : " disabled") + '>' + (N.left || !N.next || N.stop ? "Next" : "Next slide") + '</button></div></div></nav>';
   slFit();
 }
 /* A pasted picture link: the picture's own address, or a Google Images page that carries it. Tried here first, so a link to a
@@ -10720,18 +10875,22 @@ function slUsePic(){
 function slHandle(a, el){
   if(a === "sw-tile"){ if(!slOn()) return; var i = +el.getAttribute("data-i"); SLP.tile = SLP.tile === i ? -1 : i; render(); return; }
   if(SMODE || STUDENT_PAGE) return;   /* a student's screen has no other control, and none would do anything */
+  if(a === "sw-start"){ var sp1 = getPack(UI.packId), s1 = sp1 && slFind(sp1, el.getAttribute("data-sl")); if(s1) slOpen(sp1, s1.id, "pack"); return true; }
   if(a === "sw-open"){ slOpen(getPack(UI.packId), el.getAttribute("data-id"), el.getAttribute("data-ret") || "pack"); return; }
   if(!slUp()) return;
   if(a === "sw-return"){ slOpen(getPack(UI.sl.p), UI.sl.id, UI.sl.ret); return; }
   if(a === "sw-close"){ var v0 = UI.view, ret = UI.sl.ret, p = getPack(UI.sl.p); slLeave(); if(v0 !== "show"){ saveUI(); render(); return; } go(ret === "sheet" && rsSpec(p) ? "sheet" : ret === "plan" && plDocId(p) ? "plan" : p ? "pack" : "home"); return; }
   if(!slOn()) return;
   if(a === "sw-to"){ SLP.peek = false; if(el.getAttribute("data-v") === "sheet") go("sheet"); else { UI.plEdit = false; UI.plOutline = false; UI.plHwMenu = false; go("plan"); } return; }
+  if(a === "sw-rest"){ var rp = getPack(UI.sl.p), rs = slFind(rp, UI.sl.id); if(rs) slTo(rs.id, Math.max(UI.sl.step, slOwn(slPub(rs, slPicOf(rp, rs))))); return; }
   if(a === "sw-was"){ if(UI.sl.was) slTo(UI.sl.id, UI.sl.was); return; }
   if(a === "sw-next"){ slMove(1); return; }
   if(a === "sw-back"){ slMove(-1); return; }
+  if(a === "sw-part"){ if(Date.now() - (SLP.at || 0) > SL_HOP) slMove(1, true); return; }   /* not the second half of a double tap on what was there before */
   if(a === "sw-go"){ SLP.peek = false; slTo(el.getAttribute("data-id"), 0, true); if(UI.sl.mode === "remote") window.scrollTo(0, 0); return; }
   if(a === "sw-peek"){ SLP.peek = !SLP.peek; render(); return; }
   if(a === "sw-mode"){ UI.sl.mode = el.getAttribute("data-v") === "remote" ? "remote" : "full"; UI.sl.stay = true; SLP.peek = false; saveUI(); render(); return; }
+  if(a === "sw-vid"){ slVidAsk(el.getAttribute("data-v") === "pause" ? "pause" : "play"); return; }
   if(a === "sw-pic"){ slUsePic(); return; }
   if(a === "sw-picx"){ var q = getPack(UI.sl.p), s = slFind(q, UI.sl.id); if(s){ slPicSave(q, s, ""); render(); } return; }
 }
@@ -10752,7 +10911,7 @@ document.addEventListener("keydown", function(e){
   if(d){ e.preventDefault(); slMove(d); }
 });
 
-/* --- links: a run sheet line's "slide":"s1", and "Show it — [title]" in the plan --- */
+/* --- links: a run sheet line's "slide":"s1", and "Show it — [title]" or "Presentation — [title]" in the plan --- */
 function rsShowBtn(p, ln){
   if(!ln.slide) return "";
   var s = slFind(p, String(ln.slide));
@@ -10763,12 +10922,12 @@ function plSlideChips(doc, p){
   var all = slList(p).map(function(s){ return { s:s, k:plSlideKey(s.title) }; }).filter(function(x){ return x.k; }).sort(function(a, b){ return b.k.length - a.k.length; });
   if(!all.length) return;
   Array.prototype.forEach.call(doc.querySelectorAll("h1,h2,h3,h4,p,li,td,th"), function(el){
-    if(!/show\s+it/i.test(el.textContent)) return;
+    if(!/show\s+it|presentation/i.test(el.textContent)) return;
     for(var guard = 0; guard < 12; guard++){
       /* the block's own text (not a list or table inside it, which is looked at by itself), title split by bold or not */
       var tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, parts = [], txt = "";
       while((n = tw.nextNode())){ if(n.parentElement.closest("button") || n.parentElement.closest("h1,h2,h3,h4,p,li,td,th") !== el) continue; parts.push({ n:n, a:txt.length }); txt += n.nodeValue; }
-      var re = /\bshow\s+it\s*[—–:-]+\s*[“"]?\s*/gi, m, hit = null;
+      var re = /\b(?:show\s+it|presentation)\s*[—–:-]+\s*[“"]?\s*/gi, m, hit = null;
       while(!hit && (m = re.exec(txt))){
         var from = m.index + m[0].length;
         all.some(function(x){
@@ -10782,7 +10941,7 @@ function plSlideChips(doc, p){
       var at = function(i, isEnd){ for(var j = parts.length - 1; j >= 0; j--) if(isEnd ? parts[j].a < i : parts[j].a <= i) return [parts[j].n, i - parts[j].a]; };
       var r = document.createRange(), A = at(hit.a), B = at(hit.b, true); r.setStart(A[0], A[1]); r.setEnd(B[0], B[1]); r.deleteContents();
       var bt = document.createElement("button"); bt.type = "button"; bt.className = "chip pl-game"; bt.setAttribute("data-a", "pl-show"); bt.setAttribute("data-g", hit.s.id);
-      bt.title = "Show this slide"; bt.textContent = "Show it — " + hit.s.title; r.insertNode(bt);
+      bt.title = "Show this slide"; bt.textContent = "Presentation — " + hit.s.title; r.insertNode(bt);
     }
   });
 }
@@ -11026,12 +11185,12 @@ var SBX_SLIDES = [
 ];
 function sbxSlidesPack(){
   var s = SBX_STUDENTS[0], ts = nowIso(), d0 = new Date(), st = d0.getHours() * 60 + d0.getMinutes();
-  return { id:"demo-slides", student:s.name, lp:null, title:s.name + " · Show it slides", date:today(), source:"app", createdAt:ts, updatedAt:ts, slides:clone(SBX_SLIDES),
+  return { id:"demo-slides", student:s.name, lp:null, title:s.name + " · Presentation", date:today(), source:"app", createdAt:ts, updatedAt:ts, slides:clone(SBX_SLIDES),
     games:[{ id:"g1", type:"cards", title:"Slide Words", block:"a river that people made = canal\na tower with a light for ships = lighthouse\nan elephant’s long nose = trunk", options:{} }],
     runsheet:{ student:s.name, date:today(), start:rsFmt(st), length:30, format:"online", blocks:[
-      { label:"1 New words", mins:10, lines:[{ type:"cue", label:"1A Show it", text:"we / our / us", slide:"s1" }, { type:"cue", label:"1B Show it", text:"canal", slide:"s2" }, { type:"cue", label:"1C Show it", text:"a dead picture link", slide:"s3" }] },
-      { label:"2 Sounds and talking", mins:10, lines:[{ type:"cue", label:"2A Show it", text:"oa", slide:"s4" }, { type:"cue", label:"2B Show it", text:"give a reason", slide:"s5" }] },
-      { label:"3 Topic", mins:10, lines:[{ type:"cue", label:"3A Show it", text:"a clip and a story", slide:"s6" }, { type:"app", label:"3B Slide Words", game:"g1", slide:"s7" }] }] } };
+      { label:"1 New words", mins:10, lines:[{ type:"cue", label:"1A One or all of us", text:"we / our / us", slide:"s1" }, { type:"cue", label:"1B A new word", text:"canal", slide:"s2" }, { type:"cue", label:"1C A missing picture", text:"a dead picture link", slide:"s3" }] },
+      { label:"2 Sounds and talking", mins:10, lines:[{ type:"cue", label:"2A Two letters", text:"oa", slide:"s4" }, { type:"cue", label:"2B Say why", text:"give a reason", slide:"s5" }] },
+      { label:"3 Topic", mins:10, lines:[{ type:"cue", label:"3A At the zoo", text:"a clip and a story", slide:"s6" }, { type:"app", label:"3B Slide Words", game:"g1", slide:"s7" }] }] } };
 }
 var SBX_STUDENTS = [{ id:"demo", name:"Demo", players:[] }, { id:"demo-pair", name:"Demo Pair", players:["Pip", "Pat"] }];
 var SBX_BANK = "kitchen | you cook dinner in this room | Mom is cooking in the kitchen.\nbedroom | you sleep in this room | My bedroom is upstairs.\nbathroom | you take a shower in this room | The bathroom is next to my bedroom.\ngarden | plants and flowers grow here | Grandpa grows tomatoes in the garden.\ngarage | you park the car here | Dad's bike is in the garage.\nbalcony | a small place outside an upstairs window | We eat ice cream on the balcony.\nhallway | you walk through it to get to other rooms | My shoes are in the hallway.\nsofa | a long soft seat for two or three people | The cat is sleeping on the sofa.\nfridge | it keeps your food cold | The milk is in the fridge.\ncurtains | you close them over the window at night | I close the curtains at night.";
@@ -11131,7 +11290,7 @@ function viewTest(){
       (mine.length ? '<ul class="list">' + mine.map(function(p){ return packItemHtml(p).replace('</button></li>', '</button>' + (SB_MODE && SB ? '<button class="btn ghost sm sbx-open" data-a="tst-open" data-id="' + esc(p.id) + '">Open student screen</button>' : "") + '</li>'); }).join("") + '</ul>' : '<p class="muted">No lessons. Reset sandbox makes one.</p>') + '</section>';
   }).join("");
   $("app").innerHTML = navBar("test", null, { noStu:true, right: statusPill() }) + '<div class="wrap"><div class="head"><h2>🧪 Test sandbox</h2><p class="muted">Test students’ lessons, results and kept games stay out of the day list, Phase B, missed words and progress. Backups still include them.</p></div>' + list +
-    '<section class="section"><h3>Reset sandbox</h3><p class="muted" style="margin-top:var(--s1)">Deletes the test students’ lessons, results, run sheet marks and kept games, then makes one “Every game” lesson each: a saved game of every kind, a word bank, a run sheet and a materials entry; and for Demo a “Show it slides” lesson with every kind of slide. Real students are never touched. To try the time cues, open a run sheet right after a reset: Demo’s “Spine not started” comes about 1 minute later, Demo Pair’s “Close in 2 min” too, then “Close now” 2 minutes after that.</p>' +
+    '<section class="section"><h3>Reset sandbox</h3><p class="muted" style="margin-top:var(--s1)">Deletes the test students’ lessons, results, run sheet marks and kept games, then makes one “Every game” lesson each: a saved game of every kind, a word bank, a run sheet and a materials entry; and for Demo a “Presentation” lesson with every kind of slide. Real students are never touched. To try the time cues, open a run sheet right after a reset: Demo’s “Spine not started” comes about 1 minute later, Demo Pair’s “Close in 2 min” too, then “Close now” 2 minutes after that.</p>' +
     (UI.sbxAsk ? '<div class="row sbx-ask" role="alert"><b>Wipe the sandbox and start again?</b><button class="btn danger sm" data-a="tst-reset-go">Yes, reset</button><button class="btn ghost sm" data-a="tst-reset-no">Cancel</button></div>' : '<div class="row"><button class="btn sm" data-a="tst-reset">Reset sandbox</button></div>') + '</section>' +
     scSectionHtml() +
     '<section class="section"><h3>From a planning chat</h3><p class="muted" style="margin-top:var(--s1)">A planning chat can save a lesson to “Demo” in the usual way. It lands here, not on the day list, so you can try the planning → app → Phase B route end to end. (Phase B for a test lesson isn’t counted as owed.)</p></section></div>';
