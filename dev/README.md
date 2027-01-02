@@ -127,6 +127,10 @@ tabs in one browser can play a live game together). Nothing here talks to the re
                                         # live and in person; Start a new game; a real Start over gets no offer) and the connection
                                         # log (⚙ → Copy connection log, teacher only; nothing written by the student's page; sign-out clears)
 
+    python3 later.py [1|2]              # 2 Jan 2027: 1 = Play on a game put away with Finish later carries it on (card, run sheet, plan;
+                                        # `flFor`), Start over doesn't; 2 = two tabs: Play in one moves a game running in the other
+                                        # (`tabAsk`, `tabMsg`), and an older copy of Battleships coming to the front takes the newer one
+
     python3 resume.py                   # 1 Jan 2027: the LP580 cause. Safari (student) and two Chrome tabs on one iPad, only the one in front
                                         # awake: Resume brings back the student's waves; Start over doesn't; a game started before the
                                         # class link goes to the student's screen on Resume
